@@ -9,6 +9,10 @@ export const paths = {
     terms: '/auth/terms',
     privacy: '/auth/privacy',
   },
+  customer: {
+    root: '/customer',
+    menuOrder: '/customer/menu-order',
+  },
   home: {
     root: '/',
   },

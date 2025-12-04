@@ -23,6 +23,21 @@ const router = createBrowserRouter([
       },
     ],
   },
+  {
+    path: paths.customer.root,
+    element: <NullLayout />,
+    children: [
+      {
+        index: true,
+        path: paths.customer.root,
+        element: LazyPage(() => import('@/pages/customer/menu-order')),
+      },
+      {
+        path: paths.customer.menuOrder,
+        element: LazyPage(() => import('@/pages/customer/menu-order')),
+      },
+    ],
+  },
 ]);
 
 export function Router() {
