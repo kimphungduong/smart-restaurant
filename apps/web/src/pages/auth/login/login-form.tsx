@@ -11,7 +11,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AuthImageFallback } from '@/components/figma/auth-image-fallback';
+import { ImageWithFallback } from '@/lib/image-with-fallback';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -104,7 +104,7 @@ export function LoginForm() {
                 }}
                 className="absolute inset-0"
               >
-                <AuthImageFallback
+                <ImageWithFallback
                   src="https://images.unsplash.com/photo-1742633882701-63993d9026f8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmaW5lJTIwZGluaW5nJTIwcmVzdGF1cmFudCUyMGFtYmlhbmNlfGVufDF8fHx8MTc2NDgxNzIzNXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
                   alt="Restaurant Interior"
                   className="w-full h-full object-cover"

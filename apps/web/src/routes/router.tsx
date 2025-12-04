@@ -30,11 +30,19 @@ const router = createBrowserRouter([
       {
         index: true,
         path: paths.customer.root,
-        element: LazyPage(() => import('@/pages/customer/menu-order')),
+        element: LazyPage(() => import('@/pages/customer')),
+      },
+      {
+        path: paths.customer.language,
+        element: LazyPage(() => import('@/pages/customer/language-selection')),
       },
       {
         path: paths.customer.menuOrder,
         element: LazyPage(() => import('@/pages/customer/menu-order')),
+      },
+      {
+        path: paths.customer.paymentSuccess,
+        element: LazyPage(() => import('@/pages/customer/payment-success')),
       },
     ],
   },

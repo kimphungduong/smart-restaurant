@@ -11,7 +11,9 @@ export const paths = {
   },
   customer: {
     root: '/customer',
+    language: '/customer/language',
     menuOrder: '/customer/menu-order',
+    paymentSuccess: '/customer/payment-success',
   },
   home: {
     root: '/',
