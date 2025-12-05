@@ -1,7 +1,7 @@
+import { getConfig } from '@app/common';
 import { CoreModule } from '@app/core';
 import { Module } from '@nestjs/common';
 
-import { getConfig } from './common';
 import { AccountAuthenticateModule } from './modules/auth/auth.module';
 import { PasswordAuthStrategy } from './modules/auth/strategies/password.strategy';
 

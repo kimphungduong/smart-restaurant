@@ -5,10 +5,10 @@
     "outDir": "./dist",
     "baseUrl": "./",
     "paths": {
-      "@app/common": ["src/common/"],
-      "@app/common/*": ["src/common/*"],
-      "@app/core": ["src/core"],
-      "@app/core/*": ["src/core/*"]
+      "@app/common": ["libs/common/src"],
+      "@app/common/*": ["libs/common/src/*"],
+      "@app/core": ["libs/core/src"],
+      "@app/core/*": ["libs/core/src/*"]
     }
   }
 }
