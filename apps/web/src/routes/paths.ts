@@ -1,20 +1,9 @@
+import { paths as authPaths } from '@/features/auth/routes';
+import { paths as customerPaths } from '@/features/customer/routes';
+
 export const paths = {
-  auth: {
-    root: '/auth',
-    login: '/auth/login',
-    register: '/auth/register',
-    forgotPassword: '/auth/forgot-password',
-    resetPassword: '/auth/reset-password',
-    otp: '/auth/otp',
-    terms: '/auth/terms',
-    privacy: '/auth/privacy',
-  },
-  customer: {
-    root: '/customer',
-    language: '/customer/language',
-    menuOrder: '/customer/menu-order',
-    paymentSuccess: '/customer/payment-success',
-  },
+  auth: authPaths,
+  customer: customerPaths,
   home: {
     root: '/',
   },
