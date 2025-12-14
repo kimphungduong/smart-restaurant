@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
 
@@ -7,10 +6,6 @@ export default function OrderTrackingPage() {
 
   return (
     <>
-      <Helmet>
-        <title>Smart Restaurant - Order Tracking</title>
-      </Helmet>
-
       <div className="flex min-h-screen items-center justify-center overflow-hidden bg-gray-200 bg-[url('https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat p-4 font-display backdrop-blur-md dark:bg-gray-800">
         <div className="fixed inset-0 z-[-1] bg-black/40 backdrop-blur-sm" />
         <div className="relative flex h-[800px] w-full max-w-[375px] flex-col overflow-hidden rounded-[32px] border-[8px] border-white/20 bg-background-light shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] dark:bg-background-dark">
