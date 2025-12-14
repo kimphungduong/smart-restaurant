@@ -204,7 +204,10 @@ export default function OrderTrackingPage() {
               >
                 Add Items
               </button>
-              <button className="flex h-12 flex-[2] items-center justify-center rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white shadow-lg shadow-primary-orange/30 transition active:scale-95 hover:bg-primary-orange/90">
+              <button
+                className="flex h-12 flex-[2] items-center justify-center rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white shadow-lg shadow-primary-orange/30 transition active:scale-95 hover:bg-primary-orange/90"
+                onClick={() => navigate(paths.order.checkout)}
+              >
                 Request Bill
               </button>
             </div>
