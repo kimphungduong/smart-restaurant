@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { paths } from '@/features/customer';
 
 interface ItemDetailModalProps {
   isOpen: boolean;
@@ -8,6 +10,7 @@ interface ItemDetailModalProps {
 
 export function ItemDetailModal({ isOpen, onClose }: ItemDetailModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   if (!isOpen) return null;
 
@@ -238,12 +241,12 @@ export function ItemDetailModal({ isOpen, onClose }: ItemDetailModalProps) {
             <div className="flex flex-col gap-6 border-t border-gray-200 py-8 dark:border-gray-800">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold text-[#181411] dark:text-white">Reviews</h3>
-                <a
+                <button
                   className="text-sm font-semibold text-primary-orange transition-colors hover:text-orange-600"
-                  href="#"
+                  onClick={() => navigate(paths.reviews)}
                 >
                   See all
-                </a>
+                </button>
               </div>
               <div className="flex items-center gap-4 rounded-[12px] bg-white p-4 shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:ring-white/5">
                 <div className="flex h-20 w-20 flex-col items-center justify-center rounded-[12px] bg-orange-50 dark:bg-orange-900/20">
