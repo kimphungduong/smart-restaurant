@@ -17,6 +17,7 @@ export const paths = {
     tracking: '/customer/order/tracking',
     checkout: '/customer/order/checkout',
     paymentProcessing: '/customer/order/payment-processing',
+    rating: '/customer/order/rating',
   },
 };
 
@@ -75,6 +76,10 @@ export const Routes = {
     {
       path: paths.order.paymentProcessing,
       element: LazyPage(() => import('./order/pages/payment-processing')),
+    },
+    {
+      path: paths.order.rating,
+      element: LazyPage(() => import('./order/pages/rating')),
     },
   ],
 };

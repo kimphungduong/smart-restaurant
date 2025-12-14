@@ -218,7 +218,7 @@ export default function OrderTrackingPage() {
                 View Bill
               </button>
               <button
-                onClick={() => navigate(paths.reviews)}
+                onClick={() => navigate(paths.order.rating)}
                 className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white shadow-lg shadow-primary-orange/30 transition active:scale-95 hover:bg-primary-orange/90"
               >
                 <span className="material-symbols-outlined text-lg">star</span>
