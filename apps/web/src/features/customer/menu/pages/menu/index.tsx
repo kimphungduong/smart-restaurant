@@ -42,6 +42,7 @@ export default function CustomerMenuPage() {
                 </button>
                 <button
                   aria-label="Account"
+                  onClick={() => navigate(paths.account)}
                   className="flex size-9 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 transition-colors hover:bg-neutral-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20"
                 >
                   <span className="material-symbols-outlined text-[20px]">person</span>
