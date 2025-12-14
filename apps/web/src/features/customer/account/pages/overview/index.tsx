@@ -103,6 +103,10 @@ export default function CustomerProfilePage() {
                 <a
                   className="group flex w-full items-center rounded-[12px] border border-gray-100 bg-white p-4 shadow-sm transition-all hover:border-primary-orange/30 active:scale-[0.99] dark:border-white/5 dark:bg-white/5"
                   href="#"
+                  onClick={e => {
+                    e.preventDefault();
+                    navigate(paths.account.transactions);
+                  }}
                 >
                   <div className="flex size-10 items-center justify-center rounded-[10px] bg-blue-50 text-blue-500 transition-colors group-hover:bg-blue-500 group-hover:text-white dark:bg-white/10">
                     <span className="material-symbols-outlined text-[22px]">history</span>
