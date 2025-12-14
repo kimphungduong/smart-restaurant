@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { paths } from '@/features/customer';
 
 export default function CartPage() {
   const navigate = useNavigate();
@@ -22,14 +23,14 @@ export default function CartPage() {
               </h2>
             </div>
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+              <div className="rounded-lg bg-primary-orange/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-orange">
                 Table 12
               </div>
               <div
                 className="size-8 rounded-full border border-gray-200 bg-cover bg-center bg-no-repeat dark:border-gray-700"
                 style={{
                   backgroundImage:
-                    'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBG6m4S2lspE-8I93wfXCw_m3bLoPl__kzjqLUEveips3UtXD60bifEKiyXO5zY-_VPMnfiZ7Wjlqhs-SVcJdcdB0uYv67H_rzDY-JY64MDL4uw6UKvTQ8dq68s-VYS-Z6QIwlh9fE4rbLjh10tft-KX3-rc0TFup4NHKQBJbWeQYL3kS-AJmG3CstyZu7U1zulESrwplCoIIr71PYNjWoR58j8_F0qVm_X1unEulgNLT4QZg0-j7714YkV6mJEJbS0vgZZjFXL51A")',
+                    'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBG6m4S2lspE-8I93wfXCw_m3bLoPl__kzjqLUEveips3UtXD60bifEKiyXO5zY-_VPMnfiZ7Wjlqhs-SVcJdcdB0uYv67H_rzDY-JY64MDL4uw6UKvTQ8dq68s-VYS-Z6QIwlh9fE4rbLjh10tft-KX3-rc0TFup4NHKQBJbWeQYL3kS-AJmG3CstyZu7U1zulESrwplCoIIr71PYNjWoR58j8_F0qVm_X1unEulgNLT4QZg0-j7714YkV6mJEJbS0vgZZyFXL51A")',
                 }}
               />
             </div>
@@ -62,13 +63,13 @@ export default function CartPage() {
                   </div>
                   <div className="mt-2 flex items-center justify-end">
                     <div className="flex items-center gap-3 rounded-lg bg-[#f8f7f5] px-2 py-1 dark:bg-[#332d29]">
-                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary dark:bg-[#453f3b] dark:text-white">
+                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white">
                         <span className="material-symbols-outlined text-sm">remove</span>
                       </button>
                       <span className="w-4 text-center text-sm font-semibold text-[#181411] dark:text-white">
                         1
                       </span>
-                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary dark:bg-[#453f3b] dark:text-white">
+                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white">
                         <span className="material-symbols-outlined text-sm">add</span>
                       </button>
                     </div>
@@ -99,13 +100,13 @@ export default function CartPage() {
                   </div>
                   <div className="mt-2 flex items-center justify-end">
                     <div className="flex items-center gap-3 rounded-lg bg-[#f8f7f5] px-2 py-1 dark:bg-[#332d29]">
-                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary dark:bg-[#453f3b] dark:text-white">
+                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white">
                         <span className="material-symbols-outlined text-sm">remove</span>
                       </button>
                       <span className="w-4 text-center text-sm font-semibold text-[#181411] dark:text-white">
                         1
                       </span>
-                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary dark:bg-[#453f3b] dark:text-white">
+                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white">
                         <span className="material-symbols-outlined text-sm">add</span>
                       </button>
                     </div>
@@ -119,7 +120,7 @@ export default function CartPage() {
                   className="size-[72px] shrink-0 rounded-lg bg-cover bg-center bg-no-repeat"
                   style={{
                     backgroundImage:
-                      'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCU2FzLhHfOGl-pMflRMt_F_KJTnIOAK1TV1zbLWms3P235v4UoTbR3t3HjXwIE8Wc8M_bxJj-pZRwa86rfQQ9YEi8qfqWmWDwD3jve4Fti67KfnNcH1pXZjD57YAcA_9hFaqrBXeqjdGbojYuJZxubjFhrYjQLrP2EBpP8CQKlrs7DHNfZK8F8aWEa0xPAtmfIYTHtRnG9gp5yXAarqSRmqhauI5qIq4lwybJudIqgvfJNwBsijAMZYzfsV5_CjG3CECjFuV4MxN4")',
+                      'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCU2FzLhHfOGl-pMflRMt_F_KJTnIOAK1TV1zbLWms3P235v4UoTbR3t3HjXwIE8Wc8M_bxJj-pZRwa86rfQQ9YEi8qfqWmWDwD3jve4Fti67KfnNcH1pXZjD57YAcA_9hFaqrBXeqjdGbojYuJZxubjFhrYjQLrP2EBpP8CQKlrs7DHNfZK8F8aWEa0xPAtmfIYTH1RnG9gp5yXAarqSRmqhauI5qIq4lwybJudIqgvfJNwBsijAMZYsV5_CjG3CECjFuV4MxN4")',
                   }}
                 />
                 <div className="flex flex-1 flex-col justify-between py-0.5">
@@ -136,13 +137,13 @@ export default function CartPage() {
                   </div>
                   <div className="mt-2 flex items-center justify-end">
                     <div className="flex items-center gap-3 rounded-lg bg-[#f8f7f5] px-2 py-1 dark:bg-[#332d29]">
-                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary dark:bg-[#453f3b] dark:text-white">
+                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white">
                         <span className="material-symbols-outlined text-sm">remove</span>
                       </button>
                       <span className="w-4 text-center text-sm font-semibold text-[#181411] dark:text-white">
                         2
                       </span>
-                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary dark:bg-[#453f3b] dark:text-white">
+                      <button className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white">
                         <span className="material-symbols-outlined text-sm">add</span>
                       </button>
                     </div>
@@ -158,7 +159,7 @@ export default function CartPage() {
                   Special Instructions
                 </span>
                 <textarea
-                  className="w-full resize-none rounded-xl border border-[#e6dfdb] bg-white p-3 text-sm font-normal text-[#181411] transition-all placeholder:text-[#8c725f] focus:border-primary focus:ring-1 focus:ring-primary dark:border-[#3a3532] dark:bg-card-dark dark:text-white dark:placeholder:text-gray-500"
+                  className="w-full resize-none rounded-xl border border-[#e6dfdb] bg-white p-3 text-sm font-normal text-[#181411] transition-all placeholder:text-[#8c725f] focus:border-primary-orange focus:ring-1 focus:ring-primary-orange dark:border-[#3a3532] dark:bg-card-dark dark:text-white dark:placeholder:text-gray-500"
                   placeholder="Add notes (e.g. allergies, extra napkins)"
                   rows={3}
                 />
@@ -187,12 +188,15 @@ export default function CartPage() {
 
           {/* Fixed Footer Actions */}
           <footer className="z-20 flex w-full flex-col gap-3 border-t border-[#f0ebe8] bg-white p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] dark:border-[#3a3532] dark:bg-card-dark">
-            <button className="flex h-12 w-full items-center justify-center rounded-xl bg-primary text-base font-bold leading-normal tracking-wide text-white shadow-lg shadow-orange-500/30 transition-all active:scale-[0.98] hover:bg-orange-600">
+            <button
+              onClick={() => navigate(paths.order.tracking)}
+              className="flex h-12 w-full items-center justify-center rounded-xl bg-primary-orange text-base font-bold leading-normal tracking-wide text-white shadow-lg shadow-orange-500/30 transition-all active:scale-[0.98] hover:bg-orange-600"
+            >
               Submit items to kitchen
             </button>
             <button
               onClick={() => navigate(-1)}
-              className="flex h-10 w-full items-center justify-center rounded-xl bg-transparent text-sm font-semibold leading-normal text-[#8c725f] transition-colors hover:text-primary dark:text-gray-400 dark:hover:text-primary"
+              className="flex h-10 w-full items-center justify-center rounded-xl bg-transparent text-sm font-semibold leading-normal text-[#8c725f] transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
             >
               Continue browsing
             </button>
