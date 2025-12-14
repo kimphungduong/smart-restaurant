@@ -125,6 +125,11 @@
   --color-primary-orange: #f97316;
   --color-background-light: #f8f7f5;
   --color-background-dark: #23170f;
+
+  /* Customer fonts */
+  --font-display: 'Be Vietnam Pro', sans-serif;
+  --font-body: 'Noto Sans', sans-serif;
+  --font-work: 'Work Sans', sans-serif;
 }
 
 @layer base {
