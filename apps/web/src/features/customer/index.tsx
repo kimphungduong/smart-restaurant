@@ -12,6 +12,9 @@ export const paths = {
   },
   menu: '/customer/menu',
   reviews: '/customer/menu/reviews',
+  order: {
+    cart: '/customer/order/cart',
+  },
 };
 
 export const Routes = {
@@ -52,6 +55,11 @@ export const Routes = {
     {
       path: paths.reviews,
       element: LazyPage(() => import('./menu/pages/item-reviews')),
+    },
+
+    {
+      path: paths.order.cart,
+      element: LazyPage(() => import('./order/pages/cart')),
     },
   ],
 };

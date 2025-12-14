@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { paths } from '@/features/customer';
 import { ItemDetailModal } from '../../components/item-detail-modal';
 
 export default function CustomerMenuPage() {
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   return (
     <>
@@ -33,6 +36,7 @@ export default function CustomerMenuPage() {
                 <button
                   aria-label="Cart"
                   className="flex size-9 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 transition-colors hover:bg-neutral-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20"
+                  onClick={() => navigate(paths.order.cart)}
                 >
                   <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
                 </button>
@@ -218,7 +222,7 @@ export default function CustomerMenuPage() {
                       className="size-24 shrink-0 rounded-lg bg-cover bg-center"
                       style={{
                         backgroundImage:
-                          "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDhBRTtckbfLhvARY68ZrWAA19h_wEnZZAi2O_m9_n-LsIC05OTafPWnRM8uM_f_kEyp1UjFEdBX30wkhzQLL4mn1Uff3dTlkSy1Q0D_fXQ23U0JJ2HmVViT1bY-cK9BDpQu1uF58hZATat_llpnTpge0sQp4C3lUpTd6kdXKIhs-5TQqcBLSdLHIibQlgVeVIKc16DR_Jmk185QN9FOisClpnD94fXDOLriOH0-wGGaT9O4KwYJo76Xlat_H8zmcDfeZSSyu8qNNY')",
+                          "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDhBRTtckbfLhvARY68ZrWAA19h_wEnZZAi2O_m9_n-LsIC05OTafPWnRM8uM_f_kEyp1UjFEdBX30wkhzQLL4mn1Uff3dTlkSy1Q0D_fXQ23U0JJ2HmVViT1bY-cK9BDpQu1uF58hZATat_llpnTpge0sQp4C3lUpTd6kdXKIhs-5TQqcBLSdLHIibQlgVeVIKc16DR_Jmk185QN9FOisClpnD94rXDOLriOH0-wGGaT9O4KwYJo76Xlat_H8zmcDfeZSSyu8qNNY')",
                       }}
                     />
                     <div className="flex flex-1 flex-col justify-between py-0.5">
@@ -250,7 +254,10 @@ export default function CustomerMenuPage() {
 
           {/* Floating Order Button */}
           <div className="absolute bottom-6 left-4 right-4 z-30">
-            <button className="flex w-full items-center justify-between rounded-xl bg-primary-orange px-4 py-3 text-white shadow-lg shadow-orange-500/30 transition-transform active:scale-[0.98]">
+            <button
+              className="flex w-full items-center justify-between rounded-xl bg-primary-orange px-4 py-3 text-white shadow-lg shadow-orange-500/30 transition-transform active:scale-[0.98]"
+              onClick={() => navigate(paths.order.cart)}
+            >
               <div className="flex items-center gap-3">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-white/20 text-sm font-bold">
                   3
