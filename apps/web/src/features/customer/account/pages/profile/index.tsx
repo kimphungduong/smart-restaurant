@@ -58,9 +58,9 @@ export default function CustomerProfilePage() {
 
               {/* Menu Links */}
               <div className="flex-1 space-y-4">
-                <a
+                <button
+                  onClick={() => navigate(paths.account.orders)}
                   className="group flex w-full items-center rounded-[12px] border border-gray-100 bg-white p-4 shadow-sm transition-all hover:border-primary-orange/30 active:scale-[0.99] dark:border-white/5 dark:bg-white/5"
-                  href="#"
                 >
                   <div className="flex size-10 items-center justify-center rounded-[10px] bg-orange-50 text-primary-orange transition-colors group-hover:bg-primary-orange group-hover:text-white dark:bg-white/10">
                     <span className="material-symbols-outlined text-[22px]">receipt_long</span>
@@ -74,7 +74,7 @@ export default function CustomerProfilePage() {
                   <span className="material-symbols-outlined text-gray-300 transition-colors group-hover:text-primary-orange">
                     chevron_right
                   </span>
-                </a>
+                </button>
 
                 <a
                   className="group flex w-full items-center rounded-[12px] border border-gray-100 bg-white p-4 shadow-sm transition-all hover:border-primary-orange/30 active:scale-[0.99] dark:border-white/5 dark:bg-white/5"
