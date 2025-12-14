@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { paths } from '@/features/customer';
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
@@ -189,7 +190,10 @@ export default function CheckoutPage() {
                 <span className="text-lg font-bold text-gray-900 dark:text-white">262,500 ₫</span>
               </div>
             </div>
-            <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-orange py-3.5 font-bold text-white shadow-lg shadow-orange-500/30 transition-all active:scale-[0.98] hover:bg-orange-600">
+            <button
+              onClick={() => navigate(paths.order.paymentProcessing)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-orange py-3.5 font-bold text-white shadow-lg shadow-orange-500/30 transition-all active:scale-[0.98] hover:bg-orange-600"
+            >
               <span>Pay with ZaloPay</span>
               <span className="material-symbols-outlined text-lg">arrow_forward</span>
             </button>
