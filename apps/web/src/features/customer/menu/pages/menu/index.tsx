@@ -1,6 +1,13 @@
+import { useState } from 'react';
+import { ItemDetailModal } from '../../components/item-detail-modal';
+
 export default function CustomerMenuPage() {
+  const [selectedItem, setSelectedItem] = useState<string | null>(null);
+
   return (
     <>
+      <ItemDetailModal isOpen={!!selectedItem} onClose={() => setSelectedItem(null)} />
+
       <div className="flex min-h-screen items-center justify-center bg-gray-100 font-work">
         <div className="relative flex h-full max-h-screen w-full max-w-[400px] flex-col overflow-hidden border border-neutral-200 bg-background-light dark:bg-background-dark sm:max-h-[850px] sm:rounded-xl sm:shadow-2xl sm:border-none">
           {/* Header */}
@@ -116,7 +123,10 @@ export default function CustomerMenuPage() {
                       </div>
                       <div className="mt-2 flex items-center justify-between">
                         <span className="font-bold text-neutral-900 dark:text-white">$6.50</span>
-                        <button className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange transition-colors hover:bg-primary-orange hover:text-white">
+                        <button
+                          className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange transition-colors hover:bg-primary-orange hover:text-white"
+                          onClick={() => setSelectedItem('truffle-fries')}
+                        >
                           <span className="material-symbols-outlined text-[20px]">add</span>
                         </button>
                       </div>
@@ -149,7 +159,10 @@ export default function CustomerMenuPage() {
                           <span className="text-xs font-semibold text-neutral-900 dark:text-white">
                             1
                           </span>
-                          <button className="flex size-5 items-center justify-center text-neutral-500 hover:text-primary-orange">
+                          <button
+                            className="flex size-5 items-center justify-center text-neutral-500 hover:text-primary-orange"
+                            onClick={() => setSelectedItem('spicy-chicken-burger')}
+                          >
                             <span className="material-symbols-outlined text-[16px]">add</span>
                           </button>
                         </div>
@@ -190,7 +203,10 @@ export default function CustomerMenuPage() {
                       </div>
                       <div className="mt-2 flex items-center justify-between">
                         <span className="font-bold text-neutral-900 dark:text-white">$14.00</span>
-                        <button className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange transition-colors hover:bg-primary-orange hover:text-white">
+                        <button
+                          className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange transition-colors hover:bg-primary-orange hover:text-white"
+                          onClick={() => setSelectedItem('pizza')}
+                        >
                           <span className="material-symbols-outlined text-[20px]">add</span>
                         </button>
                       </div>
@@ -202,7 +218,7 @@ export default function CustomerMenuPage() {
                       className="size-24 shrink-0 rounded-lg bg-cover bg-center"
                       style={{
                         backgroundImage:
-                          "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDhBRTtckbfLhvARY68ZrWAA19h_wEnZZAi2O_m9_n-LsIC05OTafPWnRM8uM_f_kEyp1UjFEdBX30wkhzQLL4mn1Uff3dTlkSy1Q0D_fXQ23U0JJ2HmVViT1bY-cK9BDpQu1uF58hZATat_llpnTpge0sQp4C3lUpTd9kdXKIhs-5TQqcBLSdLHIibQlgVeVIKc16DR_Jmk185QN9FOisClpnD94fXDOLriOH0-wGGaT9O4KwYJo76Xlat_H8zmcDfeZSSyu8qNNY')",
+                          "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDhBRTtckbfLhvARY68ZrWAA19h_wEnZZAi2O_m9_n-LsIC05OTafPWnRM8uM_f_kEyp1UjFEdBX30wkhzQLL4mn1Uff3dTlkSy1Q0D_fXQ23U0JJ2HmVViT1bY-cK9BDpQu1uF58hZATat_llpnTpge0sQp4C3lUpTd6kdXKIhs-5TQqcBLSdLHIibQlgVeVIKc16DR_Jmk185QN9FOisClpnD94fXDOLriOH0-wGGaT9O4KwYJo76Xlat_H8zmcDfeZSSyu8qNNY')",
                       }}
                     />
                     <div className="flex flex-1 flex-col justify-between py-0.5">
@@ -216,7 +232,10 @@ export default function CustomerMenuPage() {
                       </div>
                       <div className="mt-2 flex items-center justify-between">
                         <span className="font-bold text-neutral-900 dark:text-white">$16.50</span>
-                        <button className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange transition-colors hover:bg-primary-orange hover:text-white">
+                        <button
+                          className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange transition-colors hover:bg-primary-orange hover:text-white"
+                          onClick={() => setSelectedItem('carbonara')}
+                        >
                           <span className="material-symbols-outlined text-[20px]">add</span>
                         </button>
                       </div>

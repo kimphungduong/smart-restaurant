@@ -130,4 +130,9 @@
   --font-display: 'Be Vietnam Pro', sans-serif;
   --font-body: 'Noto Sans', sans-serif;
   --font-work: 'Work Sans', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+
+  /* Additional colors */
+  --color-surface-light: #ffffff;
+  --color-surface-dark: #2f221a;
 }
