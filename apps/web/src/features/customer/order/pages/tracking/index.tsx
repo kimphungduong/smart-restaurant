@@ -29,15 +29,16 @@ export default function OrderTrackingPage() {
             <div className="px-5 pb-2 pt-6">
               <div className="flex flex-col gap-2">
                 <p className="text-[28px] font-bold leading-tight tracking-tight text-[#181411] dark:text-white">
-                  In the Kitchen
+                  Bon Appétit!
                 </p>
                 <p className="text-sm font-normal leading-normal text-[#8c725f] dark:text-gray-400">
-                  Your food is currently being prepared. Estimated wait time: 10 mins.
+                  All items have been served. We hope you enjoy your dining experience.
                 </p>
               </div>
             </div>
             <div className="px-5 py-6">
               <div className="grid grid-cols-[32px_1fr] gap-x-4">
+                {/* Step 1: Order Pending */}
                 <div className="flex flex-col items-center">
                   <div className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
                     <span className="material-symbols-outlined text-lg">check</span>
@@ -52,6 +53,8 @@ export default function OrderTrackingPage() {
                     Received at 7:42 PM
                   </p>
                 </div>
+
+                {/* Step 2: Accepted */}
                 <div className="flex flex-col items-center">
                   <div className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
                     <span className="material-symbols-outlined text-lg">check</span>
@@ -66,39 +69,49 @@ export default function OrderTrackingPage() {
                     Kitchen started order
                   </p>
                 </div>
+
+                {/* Step 3: Preparing */}
+                <div className="flex flex-col items-center">
+                  <div className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
+                    <span className="material-symbols-outlined text-lg">check</span>
+                  </div>
+                  <div className="h-full min-h-[24px] w-[2px] bg-primary-orange/20" />
+                </div>
+                <div className="pb-6 pt-1">
+                  <p className="text-base font-bold leading-none text-[#181411] dark:text-white">
+                    Preparing
+                  </p>
+                  <p className="mt-1 text-xs text-[#8c725f] dark:text-gray-500">Meal prepared</p>
+                </div>
+
+                {/* Step 4: Ready */}
+                <div className="flex flex-col items-center">
+                  <div className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
+                    <span className="material-symbols-outlined text-lg">check</span>
+                  </div>
+                  <div className="h-full min-h-[24px] w-[2px] bg-primary-orange/20" />
+                </div>
+                <div className="pb-6 pt-1">
+                  <p className="text-base font-bold leading-none text-[#181411] dark:text-white">
+                    Ready
+                  </p>
+                  <p className="mt-1 text-xs text-[#8c725f] dark:text-gray-500">
+                    Ready for serving
+                  </p>
+                </div>
+
+                {/* Step 5: Served (Active) */}
                 <div className="relative flex flex-col items-center">
                   <span className="absolute top-0 flex h-8 w-8">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-orange opacity-50" />
                   </span>
                   <div className="relative z-10 flex size-8 items-center justify-center rounded-full bg-primary-orange text-white shadow-lg shadow-primary-orange/40">
-                    <span className="material-symbols-outlined text-lg">skillet</span>
-                  </div>
-                  <div className="h-full min-h-[24px] w-[2px] bg-[#e6dfdb] dark:bg-white/10" />
-                </div>
-                <div className="pb-6 pt-1">
-                  <p className="text-base font-bold leading-none text-primary-orange">Preparing</p>
-                  <p className="mt-1 text-xs text-primary-orange/80">Chefs are cooking your meal</p>
-                </div>
-                <div className="flex flex-col items-center">
-                  <div className="flex size-8 items-center justify-center rounded-full border-2 border-[#e6dfdb] bg-white text-[#e6dfdb] dark:border-white/10 dark:bg-background-dark dark:text-white/20">
-                    <span className="material-symbols-outlined text-lg">room_service</span>
-                  </div>
-                  <div className="h-full min-h-[24px] w-[2px] bg-[#e6dfdb] dark:bg-white/10" />
-                </div>
-                <div className="pb-6 pt-1 opacity-50">
-                  <p className="text-base font-medium leading-none text-[#181411] dark:text-white">
-                    Ready
-                  </p>
-                </div>
-                <div className="flex flex-col items-center">
-                  <div className="flex size-8 items-center justify-center rounded-full border-2 border-[#e6dfdb] bg-white text-[#e6dfdb] dark:border-white/10 dark:bg-background-dark dark:text-white/20">
                     <span className="material-symbols-outlined text-lg">dinner_dining</span>
                   </div>
                 </div>
-                <div className="pt-1 opacity-50">
-                  <p className="text-base font-medium leading-none text-[#181411] dark:text-white">
-                    Served
-                  </p>
+                <div className="pt-1">
+                  <p className="text-base font-bold leading-none text-primary-orange">Served</p>
+                  <p className="mt-1 text-xs text-primary-orange/80">Enjoy your meal!</p>
                 </div>
               </div>
             </div>
@@ -127,13 +140,13 @@ export default function OrderTrackingPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-normal text-[#8c725f] dark:text-gray-400">Qty: 1</p>
-                    <div className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                      Ready
+                    <div className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-white/10 dark:text-gray-400">
+                      Served
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border border-primary-orange/10 bg-primary-orange/5 p-3 dark:border-primary-orange/20 dark:bg-primary-orange/10">
+              <div className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5">
                 <div
                   className="size-16 shrink-0 rounded-lg bg-gray-100 bg-cover bg-center bg-no-repeat"
                   data-alt="Juicy gourmet wagyu burger with lettuce and cheese"
@@ -151,8 +164,8 @@ export default function OrderTrackingPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-normal text-[#8c725f] dark:text-gray-400">Qty: 1</p>
-                    <div className="flex items-center gap-1 rounded-full bg-primary-orange/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-orange">
-                      <span className="material-symbols-outlined text-[10px]">skillet</span> Cooking
+                    <div className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-white/10 dark:text-gray-400">
+                      Served
                     </div>
                   </div>
                 </div>
@@ -189,7 +202,7 @@ export default function OrderTrackingPage() {
                 </span>
                 <div className="text-right">
                   <span className="mb-0.5 block text-xs text-[#8c725f] dark:text-gray-400">
-                    Total
+                    Total Paid
                   </span>
                   <span className="text-xl font-bold text-[#181411] dark:text-white">$32.00</span>
                 </div>
@@ -199,16 +212,17 @@ export default function OrderTrackingPage() {
           <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
             <div className="flex gap-3">
               <button
+                onClick={() => navigate(paths.order.checkout)}
                 className="flex h-12 flex-1 items-center justify-center rounded-xl border border-[#e6dfdb] bg-transparent text-sm font-bold tracking-wide text-[#181411] transition active:scale-95 hover:bg-gray-50 dark:border-white/20 dark:text-white dark:hover:bg-white/5"
-                onClick={() => navigate(paths.menu)}
               >
-                Add Items
+                View Bill
               </button>
               <button
-                className="flex h-12 flex-[2] items-center justify-center rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white shadow-lg shadow-primary-orange/30 transition active:scale-95 hover:bg-primary-orange/90"
-                onClick={() => navigate(paths.order.checkout)}
+                onClick={() => navigate(paths.reviews)}
+                className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white shadow-lg shadow-primary-orange/30 transition active:scale-95 hover:bg-primary-orange/90"
               >
-                Request Bill
+                <span className="material-symbols-outlined text-lg">star</span>
+                Rate Dish
               </button>
             </div>
             <button
