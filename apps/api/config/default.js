@@ -12,6 +12,7 @@ module.exports = {
       dbName: 'postgres',
       synchronize: false,
       logging: false,
+      ssl: false,
     },
   },
   token: {
