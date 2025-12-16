@@ -16,6 +16,7 @@ module.exports = {
       password: 'CORE_DATABASE_PASSWORD',
       dbName: 'CORE_DATABASE_DB_NAME',
       synchronize: boolean('CORE_DATABASE_SYNCHRONIZE'),
+      ssl: boolean('CORE_DATABASE_SSL'),
     },
   },
 };
