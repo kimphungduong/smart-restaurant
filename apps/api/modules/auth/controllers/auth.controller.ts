@@ -10,7 +10,7 @@ import { RegisterRequestDto } from '../dtos/register-request.dto';
 import { JwtAuthGuard } from '../guards';
 import { AuthService } from '../services/auth.service';
 
-@Controller('auth')
+@Controller('api/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 

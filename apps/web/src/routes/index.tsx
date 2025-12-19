@@ -1,17 +1,14 @@
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
-import { CustomerRoutes } from '@/features';
-import AdminRoutes from '@/features/admin';
+import { Routes as CustomerRoutes } from '@/features/customer';
+import { Routes as AdminRoutes } from '@/features/admin';
 import { MenuPage } from '@/features/customer/menu';
 
 const router = createBrowserRouter([
   CustomerRoutes,
+  AdminRoutes,
   {
     path: '/',
     element: <Navigate to="/customer" replace />,
-  },
-  {
-    path: '/admin/*',
-    element: <AdminRoutes />,
   },
   {
     path: '/menu',
