@@ -150,11 +150,11 @@ export default function AdminTablesPage() {
               <div className="flex gap-3">
                 <div className="relative group">
                   <button
-                    onClick={handleRegenerateAllQr}
+                    onClick={() => navigate('/admin/tables/print')}
                     className="flex h-10 items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#2c2520] border border-[#e6e2de] dark:border-[#443d38] px-4 text-text-main dark:text-white text-sm font-bold shadow-sm hover:bg-gray-50 dark:hover:bg-[#362e29] transition-all"
                   >
-                    <span className="material-symbols-outlined text-[20px]">refresh</span>
-                    <span className="hidden sm:inline">Tạo lại QR hàng loạt</span>
+                    <span className="material-symbols-outlined text-[20px]">print</span>
+                    <span className="hidden sm:inline">In & Xuất QR</span>
                   </button>
                 </div>
                 <button
@@ -342,6 +342,7 @@ function TableCard({
   onEdit: (table: Table) => void;
   onToggleStatus: (table: Table) => void;
 }) {
+  const navigate = useNavigate();
   const isActive = table.status === 'active';
   const hasQr = !!table.qrToken;
 
@@ -396,10 +397,10 @@ function TableCard({
       <div className="absolute inset-0 z-10 hidden flex-col justify-center items-center gap-2 rounded-2xl bg-white/95 dark:bg-[#1a1613]/95 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 group-hover:flex transition-all duration-200 border border-primary/20">
         {isActive && (
           <button
-            onClick={() => onViewQr(table)}
+            onClick={() => navigate(`/admin/tables/${table.id}/qr`)}
             className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#d85e0b] w-32 justify-center"
           >
-            <span className="material-symbols-outlined text-[18px]">qr_code</span> Xem QR
+            <span className="material-symbols-outlined text-[18px]">qr_code</span> Chi tiết QR
           </button>
         )}
         <button
