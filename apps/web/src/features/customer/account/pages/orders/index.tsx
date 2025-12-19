@@ -1,35 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-// Mock data for demonstration
-const _mockOrders = [
-  {
-    id: '2938',
-    status: 'cooking', // cooking | completed | cancelled
-    date: '18:30 • Hôm nay',
-    total: 374000,
-    items: [
-      { name: 'Set bò Wagyu nướng đá', quantity: 1, price: 250000 },
-      { name: 'Trà đào cam sả', quantity: 2, price: 90000 },
-    ],
-    tax: 34000,
-  },
-  {
-    id: '2045',
-    status: 'completed',
-    date: '12/10/2023',
-    total: 420000,
-    itemCount: 3,
-  },
-  {
-    id: '1992',
-    status: 'cancelled',
-    date: '05/10/2023',
-    total: 85000,
-    itemCount: 1,
-  },
-];
-
 export default function CustomerOrdersPage() {
   const navigate = useNavigate();
   // Toggle between empty and populated state for demo purposes

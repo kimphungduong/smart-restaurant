@@ -63,23 +63,6 @@ export default function AdminTablesPage() {
     setShowFormPanel(true);
   };
 
-  const handleViewQr = async (table: Table) => {
-    if (!table.qrToken) {
-      // Generate QR first
-      try {
-        const updated = await apiClient.generateQrCode(table.id);
-        setSelectedTable(updated);
-        setShowQrModal(true);
-        fetchTables(); // Refresh list
-      } catch (err: any) {
-        alert('Lỗi khi tạo mã QR: ' + err.message);
-      }
-    } else {
-      setSelectedTable(table);
-      setShowQrModal(true);
-    }
-  };
-
   const handleToggleStatus = async (table: Table) => {
     const newStatus = table.status === 'active' ? 'inactive' : 'active';
     const confirmMsg = newStatus === 'inactive'
