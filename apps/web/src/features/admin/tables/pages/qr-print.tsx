@@ -1,17 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '@/services/api-client';
-import type { Table, TableFilters } from '@/types/table.types';
+import type { Table } from '@/types/table.types';
 import { useReactToPrint } from 'react-to-print';
 import QRCode from 'react-qr-code';
 
 export default function QrPrintPage() {
   const navigate = useNavigate();
   const [tables, setTables] = useState<Table[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [filterLocation, setFilterLocation] = useState<string>('all');
-  
+
   // Print Config
   const [paperSize, setPaperSize] = useState('A4');
   const [columns, setColumns] = useState(3);
@@ -40,7 +40,7 @@ export default function QrPrintPage() {
   };
 
   const locations = Array.from(new Set(tables.map((t: Table) => t.location).filter(Boolean)));
-  
+
   const filteredTables = tables.filter((t: Table) => {
       if (filterLocation !== 'all' && t.location !== filterLocation) return false;
       return true;
@@ -73,7 +73,7 @@ export default function QrPrintPage() {
       content: () => printRef.current,
       documentTitle: 'QR-Codes-Batch',
   } as any);
-  
+
   const handleExportZip = async () => {
        try {
         const blob = await apiClient.downloadAllQrCodes('zip');
@@ -118,19 +118,19 @@ export default function QrPrintPage() {
                 <h1 className="text-2xl font-black leading-tight tracking-[-0.033em] mb-1">In & Xuất QR</h1>
                 <p className="text-text-secondary text-sm">Chọn bàn để tạo mã in hàng loạt</p>
             </div>
-            
+
              <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex items-center gap-3 py-2">
-                    <input 
-                        type="checkbox" 
+                    <input
+                        type="checkbox"
                         checked={selectedIds.size > 0 && selectedIds.size === filteredTables.filter(t => t.qrToken).length}
                         onChange={(e) => handleSelectAll(e.target.checked)}
-                        className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary" 
+                        className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                     />
                     <label className="font-bold text-sm select-none">Chọn tất cả ({filteredTables.length} bàn)</label>
                 </div>
-                
-                 <select 
+
+                 <select
                     value={filterLocation}
                     onChange={(e) => setFilterLocation(e.target.value)}
                     className="w-full mt-2 text-sm rounded-lg border-gray-200 bg-[#f5f2f0] py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -146,12 +146,12 @@ export default function QrPrintPage() {
                 {filteredTables.map((table: Table) => (
                     <div key={table.id} className={`flex items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 border ${selectedIds.has(table.id) ? 'border-primary/30 bg-primary/5' : 'border-transparent'}`} onClick={() => table.qrToken && toggleSelect(table.id)}>
                         <div className="flex items-center gap-3">
-                             <input 
-                                type="checkbox" 
+                             <input
+                                type="checkbox"
                                 checked={selectedIds.has(table.id)}
                                 disabled={!table.qrToken}
                                 onChange={() => {}}
-                                className="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary" 
+                                className="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary"
                             />
                             <div>
                                 <p className={`text-sm font-medium ${!table.qrToken && 'text-gray-400'}`}>{table.tableNumber}</p>
@@ -235,7 +235,7 @@ export default function QrPrintPage() {
                     <div className="w-full text-center text-[10px] text-gray-300 mb-4 not-printable">
                          Preview Mode included in Print
                     </div>
-                    
+
                     <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
                         {getSelectedTables().map((table: Table) => (
                             <div key={table.id} className="border border-gray-200 p-4 rounded-xl flex flex-col items-center justify-between aspect-[3/4] bg-white relative break-inside-avoid">
@@ -243,8 +243,8 @@ export default function QrPrintPage() {
                                     <p className="text-[9px] uppercase tracking-[0.2em] font-black text-gray-400">Smart Restaurant</p>
                                 </div>
                                 <div className="w-32 h-32 bg-white p-1 my-2">
-                                     <QRCode 
-                                        value={table.qrToken ? `http://localhost:5173/customer/menu?token=${table.qrToken}` : ''} 
+                                     <QRCode
+                                        value={table.qrToken ? `http://localhost:5173/customer/menu?token=${table.qrToken}` : ''}
                                         size={128}
                                         style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                                         viewBox={`0 0 256 256`}

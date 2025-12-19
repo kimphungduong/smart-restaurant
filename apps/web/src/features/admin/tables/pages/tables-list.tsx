@@ -112,17 +112,7 @@ export default function AdminTablesPage() {
     }
   };
 
-  const handleRegenerateAllQr = async () => {
-    if (!confirm('Bạn có chắc muốn tạo lại TẤT CẢ mã QR? Các mã QR cũ sẽ không còn hoạt động.')) return;
 
-    try {
-      const result = await apiClient.regenerateAllQrCodes();
-      alert(`Đã tạo lại ${result.updated} mã QR thành công`);
-      fetchTables();
-    } catch (err: any) {
-      alert('Lỗi khi tạo lại mã QR: ' + err.message);
-    }
-  };
 
   return (
     <div className="relative flex h-screen w-full overflow-hidden">
@@ -283,7 +273,6 @@ export default function AdminTablesPage() {
                   <TableCard
                     key={table.id}
                     table={table}
-                    onViewQr={handleViewQr}
                     onEdit={handleEditTable}
                     onToggleStatus={handleToggleStatus}
                   />
@@ -333,12 +322,10 @@ export default function AdminTablesPage() {
 // Table Card Component
 function TableCard({
   table,
-  onViewQr,
   onEdit,
   onToggleStatus,
 }: {
   table: Table;
-  onViewQr: (table: Table) => void;
   onEdit: (table: Table) => void;
   onToggleStatus: (table: Table) => void;
 }) {

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { apiClient } from '@/services/api-client';
 
 interface TableInfo {
   id: string;
@@ -34,10 +33,10 @@ export default function MenuPage() {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Call backend API to verify token
       const response = await fetch(`http://localhost:3008/api/menu?token=${token}`);
-      
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Không thể xác thực mã QR');

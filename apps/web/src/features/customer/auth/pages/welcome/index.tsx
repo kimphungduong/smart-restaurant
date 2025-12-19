@@ -1,8 +1,6 @@
-import { useNavigate } from 'react-router-dom';
 import { WelcomeScreen } from './welcome-screen';
 
 export default function WelcomePage() {
-  const _navigate = useNavigate();
 
   const handleLogin = () => {
     // TODO: Navigate to customer login page
