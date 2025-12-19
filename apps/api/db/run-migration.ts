@@ -1,4 +1,5 @@
 import 'dotenv/config';
+
 import { connectionSource } from './migration.config';
 
 async function runMigration() {

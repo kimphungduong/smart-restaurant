@@ -1,0 +1,48 @@
+import { forwardRef } from 'react';
+import { DatePicker } from '@/components/ui/date-picker';
+import {
+  FormControl,
+  FormDescription,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { useForm } from './form-provider';
+
+export interface DatePickerInputProps
+  extends Omit<React.ComponentProps<typeof DatePicker>, 'value' | 'onChange'> {
+  name: string;
+  label?: string;
+  description?: string;
+  error?: string;
+}
+
+export const DatePickerInput = forwardRef<HTMLButtonElement, DatePickerInputProps>(
+  ({ name, label, description, error, ...props }) => {
+    const form = useForm();
+    const value = form.form.watch(name as any);
+
+    const datePickerElement = (
+      <DatePicker
+        value={value || null}
+        onChange={date => form.form.setValue(name as any, date as any)}
+        {...props}
+      />
+    );
+
+    if (!label && !description && !error) {
+      return <div key={form.key(name)}>{datePickerElement}</div>;
+    }
+
+    return (
+      <FormItem key={form.key(name)}>
+        {label && <FormLabel>{label}</FormLabel>}
+        <FormControl>{datePickerElement}</FormControl>
+        {description && <FormDescription>{description}</FormDescription>}
+        {error && <FormMessage>{error}</FormMessage>}
+      </FormItem>
+    );
+  }
+);
+
+DatePickerInput.displayName = 'DatePickerInput';

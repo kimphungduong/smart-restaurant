@@ -11,7 +11,6 @@ const dataSourceOptions: DataSourceOptions = {
   entities: ['src/**/*.entity{.ts,.js}'],
   migrations: ['db/migrations/*{.ts,.js}'],
   synchronize: false,
-  ssl: config.get('core.database.ssl') ? { rejectUnauthorized: false } : false,
 };
 
 export const connectionSource = new DataSource(dataSourceOptions);
