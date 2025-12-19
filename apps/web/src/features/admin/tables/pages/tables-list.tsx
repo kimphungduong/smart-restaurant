@@ -394,31 +394,33 @@ function TableCard({
       </div>
 
       {/* Hover Actions */}
-      <div className="absolute inset-0 z-10 hidden flex-col justify-center items-center gap-2 rounded-2xl bg-white/95 dark:bg-[#1a1613]/95 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 group-hover:flex transition-all duration-200 border border-primary/20">
+      <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 rounded-2xl bg-white/30 dark:bg-[#1a1613]/30 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-200">
         {isActive && (
           <button
             onClick={() => navigate(`/admin/tables/${table.id}/qr`)}
-            className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#d85e0b] w-32 justify-center"
+            title="Chi tiết QR"
+            className="flex items-center justify-center size-10 rounded-xl bg-primary text-white shadow-sm hover:bg-[#d85e0b] transition-colors"
           >
-            <span className="material-symbols-outlined text-[18px]">qr_code</span> Chi tiết QR
+            <span className="material-symbols-outlined text-[20px]">qr_code</span>
           </button>
         )}
         <button
           onClick={() => onEdit(table)}
-          className="flex items-center gap-2 rounded-lg bg-white dark:bg-[#2c2520] border border-gray-200 dark:border-gray-700 px-5 py-2 text-sm font-medium text-text-main dark:text-white hover:text-primary hover:border-primary w-32 justify-center"
+          title="Chỉnh sửa"
+          className="flex items-center justify-center size-10 rounded-xl bg-white dark:bg-[#2c2520] border border-gray-200 dark:border-gray-700 text-text-main dark:text-white hover:text-primary hover:border-primary transition-colors"
         >
-          <span className="material-symbols-outlined text-[18px]">edit</span> Chỉnh sửa
+          <span className="material-symbols-outlined text-[20px]">edit</span>
         </button>
         <button
           onClick={() => onToggleStatus(table)}
-          className={`flex items-center gap-2 rounded-lg bg-white dark:bg-[#2c2520] border border-gray-200 dark:border-gray-700 px-5 py-2 text-sm font-medium w-32 justify-center ${
+          title={isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
+          className={`flex items-center justify-center size-10 rounded-xl border transition-colors ${
             isActive
-              ? 'text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 hover:border-red-200'
-              : 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/10 hover:border-green-200'
+              ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-600 hover:bg-red-100'
+              : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-600 hover:bg-green-100'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">{isActive ? 'block' : 'power_settings_new'}</span>
-          {isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
+          <span className="material-symbols-outlined text-[20px]">{isActive ? 'block' : 'power_settings_new'}</span>
         </button>
       </div>
     </div>
