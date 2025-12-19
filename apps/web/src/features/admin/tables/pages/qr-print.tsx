@@ -205,7 +205,7 @@ export default function QrPrintPage() {
 
         {/* Main Preview Area */}
         <main className="flex-1 flex flex-col bg-[#f0f2f5] dark:bg-[#0f0f0f] relative overflow-hidden">
-             <div className="flex items-center justify-between px-8 py-4 bg-white/90 dark:bg-[#1a120b]/90 backdrop-blur-sm sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
+             <div className="flex items-center justify-between px-8 py-4 bg-white/90 dark:bg-[#1a120b]/90 backdrop-blur-sm z-20 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
                 <div className="flex flex-col">
                     <h2 className="text-lg font-bold">Xem trước bản in</h2>
                     <p className="text-xs text-green-600 flex items-center gap-1">
@@ -230,8 +230,8 @@ export default function QrPrintPage() {
             </div>
 
             {/* Printable Content */}
-            <div className="flex-1 overflow-auto p-8 flex justify-center">
-                 <div ref={printRef} className="bg-white text-black p-8 shadow-2xl min-h-[1123px] w-[794px]" style={{ width: '210mm', minHeight: '297mm' }}>
+            <div className="flex-1 overflow-auto py-6 px-8 flex justify-center items-start">
+                 <div ref={printRef} className="bg-white text-black p-8 shadow-2xl w-[794px] my-4" style={{ width: '210mm', minHeight: '297mm' }}>
                     <div className="w-full text-center text-[10px] text-gray-300 mb-4 not-printable">
                          Preview Mode included in Print
                     </div>
