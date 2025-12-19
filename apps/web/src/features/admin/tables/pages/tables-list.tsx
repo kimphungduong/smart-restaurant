@@ -10,14 +10,14 @@ export default function AdminTablesPage() {
   const [tables, setTables] = useState<Table[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   const [filters, setFilters] = useState<TableFilters>({
     sortBy: 'tableNumber',
     sortOrder: 'ASC',
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
-  
+
   const [showFormPanel, setShowFormPanel] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);

@@ -48,6 +48,9 @@ export function FormProvider<TFieldValues extends FieldValues = FieldValues>({
       return {
         ...field,
         value: form.watch(name as any) ?? '',
+        onChange: (e: any) => {
+          field.onChange(e);
+        },
         error: error?.message as string | undefined,
         'aria-invalid': !!error,
       };
