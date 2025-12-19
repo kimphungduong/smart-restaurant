@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // Mock data for demonstration
-const mockOrders = [
+const _mockOrders = [
   {
     id: '2938',
     status: 'cooking', // cooking | completed | cancelled
