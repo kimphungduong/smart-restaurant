@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from '../user/user.module';
 import { AuthController } from './controllers/auth.controller';
 import { RefreshTokenEntity } from './entities/refresh-token.entity';
+import { JwtAuthGuard, TokenRoleGuard } from './guards';
 import { UserRoleToTokenRoleMapper } from './mapper/token-role.mapper';
 import { AuthService } from './services/auth.service';
 import { TokenService } from './services/token.service';
@@ -28,8 +29,22 @@ export class AuthModule {
         UserModule,
       ],
       controllers: [AuthController],
-      providers: [AuthService, TokenService, UserRoleToTokenRoleMapper, LocalStrategy],
-      exports: [AuthService, TokenService, UserRoleToTokenRoleMapper, TypeOrmModule],
+      providers: [
+        AuthService,
+        TokenService,
+        UserRoleToTokenRoleMapper,
+        LocalStrategy,
+        JwtAuthGuard,
+        TokenRoleGuard,
+      ],
+      exports: [
+        TypeOrmModule,
+        AuthService,
+        TokenService,
+        UserRoleToTokenRoleMapper,
+        JwtAuthGuard,
+        TokenRoleGuard,
+      ],
     };
   }
 

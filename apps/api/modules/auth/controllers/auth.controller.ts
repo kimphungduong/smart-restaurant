@@ -1,5 +1,4 @@
 import { ApiResponseDto, ResponseBuilder, TokenPayload, UserSession } from '@app/common';
-import { JwtAuthGuard } from '@app/common';
 import { Body, Controller, Post, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
@@ -8,6 +7,7 @@ import { LoginRequestDto } from '../dtos/login-request.dto';
 import { LoginResponseDto } from '../dtos/login-response.dto';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto';
 import { RegisterRequestDto } from '../dtos/register-request.dto';
+import { JwtAuthGuard } from '../guards';
 import { AuthService } from '../services/auth.service';
 
 @Controller('auth')

@@ -1,6 +1,5 @@
 export * from './utils';
 export * from './base';
-export * from './guards';
 export * from './decorators';
 export * from './interceptors';
 export * from './filters';

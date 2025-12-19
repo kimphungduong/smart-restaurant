@@ -1,5 +1,5 @@
 import { IS_PUBLIC_KEY } from '@app/common/decorators';
-import type { UserService } from '@app/module/user';
+import { UserService } from '@app/module/user';
 import {
   CanActivate,
   ExecutionContext,
