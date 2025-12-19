@@ -4,6 +4,8 @@
   "sourceRoot": "apps/api",
   "compilerOptions": {
     "deleteOutDir": true,
-    "webpack": true
+    "webpack": false,
+    "assets": [],
+    "watchAssets": false
   }
 }

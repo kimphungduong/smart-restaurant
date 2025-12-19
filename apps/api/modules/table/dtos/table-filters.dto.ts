@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
@@ -12,6 +13,7 @@ export class TableFiltersDto {
   })
   @IsEnum(TableStatus)
   @IsOptional()
+  @Expose()
   status?: TableStatus;
 
   @ApiProperty({
@@ -21,6 +23,7 @@ export class TableFiltersDto {
   })
   @IsString()
   @IsOptional()
+  @Expose()
   location?: string;
 
   @ApiProperty({
@@ -31,6 +34,7 @@ export class TableFiltersDto {
   })
   @IsString()
   @IsOptional()
+  @Expose()
   sortBy?: 'tableNumber' | 'capacity' | 'createdAt';
 
   @ApiProperty({
@@ -41,5 +45,6 @@ export class TableFiltersDto {
   })
   @IsString()
   @IsOptional()
+  @Expose()
   sortOrder?: 'ASC' | 'DESC';
 }

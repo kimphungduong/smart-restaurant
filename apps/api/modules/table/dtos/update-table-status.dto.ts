@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import { IsEnum, IsNotEmpty } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
@@ -12,5 +13,6 @@ export class UpdateTableStatusDto {
   })
   @IsEnum(TableStatus)
   @IsNotEmpty()
+  @Expose()
   status: TableStatus;
 }

@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
@@ -12,6 +13,7 @@ export class UpdateTableDto {
   })
   @IsString()
   @IsOptional()
+  @Expose()
   tableNumber?: string;
 
   @ApiProperty({
@@ -25,6 +27,7 @@ export class UpdateTableDto {
   @Min(1)
   @Max(20)
   @IsOptional()
+  @Expose()
   capacity?: number;
 
   @ApiProperty({
@@ -34,6 +37,7 @@ export class UpdateTableDto {
   })
   @IsString()
   @IsOptional()
+  @Expose()
   location?: string;
 
   @ApiProperty({
@@ -43,6 +47,7 @@ export class UpdateTableDto {
   })
   @IsString()
   @IsOptional()
+  @Expose()
   description?: string;
 
   @ApiProperty({
@@ -52,5 +57,6 @@ export class UpdateTableDto {
   })
   @IsEnum(TableStatus)
   @IsOptional()
+  @Expose()
   status?: TableStatus;
 }

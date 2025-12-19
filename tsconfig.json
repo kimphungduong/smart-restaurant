@@ -22,5 +22,6 @@
       "@app/module": ["apps/api/modules"],
       "@app/module/*": ["apps/api/modules/*"]
     }
-  }
+  },
+  "exclude": ["apps/web", "node_modules", "dist"]
 }

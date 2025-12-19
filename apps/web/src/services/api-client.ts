@@ -31,12 +31,12 @@ class ApiClient {
     sortOrder?: string;
   }) {
     const { data } = await this.client.get('/api/admin/tables', { params: filters });
-    return data;
+    return data.data || data;
   }
 
   async getTable(id: string) {
     const { data } = await this.client.get(`/api/admin/tables/${id}`);
-    return data;
+    return data.data || data;
   }
 
   async createTable(tableData: {
@@ -47,7 +47,7 @@ class ApiClient {
     status?: string;
   }) {
     const { data } = await this.client.post('/api/admin/tables', tableData);
-    return data;
+    return data.data || data;
   }
 
   async updateTable(id: string, tableData: Partial<{
@@ -58,17 +58,17 @@ class ApiClient {
     status?: string;
   }>) {
     const { data } = await this.client.put(`/api/admin/tables/${id}`, tableData);
-    return data;
+    return data.data || data;
   }
 
   async updateTableStatus(id: string, status: string) {
     const { data } = await this.client.patch(`/api/admin/tables/${id}/status`, { status });
-    return data;
+    return data.data || data;
   }
 
   async generateQrCode(id: string) {
     const { data } = await this.client.post(`/api/admin/tables/${id}/qr/generate`);
-    return data;
+    return data.data || data;
   }
 
   async downloadQrCode(id: string, format: 'png' | 'pdf' = 'png') {
@@ -89,7 +89,7 @@ class ApiClient {
 
   async regenerateAllQrCodes() {
     const { data } = await this.client.post('/api/admin/tables/qr/regenerate-all');
-    return data;
+    return data.data || data;
   }
 }
 
