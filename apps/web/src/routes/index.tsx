@@ -8,7 +8,7 @@ const router = createBrowserRouter([
   AdminRoutes,
   {
     path: '/',
-    element: <Navigate to="/customer" replace />,
+    element: <Navigate to="/admin/login" replace />,
   },
   {
     path: '/menu',
