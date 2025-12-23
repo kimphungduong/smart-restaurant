@@ -13,6 +13,7 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
       database: getConfig('database.dbName'),
       synchronize: getConfig('database.synchronize'),
       autoLoadEntities: true,
+      ssl: { rejectUnauthorized: false },
     } as TypeOrmModuleOptions),
   ],
 })

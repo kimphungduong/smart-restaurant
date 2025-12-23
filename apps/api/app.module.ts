@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { MenuModule } from './modules/menu/menu.module';
 import { TableModule } from './modules/table/table.module';
 import { UserModule } from './modules/user/user.module';
 
@@ -15,6 +16,7 @@ import { UserModule } from './modules/user/user.module';
     }),
     UserModule,
     TableModule,
+    MenuModule,
   ],
 })
 export class AppModule {}

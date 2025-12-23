@@ -1,0 +1,277 @@
+import { useState, useEffect } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { FiSave, FiX, FiInfo, FiHelpCircle } from 'react-icons/fi';
+import { MdRecommend } from 'react-icons/md';
+import { apiClient } from '@/services/api-client';
+import CloudinaryUpload from '@/components/cloudinary-upload';
+
+type MenuItemStatus = 'available' | 'sold_out' | 'unavailable';
+
+interface MenuItemFormData {
+  name: string;
+  categoryId: string;
+  price: number;
+  prepTime: number;
+  status: MenuItemStatus;
+  isChefRecommended: boolean;
+  description: string;
+  photos: string[]; // Array of photo URLs
+  primaryPhotoIndex: number;
+}
+
+export default function MenuItemFormContent() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditMode = !!id;
+
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [initLoading, setInitLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<MenuItemFormData>({
+    name: '',
+    categoryId: '',
+    price: 0,
+    prepTime: 15,
+    status: 'available',
+    isChefRecommended: false,
+    description: '',
+    photos: [],
+    primaryPhotoIndex: 0,
+  });
+
+  useEffect(() => {
+    const initData = async () => {
+      try {
+        setInitLoading(true);
+        // Load categories first
+        const cats = await apiClient.getCategories('name', 'ASC');
+        setCategories(cats);
+
+        // If edit mode or default category needed
+        if (isEditMode && id) {
+          const item = await apiClient.getMenuItem(id);
+          // Get photos for this item
+          let photos: string[] = [];
+          let primaryIndex = 0;
+          try {
+            const photoList = await apiClient.getItemPhotos(id);
+            if (photoList && photoList.length > 0) {
+              photos = photoList.map((p: any) => p.url);
+              primaryIndex = photoList.findIndex((p: any) => p.isPrimary) || 0;
+            } else if (item.imageUrl) {
+              photos = [item.imageUrl];
+            }
+          } catch {
+            if (item.imageUrl) photos = [item.imageUrl];
+          }
+          
+          setFormData({
+            name: item.name,
+            categoryId: item.categoryId,
+            price: Number(item.price),
+            prepTime: item.prepTimeMinutes || 0,
+            status: item.status as MenuItemStatus,
+            isChefRecommended: item.isChefRecommended,
+            description: item.description || '',
+            photos,
+            primaryPhotoIndex: primaryIndex,
+          });
+        } else if (cats.length > 0) {
+          setFormData(prev => ({ ...prev, categoryId: cats[0].id }));
+        }
+      } catch (err: any) {
+        setError(err.message || 'Lỗi tải dữ liệu');
+      } finally {
+        setInitLoading(false);
+      }
+    };
+    initData();
+  }, [isEditMode, id]);
+
+
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const payload = {
+        name: formData.name,
+        categoryId: formData.categoryId,
+        price: formData.price,
+        prepTimeMinutes: formData.prepTime,
+        status: formData.status,
+        isChefRecommended: formData.isChefRecommended,
+        description: formData.description,
+        imageUrl: formData.photos[formData.primaryPhotoIndex] || formData.photos[0] || '',
+      };
+      
+      console.log('DEBUG: Submitting Payload:', payload);
+
+      if (isEditMode && id) {
+        await apiClient.updateMenuItem(id, payload);
+      } else {
+        await apiClient.createMenuItem(payload);
+      }
+      
+      // TODO: Handle image upload separately if needed (Phase 3 requirement)
+      
+      console.log('DEBUG: Navigating with CategoryID:', payload.categoryId);
+      navigate('/admin/menu', { state: { categoryId: payload.categoryId } });
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || 'Lỗi lưu món ăn';
+      if (Array.isArray(msg)) {
+        setError(msg[0]);
+      } else if (typeof msg === 'object') {
+        console.log('Error Object:', msg); // Log for debugging
+        // Case 1: Single Validation Error Object (has constraints)
+        if (msg.constraints) {
+           setError(Object.values(msg.constraints).join(', '));
+        } 
+        // Case 2: Array of Validation Objects (handled by Object.values map previously, but check keys)
+        else {
+           // Try to find constraints in values
+           const constraints = Object.values(msg).map((val: any) => {
+              if (typeof val === 'object' && val?.constraints) {
+                return Object.values(val.constraints).join(', ');
+              }
+              return null;
+           }).filter(Boolean).join('; ');
+           
+           if (constraints) {
+             setError(constraints);
+           } else {
+             // Fallback: Just stringify
+             setError(JSON.stringify(msg, null, 2).replace(/[\{\}"]/g, ''));
+           }
+        }
+      } else {
+        setError(msg);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (initLoading) {
+    return <div className="p-8 text-center text-[#8c725f]">Đang tải dữ liệu...</div>;
+  }
+
+  return (
+    <div className="p-4 md:p-8">
+      <div className="mx-auto max-w-[1200px] flex flex-col gap-6">
+        {/* Page Title */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-[#181411] text-2xl md:text-3xl font-black">{isEditMode ? 'Chỉnh sửa Món ăn' : 'Tạo Món ăn mới'}</h1>
+            <p className="text-[#8c725f] text-sm">Cập nhật thông tin chi tiết món ăn theo đặc tả yêu cầu 2.1 & 2.3.</p>
+          </div>
+          <div className="flex gap-3">
+            <Link to="/admin/menu" className="flex h-10 items-center gap-2 rounded-xl bg-white border border-[#e6e2de] px-4 text-[#181411] text-sm font-bold hover:bg-gray-50"><FiX className="text-lg" />Hủy bỏ</Link>
+            <button onClick={handleSubmit} disabled={loading} className="flex h-10 items-center gap-2 rounded-xl bg-primary hover:bg-[#e0650f] px-5 text-white text-sm font-bold shadow-md disabled:opacity-75">
+              {loading ? <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div> : <FiSave className="text-lg" />}
+              Lưu Món ăn
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+            {error}
+          </div>
+        )}
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Column */}
+          <div className="lg:col-span-4 flex flex-col gap-6">
+            {/* Status */}
+            <div className="bg-white p-5 rounded-xl shadow-sm border border-[#e6e2de]">
+              <h3 className="text-base font-bold text-[#181411] mb-4">⚡ Trạng thái <span className="text-red-500 text-sm">*</span></h3>
+              <div className="flex flex-col gap-2">
+                {(['available', 'sold_out', 'unavailable'] as MenuItemStatus[]).map((status) => (
+                  <label key={status} className={`flex items-start p-3 border rounded-lg cursor-pointer hover:bg-[#faf9f8] ${formData.status === status ? (status === 'available' ? 'border-emerald-500 bg-emerald-50/50' : status === 'sold_out' ? 'border-amber-500 bg-amber-50/50' : 'border-gray-400 bg-gray-100/50') : 'border-[#e6e2de]'}`}>
+                    <input type="radio" name="status" value={status} checked={formData.status === status} onChange={(e) => setFormData({ ...formData, status: e.target.value as MenuItemStatus })} className="mt-1 w-4 h-4" />
+                    <div className="ml-3">
+                      <span className="font-medium text-[#181411] text-sm">{status === 'available' ? 'Có sẵn' : status === 'sold_out' ? 'Hết hàng' : 'Ngừng kinh doanh'}</span>
+                      <span className="text-[10px] text-[#8c725f] block mt-0.5">{status === 'available' ? 'Hiển thị và cho phép đặt.' : status === 'sold_out' ? 'Hiển thị nhưng không thể đặt.' : 'Ẩn khỏi menu.'}</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex gap-2">
+                <FiInfo className="text-blue-600 shrink-0 text-base mt-0.5" />
+                <p className="text-[10px] text-blue-800">Nếu danh mục bị tắt, món này sẽ tự động ẩn.</p>
+              </div>
+            </div>
+
+            {/* Image Upload with Cloudinary */}
+            <div className="bg-white p-5 rounded-xl shadow-sm border border-[#e6e2de]">
+              <h3 className="text-base font-bold text-[#181411] mb-4">🖼️ Hình ảnh</h3>
+              <CloudinaryUpload
+                value={formData.photos}
+                onChange={(photos) => setFormData({ ...formData, photos })}
+                primaryIndex={formData.primaryPhotoIndex}
+                onPrimaryChange={(index) => setFormData({ ...formData, primaryPhotoIndex: index })}
+                maxFiles={5}
+                maxSizeMB={5}
+              />
+            </div>
+          </div>
+
+          {/* Right Column */}
+          <div className="lg:col-span-8">
+            <div className="bg-white p-5 md:p-6 rounded-xl shadow-sm border border-[#e6e2de]">
+              <h3 className="text-lg font-bold text-[#181411] mb-5 pb-4 border-b border-[#f0eeeb]">Thông tin chi tiết</h3>
+              <div className="flex flex-col gap-5">
+                <div>
+                  <label className="text-[#181411] text-sm font-semibold mb-2 block">Tên món <span className="text-red-500">*</span></label>
+                  <input type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Ví dụ: Phở Bò Đặc Biệt" required minLength={2} maxLength={80} className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary h-11 px-4 text-sm" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[#181411] text-sm font-semibold mb-2 block">Danh mục <span className="text-red-500">*</span></label>
+                    <select value={formData.categoryId} onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })} required className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary h-11 px-4 text-sm">
+                      <option value="" disabled>Chọn danh mục</option>
+                      {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name} {cat.status === 'inactive' ? '(Ẩn)' : ''}</option>)}
+                    </select>
+                    {categories.length === 0 && <p className="text-xs text-red-500 mt-1">Vui lòng tạo danh mục trước.</p>}
+                  </div>
+                  <div>
+                    <label className="text-[#181411] text-sm font-semibold mb-2 block">Giá bán <span className="text-red-500">*</span></label>
+                    <div className="relative">
+                      <input type="number" value={formData.price} onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })} required min={0.01} max={999999} className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary h-11 pl-4 pr-14 text-sm font-mono" />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c725f] text-xs bg-gray-100 px-2 py-0.5 rounded">VNĐ</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[#181411] text-sm font-semibold mb-2 flex items-center gap-1">Thời gian chuẩn bị <FiHelpCircle className="text-[#8c725f] text-xs" /></label>
+                    <div className="relative">
+                      <input type="number" value={formData.prepTime} onChange={(e) => setFormData({ ...formData, prepTime: Number(e.target.value) })} min={0} max={240} className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary h-11 pl-4 pr-14 text-sm font-mono" />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c725f] text-xs bg-gray-100 px-2 py-0.5 rounded">Phút</span>
+                    </div>
+                  </div>
+                  <div className="flex items-end">
+                    <label className="flex items-center gap-3 p-3 border border-[#e6e2de] rounded-lg cursor-pointer hover:bg-primary/5 w-full h-11">
+                      <input type="checkbox" checked={formData.isChefRecommended} onChange={(e) => setFormData({ ...formData, isChefRecommended: e.target.checked })} className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                      <span className="text-sm font-medium text-[#181411] flex items-center gap-1"><MdRecommend className="text-primary" /> Đề xuất đầu bếp</span>
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[#181411] text-sm font-semibold mb-2 block">Mô tả <span className="text-[#8c725f] font-normal">(Tùy chọn)</span></label>
+                  <textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Nhập mô tả về thành phần, hương vị..." className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary min-h-[100px] p-3 text-sm resize-y" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

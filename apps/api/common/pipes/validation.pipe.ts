@@ -20,8 +20,7 @@ export const validationOptions: ValidationPipeOptions = {
   errorHttpStatusCode: HttpStatus.BAD_REQUEST,
   exceptionFactory: (errors: ValidationError[]) => {
     const errorFields = generateErrors(errors);
-    const message = Object.values(errorFields).join(', ');
-    return new BadRequestException(message);
+    return new BadRequestException(errorFields);
   },
 };
 
@@ -57,5 +56,5 @@ function generateErrors(errors: ValidationError[]) {
       (currentValue.children?.length ?? 0) > 0
         ? generateErrors(currentValue.children ?? [])
         : Object.values(currentValue.constraints || {}).join(', '),
-  }));
+  }), {});
 }
