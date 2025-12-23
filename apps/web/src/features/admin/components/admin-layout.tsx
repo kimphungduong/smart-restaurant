@@ -123,18 +123,6 @@ export default function AdminLayout() {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-full overflow-hidden bg-[#f8f7f5]">
-        {/* Header */}
-        <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#f5f2f0] bg-white px-6 py-3 sticky top-0 z-20">
-          <div className="flex items-center gap-4 text-[#181411]">
-            <h2 className="text-[#181411] text-lg font-bold leading-tight tracking-[-0.015em]">Admin Panel</h2>
-          </div>
-          <div className="flex flex-1 justify-end gap-4 items-center">
-            <button className="flex size-10 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-[#f5f2f0] text-[#181411] hover:bg-gray-200 transition-colors">
-              <span className="material-symbols-outlined text-[20px]">notifications</span>
-            </button>
-          </div>
-        </header>
-
         {/* Content - This is where child routes render */}
         <div className="flex-1 overflow-y-auto">
           <Outlet />

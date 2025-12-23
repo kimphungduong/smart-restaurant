@@ -186,8 +186,8 @@ export default function MenuItemFormContent() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column */}
-          <div className="lg:col-span-4 flex flex-col gap-6">
+          {/* Left Column - Status & Image */}
+          <div className="lg:col-span-5 flex flex-col gap-6">
             {/* Status */}
             <div className="bg-white p-5 rounded-xl shadow-sm border border-[#e6e2de]">
               <h3 className="text-base font-bold text-[#181411] mb-4">⚡ Trạng thái <span className="text-red-500 text-sm">*</span></h3>
@@ -222,8 +222,8 @@ export default function MenuItemFormContent() {
             </div>
           </div>
 
-          {/* Right Column */}
-          <div className="lg:col-span-8">
+          {/* Right Column - Form Details */}
+          <div className="lg:col-span-7">
             <div className="bg-white p-5 md:p-6 rounded-xl shadow-sm border border-[#e6e2de]">
               <h3 className="text-lg font-bold text-[#181411] mb-5 pb-4 border-b border-[#f0eeeb]">Thông tin chi tiết</h3>
               <div className="flex flex-col gap-5">

@@ -118,9 +118,6 @@ export default function MenuManagementPage() {
                 <h1 className="text-[#181411] text-3xl font-black leading-tight tracking-[-0.033em]">
                   Admin: Quản lý Danh mục & Món ăn
                 </h1>
-                <p className="text-[#8c725f] text-base font-normal">
-                  Theo đặc tả Menu Management (Categories 1.2 & Menu Items 2.2)
-                </p>
               </div>
               <div className="flex gap-3">
                 <button className="flex h-10 items-center justify-center gap-2 rounded-xl bg-white border border-[#e6e2de] px-4 text-[#181411] text-sm font-bold shadow-sm hover:bg-gray-50 transition-all">
