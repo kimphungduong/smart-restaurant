@@ -12,6 +12,7 @@ const dataSourceOptions: DataSourceOptions = {
   migrations: ['db/seeds/*{.ts,.js}'],
   migrationsTableName: 'seeds',
   synchronize: false,
+  ssl: { rejectUnauthorized: false },
 };
 
 export const connectionSource = new DataSource(dataSourceOptions);

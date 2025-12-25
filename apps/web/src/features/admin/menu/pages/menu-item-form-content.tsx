@@ -139,11 +139,14 @@ export default function MenuItemFormContent() {
       }
       
       // Sync photos to Photos API (Requirement 3.1 & 3.2)
-      // First, get existing photos and remove them if we're in edit mode
+      // Get existing photos to compare
+      let existingPhotoUrls: string[] = [];
       if (isEditMode && savedItemId) {
         try {
           const existingPhotos = await apiClient.getItemPhotos(savedItemId);
-          // Remove existing photos that are not in current list
+          existingPhotoUrls = existingPhotos.map((p: any) => p.url);
+          
+          // Remove photos that are no longer in current list
           for (const existingPhoto of existingPhotos) {
             if (!formData.photos.includes(existingPhoto.url)) {
               await apiClient.removeItemPhoto(savedItemId, existingPhoto.id);
@@ -154,14 +157,32 @@ export default function MenuItemFormContent() {
         }
       }
       
-      // Add all photos (API will handle duplicates if any)
+      // Only add NEW photos that don't already exist in database
       for (let i = 0; i < formData.photos.length; i++) {
         const photoUrl = formData.photos[i];
         const isPrimary = i === formData.primaryPhotoIndex;
+        
+        // Skip if photo already exists in database
+        if (existingPhotoUrls.includes(photoUrl)) {
+          // Just update primary status if needed
+          if (isPrimary) {
+            try {
+              const existingPhotos = await apiClient.getItemPhotos(savedItemId);
+              const existingPhoto = existingPhotos.find((p: any) => p.url === photoUrl);
+              if (existingPhoto && !existingPhoto.isPrimary) {
+                await apiClient.setItemPhotoPrimary(savedItemId, existingPhoto.id);
+              }
+            } catch (e) {
+              console.warn('Set primary warning:', e);
+            }
+          }
+          continue;
+        }
+        
+        // Add new photo
         try {
           await apiClient.addItemPhoto(savedItemId, { url: photoUrl, isPrimary });
         } catch (e) {
-          // Photo might already exist, ignore error
           console.warn('Photo add warning:', e);
         }
       }
