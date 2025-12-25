@@ -243,8 +243,8 @@ export default function MenuItemFormContent() {
         {/* Page Title */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-[#181411] text-2xl md:text-3xl font-black">{isEditMode ? 'Chỉnh sửa Món ăn' : 'Tạo Món ăn mới'}</h1>
-            <p className="text-[#8c725f] text-sm">Cập nhật thông tin chi tiết món ăn theo đặc tả yêu cầu 2.1 & 2.3.</p>
+            <h1 className="text-[#181411] text-2xl md:text-3xl font-black pb-2">{isEditMode ? 'Chỉnh sửa Món ăn' : 'Tạo Món ăn mới'}</h1>
+            <p className="text-[#8c725f] text-sm">Cập nhật thông tin chi tiết món ăn</p>
           </div>
           <div className="flex gap-3">
             <Link to="/admin/menu" className="flex h-10 items-center gap-2 rounded-xl bg-white border border-[#e6e2de] px-4 text-[#181411] text-sm font-bold hover:bg-gray-50"><FiX className="text-lg" />Hủy bỏ</Link>

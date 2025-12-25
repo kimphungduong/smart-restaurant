@@ -17,6 +17,11 @@ export class CreateModifierOptionDto {
 
   @Expose()
   @IsOptional()
+  @IsString()
+  adjustmentType?: 'fixed' | 'percentage';
+
+  @Expose()
+  @IsOptional()
   @IsInt()
   @Min(0)
   displayOrder?: number;
@@ -40,6 +45,11 @@ export class UpdateModifierOptionDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   priceAdjustment?: number;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  adjustmentType?: 'fixed' | 'percentage';
 
   @Expose()
   @IsOptional()

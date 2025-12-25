@@ -76,6 +76,7 @@ class ApiClient {
     search?: string;
     categoryId?: string;
     status?: string;
+    chefRecommended?: boolean;
     sortBy?: string;
     sortOrder?: string;
     page?: number;

@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsEnum, IsUUID, IsInt, Min } from 'class-validator';
+import { IsOptional, IsString, IsEnum, IsUUID, IsInt, Min, IsBoolean } from 'class-validator';
 import { Type, Expose } from 'class-transformer';
 import { MenuItemStatus } from '../entities/menu-item.entity';
 
@@ -20,8 +20,13 @@ export class QueryMenuItemsDto {
 
   @Expose()
   @IsOptional()
+  @Type(() => Boolean)
+  chefRecommended?: boolean;
+
+  @Expose()
+  @IsOptional()
   @IsString()
-  sortBy?: 'createdAt' | 'price' | 'name';
+  sortBy?: 'createdAt' | 'price' | 'name' | 'totalQuantityOrdered';
 
   @Expose()
   @IsOptional()

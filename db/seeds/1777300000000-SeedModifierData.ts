@@ -134,13 +134,18 @@ export class SeedModifierData1777300000000 implements MigrationInterface {
         );
         const portionGroupId = portionResult[0].id;
 
+        // Percentage based pricing:
+        // - Phần 1: 100% giá gốc
+        // - Phần 2: 80% giá gốc  
+        // - Từ phần 3: 50% giá gốc mỗi phần
+        // Tổng %: 1=100, 2=180, 3=230, 5=330, 10=580
         await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, '1 phần', 0, 1, 'active'),
-             ($1, '2 phần', 50000, 2, 'active'),
-             ($1, '3 phần', 100000, 3, 'active'),
-             ($1, '5 phần', 175000, 4, 'active'),
-             ($1, '10 phần', 350000, 5, 'active')`,
+            `INSERT INTO modifier_options (group_id, name, price_adjustment, adjustment_type, display_order, status) VALUES 
+             ($1, '1 phần', 100, 'percentage', 1, 'active'),
+             ($1, '2 phần', 180, 'percentage', 2, 'active'),
+             ($1, '3 phần', 230, 'percentage', 3, 'active'),
+             ($1, '5 phần', 330, 'percentage', 4, 'active'),
+             ($1, '10 phần', 580, 'percentage', 5, 'active')`,
             [portionGroupId]
         );
 

@@ -29,6 +29,7 @@ interface GuestMenuItem {
       id: string;
       name: string;
       priceAdjustment: number;
+      adjustmentType: 'fixed' | 'percentage';
     }>;
   }>;
 }
@@ -104,8 +105,9 @@ export class GuestMenuService {
         qb.orderBy('item.name', 'ASC');
         break;
       case 'popularity':
-        // TODO: Implement popularity counter - for now, order by isChefRecommended first
-        qb.orderBy('item.isChefRecommended', 'DESC')
+        // Sort by total quantity ordered (popularity)
+        qb.orderBy('item.totalQuantityOrdered', 'DESC')
+          .addOrderBy('item.isChefRecommended', 'DESC')
           .addOrderBy('item.createdAt', 'DESC');
         break;
       default:
@@ -149,6 +151,7 @@ export class GuestMenuService {
             id: opt.id,
             name: opt.name,
             priceAdjustment: Number(opt.priceAdjustment),
+            adjustmentType: (opt as any).adjustmentType || 'fixed',
           })),
         })),
       };

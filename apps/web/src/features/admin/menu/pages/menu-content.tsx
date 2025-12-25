@@ -1,8 +1,9 @@
-import { FiPlus, FiFilter, FiGrid, FiEdit2, FiTrash2, FiStar, FiChevronLeft, FiChevronRight, FiSearch, FiEye, FiClock } from 'react-icons/fi';
+import { FiPlus, FiGrid, FiEdit2, FiTrash2, FiStar, FiChevronLeft, FiChevronRight, FiSearch, FiEye, FiClock } from 'react-icons/fi';
 import { MdDragIndicator } from 'react-icons/md';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { apiClient } from '@/services/api-client';
+import CategoryFormPanel from '../components/category-form-panel';
 
 const formatPrice = (price: number) => new Intl.NumberFormat('vi-VN').format(price) + 'đ';
 
@@ -28,9 +29,13 @@ export default function MenuContent() {
   });
   const [categorySort, setCategorySort] = useState('displayOrder');
   
-  const [itemFilter, setItemFilter] = useState({ status: '', search: '' });
+  const [itemFilter, setItemFilter] = useState({ status: '', search: '', chefRecommended: false });
   const [itemSort, setItemSort] = useState('createdAt');
   const [pagination, setPagination] = useState({ page: 1, limit: 12, total: 0, totalPages: 0 });
+
+  // Category Form Panel state
+  const [categoryPanelOpen, setCategoryPanelOpen] = useState(false);
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
@@ -41,8 +46,9 @@ export default function MenuContent() {
           search: itemFilter.search,
           categoryId: selectedCategory || undefined,
           status: itemFilter.status || undefined,
+          chefRecommended: itemFilter.chefRecommended || undefined,
           sortBy: itemSort,
-          sortOrder: 'DESC',
+          sortOrder: itemSort === 'totalQuantityOrdered' ? 'DESC' : 'DESC',
           page: pagination.page,
           limit: pagination.limit
         })
@@ -114,7 +120,7 @@ export default function MenuContent() {
           <div className="w-[320px] flex flex-col gap-4 flex-shrink-0">
             <div className="flex items-center justify-between px-1">
               <h3 className="text-[#181411] font-bold text-lg">Danh mục</h3>
-              <Link to="/admin/menu/categories/new" className="size-9 flex items-center justify-center rounded-lg bg-primary text-white hover:bg-[#e0650f] shadow-lg shadow-primary/20"><FiPlus className="text-xl" /></Link>
+              <button onClick={() => { setEditingCategoryId(null); setCategoryPanelOpen(true); }} className="size-9 flex items-center justify-center rounded-lg bg-primary text-white hover:bg-[#e0650f] shadow-lg shadow-primary/20"><FiPlus className="text-xl" /></button>
             </div>
             <select value={categorySort} onChange={(e) => setCategorySort(e.target.value)} className="w-full bg-white text-[#181411] text-xs font-medium border border-[#e6e2de] rounded-lg h-9 px-3 focus:ring-1 focus:ring-primary">
               <option value="displayOrder">Thứ tự hiển thị</option>
@@ -143,7 +149,7 @@ export default function MenuContent() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <Link to={`/admin/menu/categories/${cat.id}/edit`} onClick={(e) => e.stopPropagation()} className={`p-1.5 rounded-lg ${selectedCategory === cat.id ? 'text-primary hover:bg-primary/20' : 'text-[#8c725f] hover:text-primary hover:bg-primary/10'}`}><FiEdit2 className="text-lg" /></Link>
+                    <button onClick={(e) => { e.stopPropagation(); setEditingCategoryId(cat.id); setCategoryPanelOpen(true); }} className={`p-1.5 rounded-lg ${selectedCategory === cat.id ? 'text-primary hover:bg-primary/20' : 'text-[#8c725f] hover:text-primary hover:bg-primary/10'}`}><FiEdit2 className="text-lg" /></button>
                     {/* Trash button removed per user request */}
                   </div>
                 </div>
@@ -163,15 +169,35 @@ export default function MenuContent() {
                 <Link to="/admin/menu/items/new" className="flex h-10 items-center gap-2 rounded-xl bg-primary hover:bg-[#e0650f] px-5 text-white text-sm font-bold shadow-md"><FiPlus className="text-lg" />Thêm Món ăn</Link>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2"><FiFilter className="text-[#a89888]" /><span className="text-[#8c725f] text-sm font-medium">Lọc:</span></div>
-                {/* Removed Global Category Filter as Sidebar handles it */}
+                <div className="flex items-center gap-2"><span className="text-[#8c725f] text-sm font-medium">Lọc:</span></div>
+                {/* Chef Recommendation Filter */}
+                <button
+                  onClick={() => { setItemFilter({ ...itemFilter, chefRecommended: !itemFilter.chefRecommended }); setPagination({...pagination, page: 1}); }}
+                  className={`h-9 px-3 rounded-lg text-xs font-medium border transition-all flex items-center gap-2 ${
+                    itemFilter.chefRecommended 
+                      ? 'bg-primary/10 border-primary text-primary' 
+                      : 'bg-white border-[#e6e2de] text-[#8c725f] hover:border-primary/50'
+                  }`}
+                >
+                  <FiStar className={itemFilter.chefRecommended ? 'fill-current' : ''} />
+                  Đề xuất Chef
+                </button>
+                {/* Status Filter */}
                 <select value={itemFilter.status} onChange={(e) => { setItemFilter({ ...itemFilter, status: e.target.value }); setPagination({...pagination, page: 1}); }} className="h-9 bg-white border border-[#e6e2de] rounded-lg px-3 text-xs text-[#181411] focus:border-primary">
                   <option value="">Tất cả trạng thái</option>
                   <option value="available">Available</option>
                   <option value="sold_out">Sold out</option>
                   <option value="unavailable">Unavailable</option>
                 </select>
-                <div className="flex items-center gap-2 md:ml-auto"><span className="text-[#8c725f] text-sm font-medium">Xếp:</span><select value={itemSort} onChange={(e) => setItemSort(e.target.value)} className="h-9 bg-white border border-[#e6e2de] rounded-lg px-3 text-xs text-[#181411] focus:border-primary"><option value="createdAt">Mới nhất</option><option value="price">Giá</option><option value="name">Tên</option></select></div>
+                <div className="flex items-center gap-2 md:ml-auto">
+                  <span className="text-[#8c725f] text-sm font-medium">Xếp:</span>
+                  <select value={itemSort} onChange={(e) => setItemSort(e.target.value)} className="h-9 bg-white border border-[#e6e2de] rounded-lg px-3 text-xs text-[#181411] focus:border-primary">
+                    <option value="createdAt">Mới nhất</option>
+                    <option value="totalQuantityOrdered">Phổ biến nhất</option>
+                    <option value="price">Giá</option>
+                    <option value="name">Tên</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -216,6 +242,15 @@ export default function MenuContent() {
           </div>
         </div>
       </div>
+
+      {/* Category Form Panel */}
+      {categoryPanelOpen && (
+        <CategoryFormPanel
+          categoryId={editingCategoryId}
+          onClose={() => { setCategoryPanelOpen(false); setEditingCategoryId(null); }}
+          onSuccess={() => fetchData()}
+        />
+      )}
     </div>
   );
 }

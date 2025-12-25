@@ -15,7 +15,7 @@ export class MenuItemService {
   ) {}
 
   async findAll(query: QueryMenuItemsDto) {
-    const { search, categoryId, status, sortBy = 'createdAt', sortOrder = 'DESC', page = 1, limit = 10 } = query;
+    const { search, categoryId, status, chefRecommended, sortBy = 'createdAt', sortOrder = 'DESC', page = 1, limit = 10 } = query;
 
     const where: FindOptionsWhere<MenuItemEntity> = { isDeleted: false };
 
@@ -43,15 +43,21 @@ export class MenuItemService {
       queryBuilder.andWhere('item.name ILIKE :search', { search: `%${search}%` });
     }
 
-    // Sorting
+    // Chef Recommended filter
+    if (chefRecommended) {
+      queryBuilder.andWhere('item.isChefRecommended = :chefRecommended', { chefRecommended: true });
+    }
+
     // Sorting
     if (sortBy === 'name') {
-      // Use addSelect to create a virtual column for sorting to avoid TypeORM parsing errors
       queryBuilder.addSelect('LOWER(item.name)', 'lower_name');
       queryBuilder.orderBy('lower_name', sortOrder);
+    } else if (sortBy === 'totalQuantityOrdered') {
+      queryBuilder.orderBy('item.totalQuantityOrdered', 'DESC');
+    } else if (sortBy === 'price') {
+      queryBuilder.orderBy('item.price', sortOrder);
     } else {
-      const sortColumn = sortBy === 'price' ? 'item.price' : 'item.createdAt';
-      queryBuilder.orderBy(sortColumn, sortOrder);
+      queryBuilder.orderBy('item.createdAt', sortOrder);
     }
 
     // Pagination
