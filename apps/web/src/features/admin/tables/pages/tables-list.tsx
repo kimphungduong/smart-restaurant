@@ -425,6 +425,19 @@ function AdminSidebar({ currentPage }: { currentPage: string }) {
               <p className="text-text-main dark:text-gray-300 text-sm font-medium leading-normal">Tổng quan</p>
             </a>
             <a
+              href="/admin/menu"
+              className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                currentPage === 'menu' ? 'bg-primary/10 dark:bg-primary/20' : 'hover:bg-[#f5f2f0] dark:hover:bg-[#2c2520]'
+              }`}
+            >
+              <span className={`material-symbols-outlined ${currentPage === 'menu' ? 'icon-filled text-primary' : 'text-text-main dark:text-gray-300'}`}>
+                restaurant_menu
+              </span>
+              <p className={`text-sm leading-normal ${currentPage === 'menu' ? 'text-primary font-bold' : 'text-text-main dark:text-gray-300 font-medium'}`}>
+                Thực đơn
+              </p>
+            </a>
+            <a
               href="/admin/tables"
               className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
                 currentPage === 'tables' ? 'bg-primary/10 dark:bg-primary/20' : 'hover:bg-[#f5f2f0] dark:hover:bg-[#2c2520]'
