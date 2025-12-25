@@ -1,24 +1,17 @@
 import axios, { AxiosInstance } from 'axios';
-
-<<<<<<< HEAD
-// const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3008';
-const API_BASE_URL = 'http://localhost:3000';
-=======
-// Ensure we point to port 3000 for backend
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
->>>>>>> efa8a8648e1dff12c9d5aa2090d9c6c179ee507d
+import { app } from '@/config';
 
 class ApiClient {
   private client: AxiosInstance;
 
   constructor() {
     this.client = axios.create({
-      baseURL: API_BASE_URL,
+      baseURL: app.apiBaseUrl,
       headers: {
         'Content-Type': 'application/json',
         'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
-        'Expires': '0',
+        Pragma: 'no-cache',
+        Expires: '0',
       },
     });
 
@@ -34,7 +27,9 @@ class ApiClient {
 
   // --- MENU CATEGORIES ---
   async getCategories(sortBy?: string, sortOrder?: 'ASC' | 'DESC') {
-    const { data } = await this.client.get('/admin/menu/categories', { params: { sortBy, sortOrder } });
+    const { data } = await this.client.get('/admin/menu/categories', {
+      params: { sortBy, sortOrder },
+    });
     return data.data || data;
   }
 
@@ -43,12 +38,25 @@ class ApiClient {
     return data.data || data;
   }
 
-  async createCategory(categoryData: { name: string; description?: string; displayOrder?: number; status?: string }) {
+  async createCategory(categoryData: {
+    name: string;
+    description?: string;
+    displayOrder?: number;
+    status?: string;
+  }) {
     const { data } = await this.client.post('/admin/menu/categories', categoryData);
     return data.data || data;
   }
 
-  async updateCategory(id: string, categoryData: Partial<{ name: string; description?: string; displayOrder?: number; status?: string }>) {
+  async updateCategory(
+    id: string,
+    categoryData: Partial<{
+      name: string;
+      description?: string;
+      displayOrder?: number;
+      status?: string;
+    }>
+  ) {
     const { data } = await this.client.put(`/admin/menu/categories/${id}`, categoryData);
     return data.data || data;
   }
@@ -64,7 +72,15 @@ class ApiClient {
   }
 
   // --- MENU ITEMS ---
-  async getMenuItems(filters?: { search?: string; categoryId?: string; status?: string; sortBy?: string; sortOrder?: string; page?: number; limit?: number }) {
+  async getMenuItems(filters?: {
+    search?: string;
+    categoryId?: string;
+    status?: string;
+    sortBy?: string;
+    sortOrder?: string;
+    page?: number;
+    limit?: number;
+  }) {
     const { data } = await this.client.get('/admin/menu/items', { params: filters });
     return data; // Return full response for pagination
   }
@@ -121,13 +137,16 @@ class ApiClient {
     return data.data || data;
   }
 
-  async updateTable(id: string, tableData: Partial<{
-    tableNumber: string;
-    capacity: number;
-    location?: string;
-    description?: string;
-    status?: string;
-  }>) {
+  async updateTable(
+    id: string,
+    tableData: Partial<{
+      tableNumber: string;
+      capacity: number;
+      location?: string;
+      description?: string;
+      status?: string;
+    }>
+  ) {
     const { data } = await this.client.put(`/admin/tables/${id}`, tableData);
     return data.data || data;
   }
@@ -180,7 +199,9 @@ class ApiClient {
   }
 
   async setItemPhotoPrimary(itemId: string, photoId: string) {
-    const { data } = await this.client.patch(`/admin/menu/items/${itemId}/photos/${photoId}/primary`);
+    const { data } = await this.client.patch(
+      `/admin/menu/items/${itemId}/photos/${photoId}/primary`
+    );
     return data.data || data;
   }
 
@@ -195,12 +216,28 @@ class ApiClient {
     return data.data || data;
   }
 
-  async createModifierGroup(groupData: { name: string; selectionType?: string; isRequired?: boolean; minSelections?: number; maxSelections?: number }) {
+  async createModifierGroup(groupData: {
+    name: string;
+    selectionType?: string;
+    isRequired?: boolean;
+    minSelections?: number;
+    maxSelections?: number;
+  }) {
     const { data } = await this.client.post('/admin/menu/modifier-groups', groupData);
     return data.data || data;
   }
 
-  async updateModifierGroup(id: string, groupData: Partial<{ name: string; selectionType?: string; isRequired?: boolean; minSelections?: number; maxSelections?: number; status?: string }>) {
+  async updateModifierGroup(
+    id: string,
+    groupData: Partial<{
+      name: string;
+      selectionType?: string;
+      isRequired?: boolean;
+      minSelections?: number;
+      maxSelections?: number;
+      status?: string;
+    }>
+  ) {
     const { data } = await this.client.put(`/admin/menu/modifier-groups/${id}`, groupData);
     return data.data || data;
   }
@@ -216,12 +253,21 @@ class ApiClient {
     return data.data || data;
   }
 
-  async createModifierOption(groupId: string, optionData: { name: string; priceAdjustment?: number }) {
-    const { data } = await this.client.post(`/admin/menu/modifier-groups/${groupId}/options`, optionData);
+  async createModifierOption(
+    groupId: string,
+    optionData: { name: string; priceAdjustment?: number }
+  ) {
+    const { data } = await this.client.post(
+      `/admin/menu/modifier-groups/${groupId}/options`,
+      optionData
+    );
     return data.data || data;
   }
 
-  async updateModifierOption(optionId: string, optionData: Partial<{ name: string; priceAdjustment?: number; status?: string }>) {
+  async updateModifierOption(
+    optionId: string,
+    optionData: Partial<{ name: string; priceAdjustment?: number; status?: string }>
+  ) {
     const { data } = await this.client.put(`/admin/menu/modifier-options/${optionId}`, optionData);
     return data.data || data;
   }
@@ -238,21 +284,31 @@ class ApiClient {
   }
 
   async attachModifierGroups(itemId: string, groupIds: string[]) {
-    const { data } = await this.client.post(`/admin/menu/items/${itemId}/modifier-groups`, { groupIds });
+    const { data } = await this.client.post(`/admin/menu/items/${itemId}/modifier-groups`, {
+      groupIds,
+    });
     return data.data || data;
   }
 
   async detachModifierGroup(itemId: string, groupId: string) {
-    const { data } = await this.client.delete(`/admin/menu/items/${itemId}/modifier-groups/${groupId}`);
+    const { data } = await this.client.delete(
+      `/admin/menu/items/${itemId}/modifier-groups/${groupId}`
+    );
     return data.data || data;
   }
 
   // --- GUEST MENU ---
-  async getGuestMenu(params?: { q?: string; categoryId?: string; sort?: string; chefRecommended?: boolean; page?: number; limit?: number }) {
+  async getGuestMenu(params?: {
+    q?: string;
+    categoryId?: string;
+    sort?: string;
+    chefRecommended?: boolean;
+    page?: number;
+    limit?: number;
+  }) {
     const { data } = await this.client.get('/menu', { params });
     return data.data || data;
   }
 }
 
 export const apiClient = new ApiClient();
-

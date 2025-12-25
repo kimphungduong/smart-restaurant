@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { FormProvider } from '@/components/forms/form-provider';
-import { TextInput } from '@/components/forms/text-input';
-import { PasswordInput } from '@/components/forms/password-input';
-import { SubmitButton } from '@/components/buttons/submit-button';
 import { client, setClientAccessToken, setClientRefreshToken } from '@/api/axios';
+import { SubmitButton } from '@/components/buttons/submit-button';
+import { FormProvider } from '@/components/forms/form-provider';
+import { PasswordInput } from '@/components/forms/password-input';
+import { TextInput } from '@/components/forms/text-input';
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Vui lòng nhập tên đăng nhập hoặc email'),
@@ -35,7 +35,7 @@ export default function AdminLoginPage() {
     setIsLoading(true);
 
     try {
-      const response = await client.post('/api/auth/login', data);
+      const response = await client.post('/auth/login', data);
       const loginData = response.data.data || response.data;
 
       // Save tokens
@@ -76,11 +76,11 @@ export default function AdminLoginPage() {
           {/* Header */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-              <span className="material-symbols-outlined text-primary text-4xl">admin_panel_settings</span>
+              <span className="material-symbols-outlined text-primary text-4xl">
+                admin_panel_settings
+              </span>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              Admin Login
-            </h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Admin Login</h1>
             <p className="text-gray-600 dark:text-gray-400 text-sm">
               Đăng nhập vào hệ thống quản trị
             </p>
@@ -89,7 +89,9 @@ export default function AdminLoginPage() {
           {/* Error Message */}
           {error && (
             <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-start gap-3">
-              <span className="material-symbols-outlined text-red-600 dark:text-red-400 text-xl">error</span>
+              <span className="material-symbols-outlined text-red-600 dark:text-red-400 text-xl">
+                error
+              </span>
               <p className="text-sm text-red-600 dark:text-red-400 flex-1">{error}</p>
             </div>
           )}
