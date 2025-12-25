@@ -6,7 +6,7 @@ export class CreateMenuTables1776514198000 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         // Create menu_categories table
         await queryRunner.query(`
-            CREATE TABLE "menu_categories" (
+            CREATE TABLE IF NOT EXISTS "menu_categories" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
                 "name" character varying(50) NOT NULL,
                 "description" text,
@@ -19,12 +19,12 @@ export class CreateMenuTables1776514198000 implements MigrationInterface {
             )
         `);
 
-        // Create index for status
-        await queryRunner.query(`CREATE INDEX "idx_menu_categories_status" ON "menu_categories" ("status")`);
+        // Create index for status (IF NOT EXISTS)
+        await queryRunner.query(`CREATE INDEX IF NOT EXISTS "idx_menu_categories_status" ON "menu_categories" ("status")`);
 
         // Create menu_items table
         await queryRunner.query(`
-            CREATE TABLE "menu_items" (
+            CREATE TABLE IF NOT EXISTS "menu_items" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
                 "category_id" uuid NOT NULL,
                 "name" character varying(80) NOT NULL,
@@ -44,15 +44,18 @@ export class CreateMenuTables1776514198000 implements MigrationInterface {
         `);
 
         // Create indexes
-        await queryRunner.query(`CREATE INDEX "idx_menu_items_category" ON "menu_items" ("category_id")`);
-        await queryRunner.query(`CREATE INDEX "idx_menu_items_status" ON "menu_items" ("status")`);
-        await queryRunner.query(`CREATE INDEX "idx_menu_items_is_deleted" ON "menu_items" ("is_deleted")`);
+        await queryRunner.query(`CREATE INDEX IF NOT EXISTS "idx_menu_items_category" ON "menu_items" ("category_id")`);
+        await queryRunner.query(`CREATE INDEX IF NOT EXISTS "idx_menu_items_status" ON "menu_items" ("status")`);
+        await queryRunner.query(`CREATE INDEX IF NOT EXISTS "idx_menu_items_is_deleted" ON "menu_items" ("is_deleted")`);
 
-        // Add foreign key constraint
+        // Add foreign key constraint (only if not exists)
         await queryRunner.query(`
-            ALTER TABLE "menu_items" 
-            ADD CONSTRAINT "FK_menu_items_category" 
-            FOREIGN KEY ("category_id") REFERENCES "menu_categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+            DO $$ BEGIN
+                ALTER TABLE "menu_items" 
+                ADD CONSTRAINT "FK_menu_items_category" 
+                FOREIGN KEY ("category_id") REFERENCES "menu_categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+            EXCEPTION WHEN duplicate_object THEN null;
+            END $$;
         `);
     }
 

@@ -25,7 +25,7 @@ export class MenuItemEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'category_id', type: 'uuid', insert: false, update: false, nullable: true })
+  @Column({ name: 'category_id', type: 'uuid', update: false })
   categoryId: string;
 
   @ManyToOne(() => MenuCategoryEntity, (category) => category.items)

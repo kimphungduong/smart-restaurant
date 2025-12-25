@@ -17,6 +17,7 @@ interface MenuItemFormData {
   description: string;
   photos: string[]; // Array of photo URLs
   primaryPhotoIndex: number;
+  modifierGroupIds: string[]; // Attached modifier groups
 }
 
 export default function MenuItemFormContent() {
@@ -25,6 +26,7 @@ export default function MenuItemFormContent() {
   const isEditMode = !!id;
 
   const [categories, setCategories] = useState<any[]>([]);
+  const [allModifierGroups, setAllModifierGroups] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [initLoading, setInitLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,15 +41,20 @@ export default function MenuItemFormContent() {
     description: '',
     photos: [],
     primaryPhotoIndex: 0,
+    modifierGroupIds: [],
   });
 
   useEffect(() => {
     const initData = async () => {
       try {
         setInitLoading(true);
-        // Load categories first
-        const cats = await apiClient.getCategories('name', 'ASC');
+        // Load categories and modifier groups
+        const [cats, modGroups] = await Promise.all([
+          apiClient.getCategories('name', 'ASC'),
+          apiClient.getModifierGroups(),
+        ]);
         setCategories(cats);
+        setAllModifierGroups(modGroups);
 
         // If edit mode or default category needed
         if (isEditMode && id) {
@@ -67,6 +74,15 @@ export default function MenuItemFormContent() {
             if (item.imageUrl) photos = [item.imageUrl];
           }
           
+          // Get attached modifier groups
+          let modifierGroupIds: string[] = [];
+          try {
+            const attachedGroups = await apiClient.getItemModifierGroups(id);
+            modifierGroupIds = attachedGroups.map((g: any) => g.id);
+          } catch {
+            // No modifiers attached
+          }
+          
           setFormData({
             name: item.name,
             categoryId: item.categoryId,
@@ -77,6 +93,7 @@ export default function MenuItemFormContent() {
             description: item.description || '',
             photos,
             primaryPhotoIndex: primaryIndex,
+            modifierGroupIds,
           });
         } else if (cats.length > 0) {
           setFormData(prev => ({ ...prev, categoryId: cats[0].id }));
@@ -111,13 +128,52 @@ export default function MenuItemFormContent() {
       
       console.log('DEBUG: Submitting Payload:', payload);
 
+      let savedItemId: string;
+      
       if (isEditMode && id) {
         await apiClient.updateMenuItem(id, payload);
+        savedItemId = id;
       } else {
-        await apiClient.createMenuItem(payload);
+        const createdItem = await apiClient.createMenuItem(payload);
+        savedItemId = createdItem.id;
       }
       
-      // TODO: Handle image upload separately if needed (Phase 3 requirement)
+      // Sync photos to Photos API (Requirement 3.1 & 3.2)
+      // First, get existing photos and remove them if we're in edit mode
+      if (isEditMode && savedItemId) {
+        try {
+          const existingPhotos = await apiClient.getItemPhotos(savedItemId);
+          // Remove existing photos that are not in current list
+          for (const existingPhoto of existingPhotos) {
+            if (!formData.photos.includes(existingPhoto.url)) {
+              await apiClient.removeItemPhoto(savedItemId, existingPhoto.id);
+            }
+          }
+        } catch (e) {
+          // No existing photos, continue
+        }
+      }
+      
+      // Add all photos (API will handle duplicates if any)
+      for (let i = 0; i < formData.photos.length; i++) {
+        const photoUrl = formData.photos[i];
+        const isPrimary = i === formData.primaryPhotoIndex;
+        try {
+          await apiClient.addItemPhoto(savedItemId, { url: photoUrl, isPrimary });
+        } catch (e) {
+          // Photo might already exist, ignore error
+          console.warn('Photo add warning:', e);
+        }
+      }
+      
+      // Sync modifier groups attachment (Requirement 4.3)
+      if (formData.modifierGroupIds.length > 0) {
+        try {
+          await apiClient.attachModifierGroups(savedItemId, formData.modifierGroupIds);
+        } catch (e) {
+          console.warn('Modifier attach warning:', e);
+        }
+      }
       
       console.log('DEBUG: Navigating with CategoryID:', payload.categoryId);
       navigate('/admin/menu', { state: { categoryId: payload.categoryId } });
@@ -267,6 +323,48 @@ export default function MenuItemFormContent() {
                   <label className="text-[#181411] text-sm font-semibold mb-2 block">Mô tả <span className="text-[#8c725f] font-normal">(Tùy chọn)</span></label>
                   <textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Nhập mô tả về thành phần, hương vị..." className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary min-h-[100px] p-3 text-sm resize-y" />
                 </div>
+                
+                {/* Modifier Groups Section (Requirement 4.3) */}
+                {allModifierGroups.length > 0 && (
+                  <div className="pt-4 border-t border-[#f0eeeb]">
+                    <div className="flex items-center justify-between mb-3">
+                      <label className="text-[#181411] text-sm font-semibold">Nhóm Tùy chọn (Modifiers)</label>
+                      <Link to="/admin/menu/modifiers" className="text-xs text-primary hover:underline">Quản lý nhóm →</Link>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {allModifierGroups.map((group) => {
+                        const isChecked = formData.modifierGroupIds.includes(group.id);
+                        return (
+                          <label
+                            key={group.id}
+                            className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-primary/5 ${isChecked ? 'border-primary bg-primary/5' : 'border-[#e6e2de]'}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setFormData({ ...formData, modifierGroupIds: [...formData.modifierGroupIds, group.id] });
+                                } else {
+                                  setFormData({ ...formData, modifierGroupIds: formData.modifierGroupIds.filter(id => id !== group.id) });
+                                }
+                              }}
+                              className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                            />
+                            <div>
+                              <span className="text-sm font-medium text-[#181411]">{group.name}</span>
+                              <span className="text-[10px] text-[#8c725f] block">
+                                {group.selectionType === 'single' ? 'Chọn 1' : 'Chọn nhiều'}
+                                {group.isRequired && ' • Bắt buộc'}
+                                {' • '}{group.options?.length || 0} tùy chọn
+                              </span>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

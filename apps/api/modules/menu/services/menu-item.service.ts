@@ -95,6 +95,7 @@ export class MenuItemService {
     }
 
     const item = this.itemRepo.create({
+      categoryId: dto.categoryId,
       name: dto.name,
       price: dto.price,
       description: dto.description,
@@ -106,13 +107,7 @@ export class MenuItemService {
 
     const savedItem = await this.itemRepo.save(item);
 
-    // Use Raw SQL to set category_id (bypasses insert: false constraint)
-    await this.itemRepo.query(
-      `UPDATE menu_items SET category_id = $1 WHERE id = $2`,
-      [dto.categoryId, savedItem.id],
-    );
-
-    // Re-fetch with category relation
+    // Return with category relation
     return this.findOne(savedItem.id);
   }
 

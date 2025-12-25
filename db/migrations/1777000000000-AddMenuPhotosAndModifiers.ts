@@ -12,7 +12,7 @@ export class AddMenuPhotosAndModifiers1777000000000 implements MigrationInterfac
 
         // Create menu_item_photos table
         await queryRunner.query(`
-            CREATE TABLE "menu_item_photos" (
+            CREATE TABLE IF NOT EXISTS "menu_item_photos" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
                 "menu_item_id" uuid NOT NULL,
                 "url" TEXT NOT NULL,
@@ -24,18 +24,21 @@ export class AddMenuPhotosAndModifiers1777000000000 implements MigrationInterfac
         `);
 
         await queryRunner.query(`
-            CREATE INDEX "idx_menu_item_photos_item" ON "menu_item_photos" ("menu_item_id")
+            CREATE INDEX IF NOT EXISTS "idx_menu_item_photos_item" ON "menu_item_photos" ("menu_item_id")
         `);
 
         await queryRunner.query(`
-            ALTER TABLE "menu_item_photos" 
-            ADD CONSTRAINT "FK_menu_item_photos_item" 
-            FOREIGN KEY ("menu_item_id") REFERENCES "menu_items"("id") ON DELETE CASCADE
+            DO $$ BEGIN
+                ALTER TABLE "menu_item_photos" 
+                ADD CONSTRAINT "FK_menu_item_photos_item" 
+                FOREIGN KEY ("menu_item_id") REFERENCES "menu_items"("id") ON DELETE CASCADE;
+            EXCEPTION WHEN duplicate_object THEN null;
+            END $$;
         `);
 
         // Create modifier_groups table
         await queryRunner.query(`
-            CREATE TABLE "modifier_groups" (
+            CREATE TABLE IF NOT EXISTS "modifier_groups" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
                 "name" VARCHAR(80) NOT NULL,
                 "selection_type" VARCHAR(20) NOT NULL DEFAULT 'single',
@@ -53,12 +56,12 @@ export class AddMenuPhotosAndModifiers1777000000000 implements MigrationInterfac
         `);
 
         await queryRunner.query(`
-            CREATE INDEX "idx_modifier_groups_status" ON "modifier_groups" ("status")
+            CREATE INDEX IF NOT EXISTS "idx_modifier_groups_status" ON "modifier_groups" ("status")
         `);
 
         // Create modifier_options table
         await queryRunner.query(`
-            CREATE TABLE "modifier_options" (
+            CREATE TABLE IF NOT EXISTS "modifier_options" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
                 "group_id" uuid NOT NULL,
                 "name" VARCHAR(80) NOT NULL,
@@ -73,18 +76,21 @@ export class AddMenuPhotosAndModifiers1777000000000 implements MigrationInterfac
         `);
 
         await queryRunner.query(`
-            CREATE INDEX "idx_modifier_options_group" ON "modifier_options" ("group_id")
+            CREATE INDEX IF NOT EXISTS "idx_modifier_options_group" ON "modifier_options" ("group_id")
         `);
 
         await queryRunner.query(`
-            ALTER TABLE "modifier_options" 
-            ADD CONSTRAINT "FK_modifier_options_group" 
-            FOREIGN KEY ("group_id") REFERENCES "modifier_groups"("id") ON DELETE CASCADE
+            DO $$ BEGIN
+                ALTER TABLE "modifier_options" 
+                ADD CONSTRAINT "FK_modifier_options_group" 
+                FOREIGN KEY ("group_id") REFERENCES "modifier_groups"("id") ON DELETE CASCADE;
+            EXCEPTION WHEN duplicate_object THEN null;
+            END $$;
         `);
 
         // Create menu_item_modifier_groups junction table
         await queryRunner.query(`
-            CREATE TABLE "menu_item_modifier_groups" (
+            CREATE TABLE IF NOT EXISTS "menu_item_modifier_groups" (
                 "menu_item_id" uuid NOT NULL,
                 "group_id" uuid NOT NULL,
                 CONSTRAINT "PK_menu_item_modifier_groups" PRIMARY KEY ("menu_item_id", "group_id")
@@ -92,15 +98,21 @@ export class AddMenuPhotosAndModifiers1777000000000 implements MigrationInterfac
         `);
 
         await queryRunner.query(`
-            ALTER TABLE "menu_item_modifier_groups" 
-            ADD CONSTRAINT "FK_menu_item_modifier_groups_item" 
-            FOREIGN KEY ("menu_item_id") REFERENCES "menu_items"("id") ON DELETE CASCADE
+            DO $$ BEGIN
+                ALTER TABLE "menu_item_modifier_groups" 
+                ADD CONSTRAINT "FK_menu_item_modifier_groups_item" 
+                FOREIGN KEY ("menu_item_id") REFERENCES "menu_items"("id") ON DELETE CASCADE;
+            EXCEPTION WHEN duplicate_object THEN null;
+            END $$;
         `);
 
         await queryRunner.query(`
-            ALTER TABLE "menu_item_modifier_groups" 
-            ADD CONSTRAINT "FK_menu_item_modifier_groups_group" 
-            FOREIGN KEY ("group_id") REFERENCES "modifier_groups"("id") ON DELETE CASCADE
+            DO $$ BEGIN
+                ALTER TABLE "menu_item_modifier_groups" 
+                ADD CONSTRAINT "FK_menu_item_modifier_groups_group" 
+                FOREIGN KEY ("group_id") REFERENCES "modifier_groups"("id") ON DELETE CASCADE;
+            EXCEPTION WHEN duplicate_object THEN null;
+            END $$;
         `);
     }
 
