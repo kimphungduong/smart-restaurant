@@ -23,6 +23,7 @@ export class HttpResponseInterceptor<T> implements NestInterceptor<T, ApiRespons
           message: data?.message || 'Success',
           data: data?.data ?? null,
           meta: data?.meta || undefined,
+          pagination: data?.pagination || undefined,
           populated: data?.populated || undefined,
         };
       }),

@@ -37,7 +37,16 @@ export class HttpExceptionFilter implements ExceptionFilter {
       const res = exception.getResponse() as any;
       errorResponse.statusCode = exception.getStatus();
       errorResponse.error = exception.name;
-      errorResponse.message = exception.message;
+      if (typeof res === 'string') {
+        errorResponse.message = res;
+      } else if (typeof res === 'object') {
+        // If res has a message property, use it. Otherwise, use the whole res (for validation errors)
+        errorResponse.message = res.message || res;
+      }
+      // Fallback if message is still empty/undefined (though unlikely with above logic)
+      if (!errorResponse.message) {
+         errorResponse.message = exception.message;
+      }
       errorResponse.code = res.code ? res.code : ERROR_CODE.UNEXPECTED_ERROR;
     } else {
       switch (exception.constructor) {
