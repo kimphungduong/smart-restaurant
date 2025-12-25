@@ -102,6 +102,7 @@ export default function MenuContent() {
             <p className="text-[#8c725f] text-base font-normal">Quản lý và theo dõi danh mục và món ăn</p>
           </div>
           <div className="flex gap-3">
+            <Link to="/admin/menu/modifiers" className="flex h-10 items-center gap-2 rounded-xl bg-white border border-[#e6e2de] px-4 text-[#181411] text-sm font-bold shadow-sm hover:bg-gray-50">⚙️<span className="hidden sm:inline">Tùy chọn</span></Link>
             <button className="flex h-10 items-center gap-2 rounded-xl bg-white border border-[#e6e2de] px-4 text-[#181411] text-sm font-bold shadow-sm hover:bg-gray-50"><FiEye className="text-lg" /><span className="hidden sm:inline">Xem khách</span></button>
             <button className="flex h-10 items-center gap-2 rounded-xl bg-white border border-[#e6e2de] px-4 text-[#181411] text-sm font-bold shadow-sm hover:bg-gray-50"><FiClock className="text-lg" /><span className="hidden sm:inline">Lịch sử</span></button>
           </div>

@@ -12,6 +12,7 @@ export const paths = {
   },
   menu: {
     root: '/admin/menu',
+    modifiers: '/admin/menu/modifiers',
     items: {
       new: '/admin/menu/items/new',
       edit: (id: string) => `/admin/menu/items/${id}/edit`,
@@ -71,6 +72,10 @@ export const Routes = {
         {
           path: 'menu/categories/:id/edit',
           element: LazyPage(() => import('./menu/pages/category-form-content')),
+        },
+        {
+          path: 'menu/modifiers',
+          element: LazyPage(() => import('./menu/pages/modifier-groups')),
         },
       ],
     },
