@@ -3,7 +3,8 @@ import { createContext, ReactNode, useEffect, useMemo, useState } from 'react';
 import { checkClientAccessToken, client, loadAccessToken } from '@/api/axios';
 import { BaseResponseSchema } from '@/api/common';
 import { User } from '@/api/entities';
-import { useLogoutWithRefreshToken } from '@/hooks/api';
+import { useLogoutWithRefreshToken } from '@/hooks';
+import { paths } from '@/routes';
 
 interface AuthContextValues {
   isAuthenticated: boolean;
@@ -50,19 +51,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
             onSuccess: () => {
               setIsAuthenticated(false);
               // Use full navigation to ensure this runs outside Router context
-              window.location.assign('admin/login');
+              window.location.assign(paths.auth.login);
               options?.onSuccess?.();
             },
             onError: (err: unknown) => {
               // Ensure local state is cleared even if server logout fails
               setIsAuthenticated(false);
-              window.location.assign('admin/login');
+              window.location.assign(paths.auth.login);
               options?.onError?.(err);
             },
           });
         } catch (err: unknown) {
           setIsAuthenticated(false);
-          window.location.assign('admin/login');
+          window.location.assign(paths.auth.login);
           options?.onError?.(err);
         }
       },
@@ -76,7 +77,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 export async function getAccountInfo(): Promise<User> {
   checkClientAccessToken();
 
-  const response = await client.get('user/me');
+  const response = await client.get('me');
   const validatedResponse = BaseResponseSchema(User).parse(response.data);
   return validatedResponse.data;
 }
