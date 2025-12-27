@@ -1,5 +1,4 @@
 import { IS_PUBLIC_KEY } from '@app/common/decorators';
-import { UserService } from '@app/module/user';
 import {
   CanActivate,
   ExecutionContext,
@@ -9,11 +8,13 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
+import { TokenService } from '../services/token.service';
+
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly userService: UserService,
+    private readonly tokenService: TokenService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -37,7 +38,7 @@ export class JwtAuthGuard implements CanActivate {
     const token = authHeader.substring(7);
 
     try {
-      const payload = await this.userService.findByUsernameOrEmail(token);
+      const payload = await this.tokenService.verifyAccessToken(token);
 
       request.accessTokenJWT = token;
       request.userSession = payload;
