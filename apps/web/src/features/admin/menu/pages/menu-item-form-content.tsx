@@ -290,9 +290,9 @@ export default function MenuItemFormContent() {
               <h3 className="text-base font-bold text-[#181411] mb-4">🖼️ Hình ảnh</h3>
               <CloudinaryUpload
                 value={formData.photos}
-                onChange={(photos) => setFormData({ ...formData, photos })}
+                onChange={(photos) => setFormData(prev => ({ ...prev, photos }))}
                 primaryIndex={formData.primaryPhotoIndex}
-                onPrimaryChange={(index) => setFormData({ ...formData, primaryPhotoIndex: index })}
+                onPrimaryChange={(index) => setFormData(prev => ({ ...prev, primaryPhotoIndex: index }))}
                 maxFiles={5}
                 maxSizeMB={5}
               />
