@@ -10,7 +10,7 @@ import { paths } from '@/routes/paths';
 const menuItems = [
   {
     title: 'Dashboard',
-    href: paths.dashboard.root,
+    href: paths.dashboard.home,
     icon: LayoutDashboard,
     section: 'OVERVIEW',
   },
@@ -108,8 +108,8 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                           className={cn(
                             'flex w-full items-center justify-between gap-3 rounded-md px-4 py-3 text-sm font-semibold transition-all',
                             hasActiveChild
-                              ? 'bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400'
-                              : 'text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400'
+                              ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary'
+                              : 'text-muted-foreground hover:bg-primary/10 hover:text-primary dark:hover:bg-primary/20 dark:hover:text-primary'
                           )}
                         >
                           <div className="flex items-center gap-3">
@@ -138,7 +138,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                                   className={cn(
                                     'block rounded-md px-3 py-2 text-sm font-medium transition-colors',
                                     location.pathname === child.href
-                                      ? 'text-blue-600 dark:text-blue-400'
+                                      ? 'text-primary dark:text-primary'
                                       : 'text-muted-foreground hover:text-foreground'
                                   )}
                                 >
@@ -162,8 +162,8 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                         className={cn(
                           'flex items-center gap-3 rounded-md px-4 py-3 text-sm font-semibold transition-all',
                           isActive
-                            ? 'bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400'
-                            : 'text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400'
+                            ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary'
+                            : 'text-muted-foreground hover:bg-primary/10 hover:text-primary dark:hover:bg-primary/20 dark:hover:text-primary'
                         )}
                       >
                         <Icon className="h-5 w-5" />
