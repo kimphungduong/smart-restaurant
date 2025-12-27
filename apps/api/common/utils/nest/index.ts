@@ -49,14 +49,6 @@ export async function setupBootstrap(
     .setDescription(options.swaggerDescription ?? 'API docs')
     .setVersion(options.swaggerVersion ?? '1.0')
     .addBearerAuth()
-    .addGlobalParameters({
-      name: 'x-visitor-id',
-      in: 'header',
-      schema: {
-        type: 'string',
-        example: 'swagger-document-visitor-id',
-      },
-    })
     .build();
 
   const appName = getConfig('appName');
