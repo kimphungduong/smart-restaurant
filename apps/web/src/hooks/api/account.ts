@@ -6,7 +6,7 @@ import { User } from '@/api/entities';
 import { createGetQueryHook, createPostMutationHook, createPutMutationHook } from '@/api/helpers';
 
 const QUERY_KEY = 'account';
-const BASE_ENDPOINT = '/account/me';
+const BASE_ENDPOINT = 'me';
 
 export const useGetAccountInfo = createGetQueryHook({
   endpoint: `${BASE_ENDPOINT}`,

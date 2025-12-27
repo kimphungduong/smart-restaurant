@@ -9,7 +9,7 @@ import {
 } from '@/api/helpers';
 
 const QUERY_KEY = 'users';
-const BASE_ENDPOINT = 'account/user';
+const BASE_ENDPOINT = 'user';
 
 export const useGetUsers = createGetQueryHook({
   endpoint: BASE_ENDPOINT,

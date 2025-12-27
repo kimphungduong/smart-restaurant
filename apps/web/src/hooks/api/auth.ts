@@ -10,7 +10,7 @@ import {
 import { createPostMutationHook } from '@/api/helpers';
 
 export const useLogin = createPostMutationHook({
-  endpoint: '/account/auth/login',
+  endpoint: '/auth/login',
   bodySchema: LoginRequestSchema,
   responseSchema: LoginResponseSchema,
   rMutationParams: {
@@ -26,7 +26,7 @@ export const useLogin = createPostMutationHook({
 });
 
 export const useRegister = createPostMutationHook({
-  endpoint: '/account/auth/register',
+  endpoint: '/auth/register',
   bodySchema: RegisterRequestSchema,
   responseSchema: LoginResponseSchema,
   rMutationParams: {
@@ -42,7 +42,7 @@ export const useRegister = createPostMutationHook({
 });
 
 export const useLogout = createPostMutationHook({
-  endpoint: '/account/auth/logout',
+  endpoint: '/auth/logout',
   bodySchema: z.undefined(),
   responseSchema: z.any(),
   rMutationParams: {
@@ -57,7 +57,7 @@ export const useLogout = createPostMutationHook({
 });
 
 export const useRefreshToken = createPostMutationHook({
-  endpoint: '/account/auth/refresh',
+  endpoint: '/auth/refresh',
   bodySchema: RefreshTokenRequestSchema,
   responseSchema: LoginResponseSchema,
   rMutationParams: {
