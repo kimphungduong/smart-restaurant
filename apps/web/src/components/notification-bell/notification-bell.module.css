@@ -1,0 +1,62 @@
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10%,
+  30% {
+    transform: rotate(-10deg);
+  }
+  20%,
+  40% {
+    transform: rotate(10deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+.bellIcon {
+  animation: wiggle 3s ease-in-out infinite;
+}
+
+.bellIcon:hover {
+  transform: scale(1.1);
+}
+
+.pulseContainer {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.125rem;
+  display: flex;
+  height: 0.5rem;
+  width: 0.5rem;
+}
+
+.pulseOuter {
+  position: absolute;
+  display: inline-flex;
+  height: 100%;
+  width: 100%;
+  border-radius: 9999px;
+  background-color: rgb(239 68 68);
+  opacity: 0.75;
+  animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.pulseInner {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  height: 0.5rem;
+  width: 0.5rem;
+  background-color: rgb(239 68 68);
+}
+
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}

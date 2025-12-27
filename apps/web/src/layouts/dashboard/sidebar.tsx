@@ -1,0 +1,198 @@
+import { useState } from 'react';
+import { BookOpen, ChevronRight, FileText, LayoutDashboard, Users } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Logo } from '@/components/logo';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import { paths } from '@/routes/paths';
+
+const menuItems = [
+  {
+    title: 'Dashboard',
+    href: paths.dashboard.root,
+    icon: LayoutDashboard,
+    section: 'OVERVIEW',
+  },
+  {
+    title: 'Users',
+    icon: Users,
+    section: 'MANAGEMENT',
+    isExpandable: true,
+    children: [
+      {
+        title: 'List',
+        href: paths.dashboard.management.users.list,
+      },
+    ],
+  },
+
+  // {
+  //   title: 'Examples',
+  //   icon: FileText,
+  //   section: 'EXAMPLES',
+  //   isExpandable: true,
+  //   children: [
+  //     {
+  //       title: 'Blank Page',
+  //       href: paths.admin.examples.root,
+  //     },
+  //     {
+  //       title: 'Metric Example',
+  //       href: paths.admin.examples.metrics,
+  //     },
+  //     {
+  //       title: 'Table Example',
+  //       href: paths.admin.examples.tables,
+  //     },
+  //   ],
+  // },
+];
+
+interface AdminSidebarProps {
+  open?: boolean;
+  onClose?: () => void;
+}
+
+export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
+  const location = useLocation();
+  const [expandedSections, setExpandedSections] = useState<string[]>([]);
+
+  const toggleSection = (title: string) => {
+    setExpandedSections((prev) =>
+      prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]
+    );
+  };
+
+  const groupedItems = menuItems.reduce(
+    (acc, item) => {
+      if (!acc[item.section]) {
+        acc[item.section] = [];
+      }
+      acc[item.section].push(item);
+      return acc;
+    },
+    {} as Record<string, typeof menuItems>
+  );
+
+  const sidebarContent = (
+    <>
+      {/* Logo */}
+      <div className="flex h-16 items-center px-2 shrink-0">
+        <Logo to={paths.dashboard.root} />
+      </div>
+
+      {/* Navigation */}
+      <ScrollArea className="flex-1 px-4 py-6 min-h-0">
+        <nav className="space-y-6">
+          {Object.entries(groupedItems).map(([section, items]) => (
+            <div key={section}>
+              <h3 className="mb-3 px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {section}
+              </h3>
+              <div className="space-y-1">
+                {items.map((item) => {
+                  const Icon = item.icon;
+
+                  // Handle expandable items (Examples)
+                  if (item.isExpandable) {
+                    const isExpanded = expandedSections.includes(item.title);
+                    const hasActiveChild = item.children?.some(
+                      (child) => location.pathname === child.href
+                    );
+
+                    return (
+                      <div key={item.title}>
+                        <button
+                          onClick={() => toggleSection(item.title)}
+                          className={cn(
+                            'flex w-full items-center justify-between gap-3 rounded-md px-4 py-3 text-sm font-semibold transition-all',
+                            hasActiveChild
+                              ? 'bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400'
+                              : 'text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400'
+                          )}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon className="h-5 w-5" />
+                            {item.title}
+                          </div>
+                          <ChevronRight
+                            className={cn(
+                              'h-4 w-4 transition-transform duration-200',
+                              isExpanded && 'rotate-90'
+                            )}
+                          />
+                        </button>
+                        <div
+                          className={cn(
+                            'overflow-hidden transition-all duration-200',
+                            isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                          )}
+                        >
+                          {item.children && (
+                            <div className="ml-7 mt-1.5 space-y-1 border-l-2 pl-4">
+                              {item.children.map((child) => (
+                                <Link
+                                  key={child.href}
+                                  to={child.href}
+                                  className={cn(
+                                    'block rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                                    location.pathname === child.href
+                                      ? 'text-blue-600 dark:text-blue-400'
+                                      : 'text-muted-foreground hover:text-foreground'
+                                  )}
+                                >
+                                  • {child.title}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  // Handle regular items
+                  const isActive = location.pathname === item.href;
+
+                  return (
+                    <div key={item.href}>
+                      <Link
+                        to={item.href!}
+                        className={cn(
+                          'flex items-center gap-3 rounded-md px-4 py-3 text-sm font-semibold transition-all',
+                          isActive
+                            ? 'bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400'
+                            : 'text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400'
+                        )}
+                      >
+                        <Icon className="h-5 w-5" />
+                        {item.title}
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+      </ScrollArea>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:flex h-full w-72 flex-col border-r bg-background">
+        {sidebarContent}
+      </div>
+
+      {/* Mobile Sidebar */}
+      <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose?.()}>
+        <SheetContent side="left" className="p-0 w-72 overflow-hidden" showCloseButton={false}>
+          <div className="flex h-full flex-col overflow-hidden">{sidebarContent}</div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}

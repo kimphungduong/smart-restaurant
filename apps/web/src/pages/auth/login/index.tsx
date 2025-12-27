@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { client, setClientAccessToken, setClientRefreshToken } from '@/api/axios';
 import { SubmitButton } from '@/components/buttons/submit-button';
 import { FormProvider } from '@/components/forms/form-provider';
 import { PasswordInput } from '@/components/forms/password-input';
 import { TextInput } from '@/components/forms/text-input';
+import { useAuth } from '@/hooks/use-auth';
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Vui lòng nhập tên đăng nhập hoặc email'),
@@ -17,7 +18,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function AdminLoginPage() {
-  const navigate = useNavigate();
+  const { setIsAuthenticated } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -45,9 +46,7 @@ export default function AdminLoginPage() {
       if (loginData.refresh_token) {
         setClientRefreshToken(loginData.refresh_token);
       }
-
-      // Redirect to admin dashboard
-      navigate('/admin');
+      setIsAuthenticated(true);
     } catch (err: any) {
       const errorData = err.response?.data;
       let errorMessage = 'Đăng nhập thất bại. Vui lòng thử lại.';

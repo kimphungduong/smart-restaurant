@@ -1,0 +1,115 @@
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { AuthGuard } from '@/guards/auth-guard';
+import { GuestGuard } from '@/guards/guest-guard';
+import { AuthLayout } from '@/layouts/auth';
+import { BasicLayout } from '@/layouts/basic-layout';
+import { AdminLayout } from '@/layouts/dashboard';
+import { LazyPage } from './lazy-page';
+import { paths } from './paths';
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Navigate to={paths.dashboard.root} replace />,
+  },
+  {
+    path: paths.auth.root,
+    element: (
+      <GuestGuard>
+        <AuthLayout />
+      </GuestGuard>
+    ),
+    children: [
+      {
+        index: true,
+        path: paths.auth.root,
+        element: LazyPage(() => import('@/pages/auth/login')),
+      },
+      {
+        path: paths.auth.login,
+        element: LazyPage(() => import('@/pages/auth/login')),
+      },
+      // {
+      //   path: paths.auth.register,
+      //   element: LazyPage(() => import('@/pages/auth/register')),
+      // },
+    ],
+  },
+  {
+    path: paths.account.root,
+    element: (
+      <AuthGuard>
+        <BasicLayout />
+      </AuthGuard>
+    ),
+    children: [
+      {
+        index: true,
+        element: <Navigate to={paths.account.settings} replace />,
+      },
+      {
+        path: paths.account.settings,
+        element: LazyPage(() => import('@/pages/account/setting')),
+      },
+    ],
+  },
+  {
+    path: paths.dashboard.root,
+    element: (
+      <AuthGuard>
+        <AdminLayout />
+      </AuthGuard>
+    ),
+    children: [
+      {
+        index: true,
+        path: paths.dashboard.root,
+        element: <Navigate to={paths.dashboard.home} replace />,
+      },
+      {
+        path: paths.dashboard.home,
+        element: LazyPage(() => import('@/pages/dashboard/home')),
+      },
+      // {
+      //   path: paths.admin.dashboard,
+      //   element: LazyPage(() => import('@/pages/admin/dashboard')),
+      // },
+      // {
+      //   path: paths.admin.users.root,
+      //   element: <Navigate to={paths.admin.users.list} replace />,
+      // },
+      // {
+      //   path: paths.admin.users.list,
+      //   element: LazyPage(() => import('@/pages/admin/users/list')),
+      // },
+      // {
+      //   path: paths.admin.audit.root,
+      //   element: <Navigate to={paths.admin.audit.list} replace />,
+      // },
+      // {
+      //   path: paths.admin.audit.list,
+      //   element: LazyPage(() => import('@/pages/admin/audit/list')),
+      // },
+      // {
+      //   path: paths.admin.examples.root,
+      //   element: LazyPage(() => import('@/pages/admin/examples/blank')),
+      // },
+      // {
+      //   path: paths.admin.examples.blank,
+      //   element: LazyPage(() => import('@/pages/admin/examples/blank')),
+      // },
+      // {
+      //   path: paths.admin.examples.metrics,
+      //   element: LazyPage(() => import('@/pages/admin/examples/metrics')),
+      // },
+      // {
+      //   path: paths.admin.examples.tables,
+      //   element: LazyPage(() => import('@/pages/admin/examples/tables')),
+      // },
+    ],
+  },
+]);
+
+export function Router() {
+  return <RouterProvider router={router} />;
+}

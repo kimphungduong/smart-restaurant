@@ -4,4 +4,5 @@ export const app = {
   redirectQueryParamName: 'r',
   accessTokenStoreKey: 'access_token',
   refreshTokenStoreKey: 'refresh_token',
+  themeStorageKey: 'small-restaurant-theme',
 };

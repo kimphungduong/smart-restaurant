@@ -1,4 +1,4 @@
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -27,7 +27,9 @@ export default function AdminLayout() {
                 }}
               ></div>
               <div className="flex flex-col justify-center">
-                <h1 className="text-[#181411] text-base font-bold leading-normal">Smart Restaurant</h1>
+                <h1 className="text-[#181411] text-base font-bold leading-normal">
+                  Smart Restaurant
+                </h1>
                 <p className="text-[#8c725f] text-xs font-normal leading-normal">Admin Panel</p>
               </div>
             </div>
@@ -44,7 +46,9 @@ export default function AdminLayout() {
               >
                 <span
                   className={`material-symbols-outlined ${
-                    isActive('/admin') && currentPath === '/admin' ? 'text-primary' : 'text-[#181411]'
+                    isActive('/admin') && currentPath === '/admin'
+                      ? 'text-primary'
+                      : 'text-[#181411]'
                   }`}
                 >
                   dashboard
@@ -75,7 +79,9 @@ export default function AdminLayout() {
                 </span>
                 <p
                   className={`text-sm leading-normal ${
-                    isActive('/admin/menu') ? 'text-primary font-bold' : 'text-[#181411] font-medium'
+                    isActive('/admin/menu')
+                      ? 'text-primary font-bold'
+                      : 'text-[#181411] font-medium'
                   }`}
                 >
                   Thực đơn
@@ -97,7 +103,9 @@ export default function AdminLayout() {
                 </span>
                 <p
                   className={`text-sm leading-normal ${
-                    isActive('/admin/tables') ? 'text-primary font-bold' : 'text-[#181411] font-medium'
+                    isActive('/admin/tables')
+                      ? 'text-primary font-bold'
+                      : 'text-[#181411] font-medium'
                   }`}
                 >
                   Bàn & QR
