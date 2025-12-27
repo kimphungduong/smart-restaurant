@@ -24,7 +24,7 @@ export function ModeThemeToggle({ showTooltip = true }: ModeThemeToggleProps) {
             onClick={handleToggle}
             className={cn(
               'relative inline-flex items-center rounded-full transition-colors cursor-pointer',
-              'border hover:border-sky-500',
+              'border hover:border-primary',
               isDark
                 ? 'bg-[#272a2f] border-[#393c42] p-0 h-5.5 w-10'
                 : 'bg-[#eff0f4] border-[#c4c4c4] p-0 h-5.5 w-10'
@@ -55,7 +55,7 @@ export function ModeThemeToggle({ showTooltip = true }: ModeThemeToggleProps) {
       onClick={handleToggle}
       className={cn(
         'relative inline-flex items-center rounded-full transition-colors cursor-pointer',
-        'border hover:border-sky-500',
+        'border hover:border-primary',
         isDark
           ? 'bg-[#272a2f] border-[#393c42] p-0 h-5.5 w-10'
           : 'bg-[#eff0f4] border-[#c4c4c4] p-0 h-5.5 w-10'

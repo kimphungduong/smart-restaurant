@@ -26,14 +26,14 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
       <div className="flex items-center gap-4 flex-1 max-w-sm">
         {/* Desktop Search */}
         <div className="relative w-full group hidden md:block">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-400 transition-colors group-hover:text-blue-600" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary/60 transition-colors group-hover:text-primary" />
           <Input
             placeholder="Search features..."
-            className="pl-12 pr-16 h-9 bg-background border border-blue-200 focus-visible:ring-1 focus-visible:ring-blue-200 focus-visible:border-blue-300 cursor-pointer hover:border-blue-300 transition-colors rounded-lg text-blue-900 placeholder:text-blue-400"
+            className="pl-12 pr-16 h-9 bg-background border border-primary/20 focus-visible:ring-1 focus-visible:ring-primary/20 focus-visible:border-primary/30 cursor-pointer hover:border-primary/30 transition-colors rounded-lg text-foreground placeholder:text-primary/60"
             onClick={() => setCommandOpen(true)}
             readOnly
           />
-          <kbd className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none hidden h-6 select-none items-center gap-0.5 rounded border border-blue-100 bg-blue-50 px-2 font-mono text-[11px] font-medium text-blue-600 sm:flex dark:border-blue-900 dark:bg-blue-950 dark:text-blue-400">
+          <kbd className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none hidden h-6 select-none items-center gap-0.5 rounded border border-primary/10 bg-primary/10 px-2 font-mono text-[11px] font-medium text-primary sm:flex dark:border-primary/80 dark:bg-primary/20 dark:text-primary/80">
             <span className="text-xs">⌘</span>K
           </kbd>
         </div>
@@ -45,8 +45,8 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
           className="md:hidden h-9 w-9 relative"
           onClick={() => setCommandOpen(true)}
         >
-          <Search className="h-4 w-4 text-blue-400" />
-          <kbd className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-blue-50 text-[8px] font-medium text-blue-600 flex items-center justify-center border border-blue-100">
+          <Search className="h-4 w-4 text-primary/60" />
+          <kbd className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary/10 text-[8px] font-medium text-primary flex items-center justify-center border border-primary/10">
             K
           </kbd>
         </Button>
