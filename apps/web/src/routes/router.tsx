@@ -70,14 +70,30 @@ const router = createBrowserRouter([
         path: paths.dashboard.home,
         element: LazyPage(() => import('@/pages/dashboard/home')),
       },
-      // {
-      //   path: paths.admin.dashboard,
-      //   element: LazyPage(() => import('@/pages/admin/dashboard')),
-      // },
-      // {
-      //   path: paths.admin.users.root,
-      //   element: <Navigate to={paths.admin.users.list} replace />,
-      // },
+      {
+        path: paths.dashboard.management.root,
+        children: [
+          {
+            index: true,
+            path: paths.dashboard.management.root,
+            element: <Navigate to={paths.dashboard.management.users.root} replace />,
+          },
+          {
+            path: paths.dashboard.management.users.root,
+            children: [
+              {
+                index: true,
+                path: paths.dashboard.management.users.root,
+                element: <Navigate to={paths.dashboard.management.users.list} replace />,
+              },
+              {
+                path: paths.dashboard.management.users.list,
+                element: LazyPage(() => import('@/pages/dashboard/management/users/list')),
+              },
+            ],
+          },
+        ],
+      },
       // {
       //   path: paths.admin.users.list,
       //   element: LazyPage(() => import('@/pages/admin/users/list')),
