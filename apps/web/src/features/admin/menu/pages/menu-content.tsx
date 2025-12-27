@@ -36,6 +36,10 @@ export default function MenuContent() {
   // Category Form Panel state
   const [categoryPanelOpen, setCategoryPanelOpen] = useState(false);
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  
+  // Drag and drop state
+  const [draggedCategoryId, setDraggedCategoryId] = useState<string | null>(null);
+  const [dragOverCategoryId, setDragOverCategoryId] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
@@ -98,6 +102,71 @@ export default function MenuContent() {
     }
   };
 
+  // Drag and drop handlers for category reorder
+  const handleDragStart = (e: React.DragEvent, categoryId: string) => {
+    e.dataTransfer.effectAllowed = 'move';
+    setDraggedCategoryId(categoryId);
+  };
+
+  const handleDragOver = (e: React.DragEvent, categoryId: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (categoryId !== draggedCategoryId) {
+      setDragOverCategoryId(categoryId);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setDragOverCategoryId(null);
+  };
+
+  const handleDrop = async (e: React.DragEvent, targetCategoryId: string) => {
+    e.preventDefault();
+    setDragOverCategoryId(null);
+    
+    if (!draggedCategoryId || draggedCategoryId === targetCategoryId) {
+      setDraggedCategoryId(null);
+      return;
+    }
+    
+    // Reorder categories locally first for immediate feedback
+    const draggedIndex = categories.findIndex(c => c.id === draggedCategoryId);
+    const targetIndex = categories.findIndex(c => c.id === targetCategoryId);
+    
+    if (draggedIndex === -1 || targetIndex === -1) {
+      setDraggedCategoryId(null);
+      return;
+    }
+    
+    const newCategories = [...categories];
+    const [removed] = newCategories.splice(draggedIndex, 1);
+    newCategories.splice(targetIndex, 0, removed);
+    
+    // Update displayOrder for all affected categories
+    const updates = newCategories.map((cat, index) => ({
+      id: cat.id,
+      displayOrder: index + 1
+    }));
+    
+    setCategories(newCategories.map((cat, index) => ({ ...cat, displayOrder: index + 1 })));
+    setDraggedCategoryId(null);
+    
+    // Persist to database
+    try {
+      await Promise.all(
+        updates.map(u => apiClient.updateCategory(u.id, { displayOrder: u.displayOrder }))
+      );
+    } catch (error) {
+      console.error('Failed to save order:', error);
+      fetchData(); // Revert on error
+    }
+  };
+
+  const handleDragEnd = () => {
+    setDraggedCategoryId(null);
+    setDragOverCategoryId(null);
+  };
+
   return (
     <div className="p-4 md:p-8 h-full">
       <div className="mx-auto max-w-[1400px] flex flex-col gap-6 h-full">
@@ -134,10 +203,26 @@ export default function MenuContent() {
               </div>
               
               {categories.map((cat) => (
-                <div key={cat.id} onClick={() => { setSelectedCategory(cat.id); setPagination(prev => ({...prev, page: 1})); }} className={`group relative flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${selectedCategory === cat.id ? 'bg-primary/10 border border-primary/30' : cat.status === 'inactive' ? 'bg-[#f5f2f0] border border-[#e6e2de] opacity-80' : 'bg-white border border-[#e6e2de] hover:shadow-md'}`}>
+                <div 
+                  key={cat.id} 
+                  onClick={() => { setSelectedCategory(cat.id); setPagination(prev => ({...prev, page: 1})); }} 
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, cat.id)}
+                  onDragOver={(e) => handleDragOver(e, cat.id)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, cat.id)}
+                  onDragEnd={handleDragEnd}
+                  className={`group relative flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all 
+                    ${draggedCategoryId === cat.id ? 'opacity-50 scale-95' : ''}
+                    ${dragOverCategoryId === cat.id ? 'ring-2 ring-primary ring-offset-2' : ''}
+                    ${selectedCategory === cat.id ? 'bg-primary/10 border border-primary/30' : cat.status === 'inactive' ? 'bg-[#f5f2f0] border border-[#e6e2de] opacity-80' : 'bg-white border border-[#e6e2de] hover:shadow-md'}`}
+                >
                   {selectedCategory === cat.id && <div className="absolute inset-y-0 left-0 w-1 bg-primary rounded-l-xl"></div>}
                   <div className="flex items-center gap-3 pl-2 flex-1">
-                    <MdDragIndicator className={`text-xl ${selectedCategory === cat.id ? 'text-primary' : 'text-[#d1ccc7]'}`} />
+                    <MdDragIndicator 
+                      className={`text-xl cursor-grab active:cursor-grabbing ${selectedCategory === cat.id ? 'text-primary' : 'text-[#d1ccc7] hover:text-primary'}`} 
+                      title="Kéo để sắp xếp thứ tự"
+                    />
                     <div className="flex flex-col">
                       <span className={`font-bold text-sm ${selectedCategory === cat.id ? 'text-[#181411]' : 'text-[#5c4d42]'}`}>{cat.name}</span>
                       <div className="flex items-center gap-2 mt-1">
@@ -150,7 +235,6 @@ export default function MenuContent() {
                   </div>
                   <div className="flex flex-col gap-1">
                     <button onClick={(e) => { e.stopPropagation(); setEditingCategoryId(cat.id); setCategoryPanelOpen(true); }} className={`p-1.5 rounded-lg ${selectedCategory === cat.id ? 'text-primary hover:bg-primary/20' : 'text-[#8c725f] hover:text-primary hover:bg-primary/10'}`}><FiEdit2 className="text-lg" /></button>
-                    {/* Trash button removed per user request */}
                   </div>
                 </div>
               ))}

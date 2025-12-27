@@ -28,12 +28,14 @@ export default function CategoryFormPanel({ categoryId, onClose, onSuccess }: Ca
   const [loading, setLoading] = useState(false);
   const [initLoading, setInitLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (isEditMode && categoryId) {
-      const fetchCategory = async () => {
-        try {
-          setInitLoading(true);
+    const initForm = async () => {
+      try {
+        setInitLoading(true);
+        if (isEditMode && categoryId) {
+          // Edit mode: load existing category
           const data = await apiClient.getCategory(categoryId);
           setFormData({
             name: data.name,
@@ -42,25 +44,50 @@ export default function CategoryFormPanel({ categoryId, onClose, onSuccess }: Ca
             isActive: data.status === 'active',
           });
           setNameLength(data.name.length);
-        } catch (err: any) {
-          setError(err.message || 'Không thể tải thông tin danh mục');
-        } finally {
-          setInitLoading(false);
+        } else {
+          // Create mode: auto-fill displayOrder
+          const categories = await apiClient.getCategories();
+          const maxOrder = categories.reduce((max: number, cat: any) => Math.max(max, cat.displayOrder || 0), 0);
+          setFormData(prev => ({ ...prev, displayOrder: maxOrder + 1 }));
         }
-      };
-      fetchCategory();
-    }
+      } catch (err: any) {
+        if (isEditMode) {
+          setError(err.message || 'Không thể tải thông tin danh mục');
+        }
+      } finally {
+        setInitLoading(false);
+      }
+    };
+    initForm();
   }, [isEditMode, categoryId]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setFormData({ ...formData, name: value });
     setNameLength(value.length);
+    if (fieldErrors.name) setFieldErrors(prev => ({ ...prev, name: '' }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Client-side validation
+    const errors: Record<string, string> = {};
+    const name = formData.name.trim();
+    if (!name) errors.name = 'Bắt buộc, 2-50 ký tự';
+    else if (name.length < 2 || name.length > 50) errors.name = 'Tên danh mục phải từ 2-50 ký tự';
+    
+    if (formData.displayOrder < 0 || !Number.isInteger(formData.displayOrder)) {
+      errors.displayOrder = 'Phải là số nguyên không âm (≥0)';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+    
     setError(null);
+    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -141,13 +168,19 @@ export default function CategoryFormPanel({ categoryId, onClose, onSuccess }: Ca
                   type="text"
                   value={formData.name}
                   onChange={handleNameChange}
+                  onBlur={(e) => {
+                    const val = e.target.value.trim();
+                    if (!val) setFieldErrors(prev => ({ ...prev, name: 'Bắt buộc, 2-50 ký tự' }));
+                    else if (val.length < 2 || val.length > 50) setFieldErrors(prev => ({ ...prev, name: 'Tên danh mục phải từ 2-50 ký tự' }));
+                  }}
                   placeholder="Nhập tên danh mục (2-50 ký tự)"
-                  required
-                  minLength={2}
-                  maxLength={50}
-                  className="w-full rounded-xl border border-[#e6dfdb] bg-white h-12 px-4 text-[#181411] placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                  className={`w-full rounded-xl border ${fieldErrors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-[#e6dfdb] focus:border-primary focus:ring-primary'} bg-white h-12 px-4 text-[#181411] placeholder-gray-400 focus:outline-none focus:ring-1 transition-all`}
                 />
-                <p className="text-xs text-gray-500">Tên phải duy nhất trong hệ thống.</p>
+                {fieldErrors.name ? (
+                  <p className="text-xs text-red-500">{fieldErrors.name}</p>
+                ) : (
+                  <p className="text-xs text-gray-500">Tên phải duy nhất trong hệ thống.</p>
+                )}
               </div>
 
               {/* Description */}
@@ -171,11 +204,24 @@ export default function CategoryFormPanel({ categoryId, onClose, onSuccess }: Ca
                   <input
                     type="number"
                     value={formData.displayOrder}
-                    onChange={(e) => setFormData({ ...formData, displayOrder: Number(e.target.value) })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, displayOrder: Number(e.target.value) });
+                      if (fieldErrors.displayOrder) setFieldErrors(prev => ({ ...prev, displayOrder: '' }));
+                    }}
+                    onBlur={(e) => {
+                      const val = Number(e.target.value);
+                      if (val < 0 || !Number.isInteger(val)) {
+                        setFieldErrors(prev => ({ ...prev, displayOrder: 'Phải là số nguyên không âm (≥0)' }));
+                      }
+                    }}
                     min={0}
-                    className="w-full rounded-xl border border-[#e6dfdb] bg-white h-12 px-4 text-[#181411] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                    className={`w-full rounded-xl border ${fieldErrors.displayOrder ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-[#e6dfdb] focus:border-primary focus:ring-primary'} bg-white h-12 px-4 text-[#181411] focus:outline-none focus:ring-1 transition-all`}
                   />
-                  <p className="text-xs text-gray-500">Số nhỏ hơn hiển thị trước.</p>
+                  {fieldErrors.displayOrder ? (
+                    <p className="text-xs text-red-500">{fieldErrors.displayOrder}</p>
+                  ) : (
+                    <p className="text-xs text-gray-500">Số nhỏ hơn hiển thị trước.</p>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-2">

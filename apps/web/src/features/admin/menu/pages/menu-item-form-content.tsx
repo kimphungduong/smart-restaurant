@@ -30,6 +30,7 @@ export default function MenuItemFormContent() {
   const [loading, setLoading] = useState(false);
   const [initLoading, setInitLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const [formData, setFormData] = useState<MenuItemFormData>({
     name: '',
@@ -111,8 +112,26 @@ export default function MenuItemFormContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Client-side validation before submit
+    const errors: Record<string, string> = {};
+    const name = formData.name.trim();
+    if (!name) errors.name = 'Bắt buộc, 2-80 ký tự';
+    else if (name.length < 2 || name.length > 80) errors.name = 'Tên món phải từ 2-80 ký tự';
+    
+    if (!formData.price || formData.price <= 0) errors.price = 'Phải là số dương (0.01 - 999,999)';
+    else if (formData.price > 999999) errors.price = 'Tối đa 999,999 VNĐ';
+    
+    if (!formData.categoryId) errors.categoryId = 'Vui lòng chọn danh mục';
+    
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+    
     setLoading(true);
     setError(null);
+    setFieldErrors({});
 
     try {
       const payload = {
@@ -200,34 +219,43 @@ export default function MenuItemFormContent() {
       navigate('/admin/menu', { state: { categoryId: payload.categoryId } });
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Lỗi lưu món ăn';
-      if (Array.isArray(msg)) {
-        setError(msg[0]);
-      } else if (typeof msg === 'object') {
-        console.log('Error Object:', msg); // Log for debugging
-        // Case 1: Single Validation Error Object (has constraints)
-        if (msg.constraints) {
-           setError(Object.values(msg.constraints).join(', '));
-        } 
-        // Case 2: Array of Validation Objects (handled by Object.values map previously, but check keys)
-        else {
-           // Try to find constraints in values
-           const constraints = Object.values(msg).map((val: any) => {
-              if (typeof val === 'object' && val?.constraints) {
-                return Object.values(val.constraints).join(', ');
-              }
-              return null;
-           }).filter(Boolean).join('; ');
-           
-           if (constraints) {
-             setError(constraints);
-           } else {
-             // Fallback: Just stringify
-             setError(JSON.stringify(msg, null, 2).replace(/[\{\}"]/g, ''));
-           }
+      console.log('Error response:', msg); // Debug
+      
+      // Helper function to extract error string from validation object
+      const extractErrorString = (obj: any): string => {
+        if (typeof obj === 'string') return obj;
+        if (obj?.constraints) {
+          return Object.values(obj.constraints).join(', ');
         }
+        if (typeof obj === 'object') {
+          // Try to find constraints nested in object values
+          const messages: string[] = [];
+          for (const val of Object.values(obj)) {
+            if (typeof val === 'string') {
+              messages.push(val);
+            } else if (typeof val === 'object' && val !== null) {
+              const nested = extractErrorString(val);
+              if (nested) messages.push(nested);
+            }
+          }
+          return messages.join('; ') || JSON.stringify(obj);
+        }
+        return String(obj);
+      };
+      
+      let errorMessage: string;
+      
+      if (Array.isArray(msg)) {
+        // Handle array of validation errors
+        const errors = msg.map(item => extractErrorString(item)).filter(Boolean);
+        errorMessage = errors.join('; ') || 'Dữ liệu không hợp lệ';
+      } else if (typeof msg === 'object' && msg !== null) {
+        errorMessage = extractErrorString(msg);
       } else {
-        setError(msg);
+        errorMessage = String(msg);
       }
+      
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -306,7 +334,22 @@ export default function MenuItemFormContent() {
               <div className="flex flex-col gap-5">
                 <div>
                   <label className="text-[#181411] text-sm font-semibold mb-2 block">Tên món <span className="text-red-500">*</span></label>
-                  <input type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Ví dụ: Phở Bò Đặc Biệt" required minLength={2} maxLength={80} className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary h-11 px-4 text-sm" />
+                  <input 
+                    type="text" 
+                    value={formData.name} 
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      if (fieldErrors.name) setFieldErrors(prev => ({ ...prev, name: '' }));
+                    }} 
+                    onBlur={(e) => {
+                      const val = e.target.value.trim();
+                      if (!val) setFieldErrors(prev => ({ ...prev, name: 'Bắt buộc, 2-80 ký tự' }));
+                      else if (val.length < 2 || val.length > 80) setFieldErrors(prev => ({ ...prev, name: 'Tên món phải từ 2-80 ký tự' }));
+                    }}
+                    placeholder="Ví dụ: Phở Bò Đặc Biệt" 
+                    className={`w-full rounded-lg border ${fieldErrors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-[#e6e2de] focus:border-primary focus:ring-primary'} focus:ring-1 h-11 px-4 text-sm`} 
+                  />
+                  {fieldErrors.name && <p className="text-red-500 text-xs mt-1">{fieldErrors.name}</p>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -320,9 +363,23 @@ export default function MenuItemFormContent() {
                   <div>
                     <label className="text-[#181411] text-sm font-semibold mb-2 block">Giá bán <span className="text-red-500">*</span></label>
                     <div className="relative">
-                      <input type="number" value={formData.price} onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })} required min={0.01} max={999999} className="w-full rounded-lg border border-[#e6e2de] focus:border-primary focus:ring-1 focus:ring-primary h-11 pl-4 pr-14 text-sm font-mono" />
+                      <input 
+                        type="number" 
+                        value={formData.price} 
+                        onChange={(e) => {
+                          setFormData({ ...formData, price: Number(e.target.value) });
+                          if (fieldErrors.price) setFieldErrors(prev => ({ ...prev, price: '' }));
+                        }} 
+                        onBlur={(e) => {
+                          const val = Number(e.target.value);
+                          if (!val || val <= 0) setFieldErrors(prev => ({ ...prev, price: 'Phải là số dương (0.01 - 999,999)' }));
+                          else if (val > 999999) setFieldErrors(prev => ({ ...prev, price: 'Tối đa 999,999 VNĐ' }));
+                        }}
+                        className={`w-full rounded-lg border ${fieldErrors.price ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-[#e6e2de] focus:border-primary focus:ring-primary'} focus:ring-1 h-11 pl-4 pr-14 text-sm font-mono`} 
+                      />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c725f] text-xs bg-gray-100 px-2 py-0.5 rounded">VNĐ</span>
                     </div>
+                    {fieldErrors.price && <p className="text-red-500 text-xs mt-1">{fieldErrors.price}</p>}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
