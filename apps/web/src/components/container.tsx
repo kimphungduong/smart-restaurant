@@ -9,6 +9,7 @@ interface ContainerProps extends React.ComponentProps<'div'> {
   actions?: ReactNode;
   children: ReactNode;
   contentClassName?: string;
+  withBorder?: boolean;
 }
 export function Container({
   children,
@@ -17,11 +18,19 @@ export function Container({
   actions,
   className,
   contentClassName = 'p-0',
+  withBorder = true,
   ...props
 }: ContainerProps) {
   return (
     <Card className={cn('pt-0 gap-0', className)} {...props}>
-      {title && <CardTitle title={title} description={description} actions={actions} />}
+      {title && (
+        <CardTitle
+          title={title}
+          description={description}
+          actions={actions}
+          withBorder={withBorder}
+        />
+      )}
       <CardContent className={contentClassName}>{children}</CardContent>
     </Card>
   );
