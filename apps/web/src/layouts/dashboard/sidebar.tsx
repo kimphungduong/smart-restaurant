@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, ChevronRight, FileText, LayoutDashboard, Users } from 'lucide-react';
+import { ChevronRight, FileText, Folder, LayoutDashboard, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/logo';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -26,7 +26,22 @@ const menuItems = [
       },
     ],
   },
-
+  {
+    title: 'Categories',
+    icon: Folder,
+    section: 'MANAGEMENT',
+    isExpandable: true,
+    children: [
+      {
+        title: 'List',
+        href: paths.dashboard.management.categories.list,
+      },
+      {
+        title: 'Add',
+        href: paths.dashboard.management.categories.add,
+      },
+    ],
+  },
   // {
   //   title: 'Examples',
   //   icon: FileText,

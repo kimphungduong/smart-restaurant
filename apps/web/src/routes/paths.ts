@@ -21,6 +21,11 @@ export const paths = {
         view: (userId: string, mode: string = 'view') =>
           `/dashboard/management/users/list?id=${userId}&mode=${mode}`,
       },
+      categories: {
+        root: '/dashboard/management/categories',
+        list: '/dashboard/management/categories/list',
+        add: '/dashboard/management/categories/add',
+      },
     },
   },
   account: {
