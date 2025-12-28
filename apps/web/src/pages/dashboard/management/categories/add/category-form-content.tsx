@@ -87,18 +87,8 @@ export function CategoryFormContent() {
   }
 
   return (
-    <div className="p-4 md:p-8">
+    <div>
       <div className="mx-auto max-w-2xl flex flex-col gap-6">
-        {/* Page Title */}
-        <div>
-          <h1 className="text-[#181411] text-2xl md:text-3xl font-black">
-            {isEditMode ? 'Chỉnh sửa Danh mục' : 'Tạo Danh mục mới'}
-          </h1>
-          <p className="text-[#8c725f] text-sm">
-            Cập nhật thông tin theo đặc tả hệ thống (SRS 1.1 & 1.3)
-          </p>
-        </div>
-
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
             {error}
@@ -111,7 +101,7 @@ export function CategoryFormContent() {
           className="bg-white rounded-xl shadow-sm border border-[#e6e2de] overflow-hidden"
         >
           <div className="px-5 py-4 border-b border-[#f0eeeb] flex justify-between items-center">
-            <h3 className="text-lg font-bold text-[#181411]">Thông tin Danh mục</h3>
+            <h3 className="text-lg font-bold text-[#181411]">Tạo Danh mục mới</h3>
             <Link
               to="/admin/menu"
               className="text-[#8c725f] hover:text-[#181411] p-2 rounded-lg hover:bg-gray-100"

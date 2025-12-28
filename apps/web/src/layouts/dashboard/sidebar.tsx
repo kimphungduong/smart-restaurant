@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { ChefHat, ChevronRight, Folder, LayoutDashboard, Settings, Table, Users } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { BiSolidCategory } from 'react-icons/bi';
+import { FaUsers } from 'react-icons/fa';
+import { IoFastFood } from 'react-icons/io5';
+import { MdDashboard } from 'react-icons/md';
+import { SiModin } from 'react-icons/si';
+import { TbPicnicTable } from 'react-icons/tb';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/logo';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -11,12 +17,12 @@ const menuItems = [
   {
     title: 'Dashboard',
     href: paths.dashboard.home,
-    icon: LayoutDashboard,
+    icon: MdDashboard,
     section: 'OVERVIEW',
   },
   {
     title: 'Users',
-    icon: Users,
+    icon: FaUsers,
     section: 'MANAGEMENT',
     isExpandable: true,
     children: [
@@ -28,7 +34,7 @@ const menuItems = [
   },
   {
     title: 'Categories',
-    icon: Folder,
+    icon: BiSolidCategory,
     section: 'MANAGEMENT',
     isExpandable: true,
     children: [
@@ -44,7 +50,7 @@ const menuItems = [
   },
   {
     title: 'Modifiers',
-    icon: Settings,
+    icon: SiModin,
     section: 'MANAGEMENT',
     isExpandable: true,
     children: [
@@ -56,7 +62,7 @@ const menuItems = [
   },
   {
     title: 'Menu Items',
-    icon: ChefHat,
+    icon: IoFastFood,
     section: 'MANAGEMENT',
     isExpandable: true,
     children: [
@@ -72,7 +78,7 @@ const menuItems = [
   },
   {
     title: 'Tables',
-    icon: Table,
+    icon: TbPicnicTable,
     section: 'MANAGEMENT',
     isExpandable: true,
     children: [
@@ -86,27 +92,6 @@ const menuItems = [
       },
     ],
   },
-
-  // {
-  //   title: 'Examples',
-  //   icon: FileText,
-  //   section: 'EXAMPLES',
-  //   isExpandable: true,
-  //   children: [
-  //     {
-  //       title: 'Blank Page',
-  //       href: paths.admin.examples.root,
-  //     },
-  //     {
-  //       title: 'Metric Example',
-  //       href: paths.admin.examples.metrics,
-  //     },
-  //     {
-  //       title: 'Table Example',
-  //       href: paths.admin.examples.tables,
-  //     },
-  //   ],
-  // },
 ];
 
 interface AdminSidebarProps {
