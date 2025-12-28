@@ -6,7 +6,7 @@ import { paths } from '@/routes';
 import { AccountSettingsForm, ChangePasswordForm } from './components';
 
 const breadcrumbs = [
-  { label: 'Dashboard', href: paths.home.root },
+  { label: 'Dashboard', href: paths.dashboard.root },
   { label: 'Account', href: paths.account.settings },
   { label: 'Settings' },
 ];

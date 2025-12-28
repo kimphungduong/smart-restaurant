@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { FileText, LayoutDashboard, Search, Users } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { paths } from '@/routes/paths';
 
 interface CommandItem {
   id: string;
@@ -27,13 +26,6 @@ const commandItems: CommandItem[] = [
   //   description: 'View all users',
   //   icon: <Users className="h-5 w-5 text-muted-foreground" />,
   //   path: paths.admin.users.list,
-  // },
-  // {
-  //   id: 'audit-logs',
-  //   title: 'Audit Logs',
-  //   description: 'View audit trail',
-  //   icon: <FileText className="h-5 w-5 text-muted-foreground" />,
-  //   path: paths.admin.audit.list,
   // },
 ];
 
