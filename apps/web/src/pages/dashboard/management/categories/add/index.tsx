@@ -1,6 +1,7 @@
 import { Page } from '@/components/page';
 import { PageHeader } from '@/components/page-header';
 import { paths } from '@/routes';
+import { CategoryFormContent } from './category-form-content';
 
 const breadcrumbs = [
   { label: 'Dashboard', href: paths.dashboard.home },
@@ -13,10 +14,7 @@ export default function AddCategory() {
   return (
     <Page title="Add Category">
       <PageHeader title="Add Category" breadcrumbs={breadcrumbs} />
-      <div className="p-4">
-        <h1 className="text-2xl font-semibold mb-4">Add Category</h1>
-        {/* Add category form goes here */}
-      </div>
+      <CategoryFormContent />
     </Page>
   );
 }

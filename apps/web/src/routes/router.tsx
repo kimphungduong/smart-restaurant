@@ -146,6 +146,28 @@ const router = createBrowserRouter([
               },
             ],
           },
+          {
+            path: paths.dashboard.management.menu.root,
+            children: [
+              {
+                index: true,
+                path: paths.dashboard.management.menu.root,
+                element: <Navigate to={paths.dashboard.management.menu.list} replace />,
+              },
+              {
+                path: paths.dashboard.management.menu.list,
+                element: LazyPage(() => import('@/pages/dashboard/management/menu/list')),
+              },
+              {
+                path: paths.dashboard.management.menu.add,
+                element: LazyPage(() => import('@/pages/dashboard/management/menu/add')),
+              },
+              {
+                path: paths.dashboard.management.menu.edit(':id'),
+                element: LazyPage(() => import('@/pages/dashboard/management/menu/edit')),
+              },
+            ],
+          },
         ],
       },
       // {

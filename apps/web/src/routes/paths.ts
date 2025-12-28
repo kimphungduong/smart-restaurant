@@ -36,6 +36,12 @@ export const paths = {
         root: '/dashboard/management/modifiers',
         list: '/dashboard/management/modifiers/list',
       },
+      menu: {
+        root: '/dashboard/management/menu',
+        list: '/dashboard/management/menu/list',
+        add: '/dashboard/management/menu/add',
+        edit: (itemId: string) => `/dashboard/management/menu/${itemId}/edit`,
+      },
     },
   },
   account: {

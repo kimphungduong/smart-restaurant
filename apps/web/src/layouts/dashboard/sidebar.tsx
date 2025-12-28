@@ -1,13 +1,5 @@
 import { useState } from 'react';
-import {
-  ChevronRight,
-  FileText,
-  Folder,
-  LayoutDashboard,
-  Settings,
-  Table,
-  Users,
-} from 'lucide-react';
+import { ChefHat, ChevronRight, Folder, LayoutDashboard, Settings, Table, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/logo';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -59,6 +51,22 @@ const menuItems = [
       {
         title: 'List',
         href: paths.dashboard.management.modifiers.list,
+      },
+    ],
+  },
+  {
+    title: 'Menu Items',
+    icon: ChefHat,
+    section: 'MANAGEMENT',
+    isExpandable: true,
+    children: [
+      {
+        title: 'List',
+        href: paths.dashboard.management.menu.list,
+      },
+      {
+        title: 'Add',
+        href: paths.dashboard.management.menu.add,
       },
     ],
   },
