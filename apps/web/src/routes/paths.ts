@@ -26,6 +26,12 @@ export const paths = {
         list: '/dashboard/management/categories/list',
         add: '/dashboard/management/categories/add',
       },
+      tables: {
+        root: '/dashboard/management/tables',
+        list: '/dashboard/management/tables/list',
+        qrDetail: (tableId: string) => `/dashboard/management/tables/${tableId}/qr`,
+        qrPrints: '/dashboard/management/tables/qr-prints',
+      },
     },
   },
   account: {

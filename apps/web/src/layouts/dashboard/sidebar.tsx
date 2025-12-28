@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, FileText, Folder, LayoutDashboard, Users } from 'lucide-react';
+import { ChevronRight, FileText, Folder, LayoutDashboard, Table, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/logo';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -39,6 +39,22 @@ const menuItems = [
       {
         title: 'Add',
         href: paths.dashboard.management.categories.add,
+      },
+    ],
+  },
+  {
+    title: 'Tables',
+    icon: Table,
+    section: 'MANAGEMENT',
+    isExpandable: true,
+    children: [
+      {
+        title: 'List',
+        href: paths.dashboard.management.tables.list,
+      },
+      {
+        title: 'QR Prints',
+        href: paths.dashboard.management.tables.qrPrints,
       },
     ],
   },

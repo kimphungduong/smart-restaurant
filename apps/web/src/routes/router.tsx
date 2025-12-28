@@ -110,6 +110,28 @@ const router = createBrowserRouter([
               },
             ],
           },
+          {
+            path: paths.dashboard.management.tables.root,
+            children: [
+              {
+                index: true,
+                path: paths.dashboard.management.tables.root,
+                element: <Navigate to={paths.dashboard.management.tables.list} replace />,
+              },
+              {
+                path: paths.dashboard.management.tables.list,
+                element: LazyPage(() => import('@/pages/dashboard/management/tables/list')),
+              },
+              {
+                path: paths.dashboard.management.tables.qrDetail(':id'),
+                element: LazyPage(() => import('@/pages/dashboard/management/tables/qr-detail')),
+              },
+              {
+                path: paths.dashboard.management.tables.qrPrints,
+                element: LazyPage(() => import('@/pages/dashboard/management/tables/qr-print')),
+              },
+            ],
+          },
         ],
       },
       // {

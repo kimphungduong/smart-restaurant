@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '@/services/api-client';
 import type { Table, TableFilters } from '@/types/table.types';
-import TableFormPanel from '../components/table-form-panel';
 import QrCodeModal from '../components/qr-code-modal';
+import TableFormPanel from '../components/table-form-panel';
 
 export default function AdminTablesPage() {
   const navigate = useNavigate();
@@ -43,8 +43,9 @@ export default function AdminTablesPage() {
 
   // Filter and search
   const filteredTables = tables.filter((table) => {
-    const matchesSearch = table.tableNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         table.location?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch =
+      table.tableNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      table.location?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesLocation = selectedLocation === 'all' || table.location === selectedLocation;
     return matchesSearch && matchesLocation;
   });
@@ -65,9 +66,10 @@ export default function AdminTablesPage() {
 
   const handleToggleStatus = async (table: Table) => {
     const newStatus = table.status === 'active' ? 'inactive' : 'active';
-    const confirmMsg = newStatus === 'inactive'
-      ? `Bạn có chắc muốn vô hiệu hóa bàn ${table.tableNumber}?`
-      : `Bạn có chắc muốn kích hoạt bàn ${table.tableNumber}?`;
+    const confirmMsg =
+      newStatus === 'inactive'
+        ? `Bạn có chắc muốn vô hiệu hóa bàn ${table.tableNumber}?`
+        : `Bạn có chắc muốn kích hoạt bàn ${table.tableNumber}?`;
 
     if (!confirm(confirmMsg)) return;
 
@@ -94,8 +96,6 @@ export default function AdminTablesPage() {
       alert('Lỗi khi tải mã QR: ' + err.message);
     }
   };
-
-
 
   return (
     <div className="relative flex h-screen w-full overflow-hidden">
@@ -184,7 +184,10 @@ export default function AdminTablesPage() {
                   <select
                     value={filters.status || 'all'}
                     onChange={(e) =>
-                      setFilters({ ...filters, status: e.target.value === 'all' ? undefined : e.target.value as any })
+                      setFilters({
+                        ...filters,
+                        status: e.target.value === 'all' ? undefined : (e.target.value as any),
+                      })
                     }
                     className="h-11 rounded-xl bg-[#f5f2f0] dark:bg-[#2c2520] px-4 text-sm font-medium text-text-main dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50"
                   >
@@ -196,7 +199,11 @@ export default function AdminTablesPage() {
                     value={`${filters.sortBy}-${filters.sortOrder}`}
                     onChange={(e) => {
                       const [sortBy, sortOrder] = e.target.value.split('-');
-                      setFilters({ ...filters, sortBy: sortBy as any, sortOrder: sortOrder as any });
+                      setFilters({
+                        ...filters,
+                        sortBy: sortBy as any,
+                        sortOrder: sortOrder as any,
+                      });
                     }}
                     className="h-11 rounded-xl bg-[#f5f2f0] dark:bg-[#2c2520] px-4 text-sm font-medium text-text-main dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50"
                   >
@@ -232,10 +239,14 @@ export default function AdminTablesPage() {
             ) : filteredTables.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-[#e6e2de] dark:border-[#332d29] rounded-3xl bg-white/50 dark:bg-[#1a1613]/50">
                 <div className="size-32 bg-[#f5f2f0] dark:bg-[#2c2520] rounded-full flex items-center justify-center mb-6 shadow-inner">
-                  <span className="material-symbols-outlined text-6xl text-text-secondary/50">table_restaurant</span>
+                  <span className="material-symbols-outlined text-6xl text-text-secondary/50">
+                    table_restaurant
+                  </span>
                 </div>
                 <h3 className="text-xl font-bold text-text-main dark:text-white mb-2">
-                  {searchQuery || selectedLocation !== 'all' ? 'Không tìm thấy bàn nào' : 'Chưa có bàn nào được tạo'}
+                  {searchQuery || selectedLocation !== 'all'
+                    ? 'Không tìm thấy bàn nào'
+                    : 'Chưa có bàn nào được tạo'}
                 </h3>
                 <p className="text-text-secondary max-w-sm mb-8">
                   {searchQuery || selectedLocation !== 'all'
@@ -334,7 +345,9 @@ function TableCard({
                 : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
             }`}
           >
-            <span className={`size-2 rounded-full ${isActive ? 'bg-[#166534] dark:bg-[#4ade80]' : 'bg-gray-500'}`}></span>
+            <span
+              className={`size-2 rounded-full ${isActive ? 'bg-[#166534] dark:bg-[#4ade80]' : 'bg-gray-500'}`}
+            ></span>
             {isActive ? 'Active' : 'Inactive'}
           </span>
         </div>
@@ -349,10 +362,16 @@ function TableCard({
           </div>
         </div>
       </div>
-      <div className={`pt-3 border-t mt-1 ${isActive ? 'border-[#f5f2f0] dark:border-[#332d29]' : 'border-gray-200 dark:border-gray-700 opacity-70'}`}>
+      <div
+        className={`pt-3 border-t mt-1 ${isActive ? 'border-[#f5f2f0] dark:border-[#332d29]' : 'border-gray-200 dark:border-gray-700 opacity-70'}`}
+      >
         <div className="flex items-center justify-between">
-          <div className={`flex items-center gap-1.5 text-xs font-medium ${hasQr ? 'text-blue-600 dark:text-blue-400' : 'text-orange-600 dark:text-orange-400'}`}>
-            <span className="material-symbols-outlined text-[16px]">{hasQr ? 'qr_code_2' : 'no_photography'}</span>
+          <div
+            className={`flex items-center gap-1.5 text-xs font-medium ${hasQr ? 'text-blue-600 dark:text-blue-400' : 'text-orange-600 dark:text-orange-400'}`}
+          >
+            <span className="material-symbols-outlined text-[16px]">
+              {hasQr ? 'qr_code_2' : 'no_photography'}
+            </span>
             <span>{hasQr ? 'Đã tạo QR' : 'Chưa tạo QR'}</span>
           </div>
           {hasQr && table.qrTokenCreatedAt && (
@@ -390,7 +409,9 @@ function TableCard({
               : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-600 hover:bg-green-100'
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]">{isActive ? 'block' : 'power_settings_new'}</span>
+          <span className="material-symbols-outlined text-[20px]">
+            {isActive ? 'block' : 'power_settings_new'}
+          </span>
         </button>
       </div>
     </div>
@@ -412,7 +433,9 @@ function AdminSidebar({ currentPage }: { currentPage: string }) {
               }}
             ></div>
             <div className="flex flex-col justify-center">
-              <h1 className="text-text-main dark:text-white text-base font-bold leading-normal">Smart Restaurant</h1>
+              <h1 className="text-text-main dark:text-white text-base font-bold leading-normal">
+                Smart Restaurant
+              </h1>
               <p className="text-text-secondary text-xs font-normal leading-normal">Admin Panel</p>
             </div>
           </div>
@@ -421,32 +444,48 @@ function AdminSidebar({ currentPage }: { currentPage: string }) {
               href="/admin"
               className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#f5f2f0] dark:hover:bg-[#2c2520] transition-colors"
             >
-              <span className="material-symbols-outlined text-text-main dark:text-gray-300">dashboard</span>
-              <p className="text-text-main dark:text-gray-300 text-sm font-medium leading-normal">Tổng quan</p>
+              <span className="material-symbols-outlined text-text-main dark:text-gray-300">
+                dashboard
+              </span>
+              <p className="text-text-main dark:text-gray-300 text-sm font-medium leading-normal">
+                Tổng quan
+              </p>
             </a>
             <a
               href="/admin/menu"
               className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                currentPage === 'menu' ? 'bg-primary/10 dark:bg-primary/20' : 'hover:bg-[#f5f2f0] dark:hover:bg-[#2c2520]'
+                currentPage === 'menu'
+                  ? 'bg-primary/10 dark:bg-primary/20'
+                  : 'hover:bg-[#f5f2f0] dark:hover:bg-[#2c2520]'
               }`}
             >
-              <span className={`material-symbols-outlined ${currentPage === 'menu' ? 'icon-filled text-primary' : 'text-text-main dark:text-gray-300'}`}>
+              <span
+                className={`material-symbols-outlined ${currentPage === 'menu' ? 'icon-filled text-primary' : 'text-text-main dark:text-gray-300'}`}
+              >
                 restaurant_menu
               </span>
-              <p className={`text-sm leading-normal ${currentPage === 'menu' ? 'text-primary font-bold' : 'text-text-main dark:text-gray-300 font-medium'}`}>
+              <p
+                className={`text-sm leading-normal ${currentPage === 'menu' ? 'text-primary font-bold' : 'text-text-main dark:text-gray-300 font-medium'}`}
+              >
                 Thực đơn
               </p>
             </a>
             <a
               href="/admin/tables"
               className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                currentPage === 'tables' ? 'bg-primary/10 dark:bg-primary/20' : 'hover:bg-[#f5f2f0] dark:hover:bg-[#2c2520]'
+                currentPage === 'tables'
+                  ? 'bg-primary/10 dark:bg-primary/20'
+                  : 'hover:bg-[#f5f2f0] dark:hover:bg-[#2c2520]'
               }`}
             >
-              <span className={`material-symbols-outlined ${currentPage === 'tables' ? 'icon-filled text-primary' : 'text-text-main dark:text-gray-300'}`}>
+              <span
+                className={`material-symbols-outlined ${currentPage === 'tables' ? 'icon-filled text-primary' : 'text-text-main dark:text-gray-300'}`}
+              >
                 table_restaurant
               </span>
-              <p className={`text-sm leading-normal ${currentPage === 'tables' ? 'text-primary font-bold' : 'text-text-main dark:text-gray-300 font-medium'}`}>
+              <p
+                className={`text-sm leading-normal ${currentPage === 'tables' ? 'text-primary font-bold' : 'text-text-main dark:text-gray-300 font-medium'}`}
+              >
                 Quản lý Bàn
               </p>
             </a>
@@ -461,7 +500,9 @@ function AdminHeader() {
   return (
     <header className="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#f5f2f0] dark:border-[#332d29] bg-white dark:bg-[#1a1613] px-6 py-3 sticky top-0 z-20">
       <div className="flex items-center gap-4 text-text-main dark:text-white">
-        <h2 className="text-text-main dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">Admin Panel</h2>
+        <h2 className="text-text-main dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
+          Admin Panel
+        </h2>
       </div>
       <div className="flex flex-1 justify-end gap-4 items-center">
         <div className="flex gap-2">
@@ -473,5 +514,3 @@ function AdminHeader() {
     </header>
   );
 }
-
-
