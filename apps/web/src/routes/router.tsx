@@ -132,6 +132,20 @@ const router = createBrowserRouter([
               },
             ],
           },
+          {
+            path: paths.dashboard.management.modifiers.root,
+            children: [
+              {
+                index: true,
+                path: paths.dashboard.management.modifiers.root,
+                element: <Navigate to={paths.dashboard.management.modifiers.list} replace />,
+              },
+              {
+                path: paths.dashboard.management.modifiers.list,
+                element: LazyPage(() => import('@/pages/dashboard/management/modifiers/list')),
+              },
+            ],
+          },
         ],
       },
       // {

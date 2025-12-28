@@ -32,6 +32,10 @@ export const paths = {
         qrDetail: (tableId: string) => `/dashboard/management/tables/${tableId}/qr`,
         qrPrints: '/dashboard/management/tables/qr-prints',
       },
+      modifiers: {
+        root: '/dashboard/management/modifiers',
+        list: '/dashboard/management/modifiers/list',
+      },
     },
   },
   account: {

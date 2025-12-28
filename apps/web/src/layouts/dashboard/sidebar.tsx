@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { ChevronRight, FileText, Folder, LayoutDashboard, Table, Users } from 'lucide-react';
+import {
+  ChevronRight,
+  FileText,
+  Folder,
+  LayoutDashboard,
+  Settings,
+  Table,
+  Users,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/logo';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -43,6 +51,18 @@ const menuItems = [
     ],
   },
   {
+    title: 'Modifiers',
+    icon: Settings,
+    section: 'MANAGEMENT',
+    isExpandable: true,
+    children: [
+      {
+        title: 'List',
+        href: paths.dashboard.management.modifiers.list,
+      },
+    ],
+  },
+  {
     title: 'Tables',
     icon: Table,
     section: 'MANAGEMENT',
@@ -58,6 +78,7 @@ const menuItems = [
       },
     ],
   },
+
   // {
   //   title: 'Examples',
   //   icon: FileText,
