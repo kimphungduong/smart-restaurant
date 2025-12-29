@@ -39,6 +39,7 @@ export default function MenuItemFormContent() {
 
   const [categories, setCategories] = useState<any[]>([]);
   const [allModifierGroups, setAllModifierGroups] = useState<any[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [loading, setLoading] = useState(false);
   const [initLoading, setInitLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
