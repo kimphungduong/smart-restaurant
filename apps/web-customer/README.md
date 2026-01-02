@@ -88,6 +88,32 @@ apps/web-customer/
 - State management sử dụng **React Context** (Cart, TableSession)
 - API calls được tập trung trong `services/api-client.ts`
 
-## 📄 License
+## ⚙️ Cấu hình môi trường
+
+Tạo file `.env` trong thư mục `apps/web-customer`:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000
+VITE_APP_NAME=Smart Restaurant
+```
+
+| Biến | Mô tả | Mặc định |
+|------|-------|----------|
+| `VITE_API_BASE_URL` | URL của Backend API | `http://localhost:3000` |
+| `VITE_APP_NAME` | Tên hiển thị của ứng dụng | `Smart Restaurant` |
+
+## � API Endpoints
+
+Ứng dụng sử dụng các API endpoints sau:
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| `GET` | `/api/menu/categories` | Lấy danh sách danh mục |
+| `GET` | `/api/menu/items` | Lấy danh sách món ăn |
+| `GET` | `/api/menu/qr-verify` | Xác thực QR token |
+| `POST` | `/api/order` | Tạo đơn hàng mới |
+| `GET` | `/api/order/:id` | Lấy thông tin đơn hàng |
+
+## �📄 License
 
 MIT License - xem file [LICENSE](../../LICENSE) để biết thêm chi tiết.
