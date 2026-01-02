@@ -454,7 +454,7 @@ Rate Limiting: Giới hạn số lượng yêu cầu API trong một khoảng th
 Data Validation: Kiểm tra dữ liệu đầu vào trước khi lưu vào Database, ngăn chặn SQL Injection và XSS.
 
 
-## 27. HƯỚNG DẪN TỐI ƯU HÓA AN TOÀN (SECURITY TUNING)
+<!-- ## 27. HƯỚNG DẪN TỐI ƯU HÓA AN TOÀN (SECURITY TUNING)
 
 Để đảm bảo an toàn cho hệ thống, chúng tôi áp dụng các biện pháp sau:
 
@@ -503,7 +503,109 @@ Authorization: Chỉ cho phép Admin thực hiện các thao tác thay đổi Me
 
 Rate Limiting: Giới hạn số lượng yêu cầu API trong một khoảng thời gian nhất định, ngăn chặn tấn công DDoS.
 
-Data Validation: Kiểm tra dữ liệu đầu vào trước khi lưu vào Database, ngăn chặn SQL Injection và XSS.
+Data Validation: Kiểm tra dữ liệu đầu vào trước khi lưu vào Database, ngăn chặn SQL Injection và XSS. -->
+
+## 27. CHI TIẾT CÁC THÀNH PHẦN GIAO DIỆN (UI COMPONENTS)
+
+Hệ thống sử dụng tư duy thiết kế **Atomic Design** để xây dựng các thành phần có khả năng tái sử dụng cao.
+
+### 27.1 Các thành phần nguyên tử (Atoms)
+- **Custom Button:** Hỗ trợ các trạng thái `loading`, `disabled`, và các biến thể `primary`, `outline`, `ghost`.
+- **Badge Status:** Tự động đổi màu dựa trên trạng thái (Ví dụ: `PENDING` - Vàng, `DELIVERED` - Xanh lá).
+- **Typography:** Hệ thống font chữ đồng nhất sử dụng `Inter` cho nội dung và `Cal Sans` cho tiêu đề.
+
+### 27.2 Các thành phần phức hợp (Molecules & Organisms)
+- **OrderCard:** Hiển thị thông tin tóm tắt của một đơn hàng, tích hợp nút "Xác nhận nhanh".
+- **ProductModal:** Cho phép khách hàng tùy chọn số lượng và ghi chú trước khi thêm vào giỏ hàng.
+- **Sidebar Navigation:** Phân quyền hiển thị các mục menu dựa trên vai trò của người dùng (Admin/Staff).
+
+---
+
+## 28. QUẢN LÝ TRẠNG THÁI (STATE MANAGEMENT ARCHITECTURE)
+
+Chúng tôi kết hợp nhiều phương pháp để tối ưu hóa luồng dữ liệu trong ứng dụng:
+
+1.  **Zustand (Global State):** Quản lý giỏ hàng (`cartStore`) và thông tin người dùng (`userStore`). Ưu điểm: Nhẹ, không gây re-render dư thừa như Context API.
+2.  **TanStack Query (Server State):** Quản lý việc fetch dữ liệu từ API, tự động caching và thực hiện "Optimistic Updates" khi người dùng đánh dấu món ăn đã hoàn thành.
+3.  **Local State (useState/useReducer):** Sử dụng cho các trạng thái đơn giản như đóng/mở Modal hoặc giá trị Input trong Form.
+
+[Image of React state management flow with Zustand and TanStack Query]
+
+---
+
+## 29. CHI TIẾT CÁC TỆP TIN QUAN TRỌNG (FILE-BY-FILE DESCRIPTION)
+
+Để hỗ trợ các lập trình viên mới gia nhập dự án, dưới đây là chức năng của các tệp cốt lõi:
+
+### 📂 Apps/Web (Frontend)
+- `middleware.ts`: Kiểm tra Token JWT và điều hướng người dùng nếu họ cố tình truy cập vào trang Admin mà không có quyền.
+- `layout.tsx`: Định nghĩa khung giao diện chung (Navbar, Footer) và bọc các Providers (Auth, QueryClient).
+- `config.ts`: Lưu trữ các biến cấu hình như `API_URL`, `SOCKET_PORT`.
+- `constants.ts`: Định nghĩa các hằng số dùng chung như danh sách các trạng thái bàn, loại tiền tệ.
+
+### 📂 Apps/Api (Backend)
+- `server.ts`: Điểm khởi đầu của ứng dụng, thiết lập Express và Socket.io.
+- `prisma/schema.prisma`: "Trái tim" của dữ liệu, định nghĩa quan hệ giữa các bảng.
+- `routes/order.routes.ts`: Quản lý các luồng xử lý đơn hàng từ lúc đặt đến lúc thanh toán.
+
+---
+
+## 30. HƯỚNG DẪN DEBUG & KIỂM TRA LỖI (DEBUGGING GUIDE)
+
+Nếu hệ thống không hoạt động như mong đợi, hãy sử dụng các công cụ sau:
+
+1.  **React Developer Tools:** Kiểm tra xem các Props và State của Component có đang thay đổi đúng không.
+2.  **Network Tab (Chrome DevTools):** Xem các request API bị lỗi (401, 403, 500) để xác định lỗi tại Frontend hay Backend.
+3.  **Prisma Studio:** Sử dụng lệnh `npx prisma studio` để mở giao diện quản lý dữ liệu trực quan, giúp kiểm tra nhanh các bản ghi trong Database.
+4.  **Redux/Zustand DevTools:** Theo dõi lịch sử thay đổi của giỏ hàng và trạng thái đăng nhập.
+
+---
+
+## 31. TỐI ƯU HÓA TRẢI NGHIỆM NGƯỜI DÙNG (UX OPTIMIZATION)
+
+Dự án chú trọng đặc biệt vào cảm giác của người dùng thông qua các kỹ thuật:
+- **Skeleton Loading:** Hiển thị khung xám giả lập khi đang tải dữ liệu menu, tránh cảm giác màn hình bị trống.
+- **Infinite Scroll:** Áp dụng cho danh sách lịch sử đơn hàng dài, giúp trang web không bị lag khi có hàng ngàn hóa đơn.
+- **Debounce Search:** Chỉ gửi request tìm kiếm sau khi người dùng ngừng gõ 300ms, giúp giảm tải cho server.
+- **PWA (Progressive Web App):** Hỗ trợ "Add to Home Screen" trên điện thoại, giúp ứng dụng trông như một App bản địa (Native App).
+
+---
+
+## 32. CẤU TRÚC LOGS & GIÁM SÁT (LOGGING & MONITORING)
+
+Trong môi trường thực tế, việc theo dõi hệ thống là bắt buộc:
+- **Winston/Morgan:** Thư viện ghi Log tại Backend để lưu lại lịch sử các request bị lỗi.
+- **Error Boundary:** Thành phần bao bọc trong React để bắt lỗi Runtime và hiển thị màn hình thông báo lỗi thân thiện thay vì làm trắng trang web.
+
+---
+
+## 33. KẾ HOẠCH BẢO TRÌ (MAINTENANCE PLAN)
+
+- **Hàng tuần:** Kiểm tra và cập nhật các thư viện (Dependencies) lên bản mới nhất để tránh lỗ hổng bảo mật.
+- **Hàng tháng:** Sao lưu (Backup) Database PostgreSQL dự phòng trường hợp sự cố máy chủ.
+- **Hàng quý:** Tối ưu lại các truy vấn chậm bằng cách phân tích `EXPLAIN ANALYZE` trong PostgreSQL.
+
+---
+
+## 34. DANH MỤC CÁC CÔNG CỤ ĐÃ SỬ DỤNG (TOOLCHAIN)
+
+- **Editor:** VS Code (Extensions: ESLint, Prettier, Prisma).
+- **Terminal:** PowerShell / Zsh.
+- **Database GUI:** TablePlus / DBeaver.
+- **API Testing:** Insomnia / Postman.
+- **Documentation:** Markdown Guide.
+
+---
+
+## 35. HƯỚNG DẪN TỐI ƯU HÓA TRẢI NGHIỆM NGƯỜI DÙNG (UX OPTIMIZATION)
+
+Dự án chú trọng đặc biệt vào cảm giác của người dùng thông qua các kỹ thuật:
+- **Skeleton Loading:** Hiển thị khung xám giả lập khi đang tải dữ liệu menu, tránh cảm giác màn hình bị trống.
+- **Infinite Scroll:** Áp dụng cho danh sách lịch sử đơn hàng dài, giúp trang web không bị lag khi có hàng ngàn hóa đơn.
+- **Debounce Search:** Chỉ gửi request tìm kiếm sau khi người dùng ngừng gõ 300ms, giúp giảm tải cho server.
+- **PWA (Progressive Web App):** Hỗ trợ "Add to Home Screen" trên điện thoại, giúp ứng dụng trông như một App bản địa (Native App).
+
+
 
 ## PHỤ LỤC (APPENDIX)
 - **Tài liệu tham khảo:** React Documentation, Tailwind CSS Docs, Prisma Guide.
