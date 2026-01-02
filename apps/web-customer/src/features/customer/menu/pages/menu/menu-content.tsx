@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '@/services/api-client';
 import { useTableSession } from '@/providers/table-session-context';
 import { useCart } from '@/providers/cart-context';
-import { ItemDetailModal } from '../../components/item-detail-modal';
+import { paths } from '@/features/customer';
 import { MenuHeader } from './components/menu-header';
 import { MenuFilters } from './components/menu-filters';
 import { MenuHero } from './components/menu-hero';
@@ -31,6 +31,7 @@ const getItemImage = (item: MenuItem) =>
 
 export function MenuContent() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { session, verifyAndSetTableSession } = useTableSession();
   const { totalItems } = useCart();
 
@@ -63,7 +64,11 @@ export function MenuContent() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+
+  // Navigate to item detail page
+  const handleItemClick = (itemId: string) => {
+    navigate(`${paths.menu}/${itemId}`);
+  };
 
 
   // Refs for infinite scroll
@@ -242,11 +247,6 @@ export function MenuContent() {
 
   return (
     <>
-      <ItemDetailModal
-        isOpen={!!selectedItemId}
-        onClose={() => setSelectedItemId(null)}
-        itemId={selectedItemId}
-      />
 
       <div className="min-h-screen bg-gray-50 font-work text-neutral-900 dark:bg-[#1e1e1e] dark:text-white">
         <MenuHeader
@@ -294,7 +294,7 @@ export function MenuContent() {
               {showFeatured && (
                 <MenuHero
                   featuredItem={featuredItem}
-                  onItemClick={setSelectedItemId}
+                  onItemClick={handleItemClick}
                   getItemImage={getItemImage}
                 />
               )}
@@ -307,7 +307,7 @@ export function MenuContent() {
                 loading={loading}
                 loadingMore={loadingMore}
                 hasMore={hasMore}
-                onItemClick={setSelectedItemId}
+                onItemClick={handleItemClick}
                 getItemImage={getItemImage}
               />
             </>

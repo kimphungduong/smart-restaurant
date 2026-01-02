@@ -10,6 +10,11 @@ export default function CartPage() {
   const { items, updateQuantity, removeItem, clearCart, totalItems, subtotal, getItemTotal } = useCart();
   const { session } = useTableSession();
 
+  // Calculate VAT (10%)
+  const VAT_RATE = 0.1;
+  const vatAmount = Math.round(subtotal * VAT_RATE);
+  const grandTotal = subtotal + vatAmount;
+
   const handleCreateOrder = async () => {
     if (items.length === 0) return;
 
@@ -23,7 +28,7 @@ export default function CartPage() {
           modifiers: item.modifiers,
           specialInstructions: item.specialInstructions,
         })),
-        notes: '', // General note if implemented
+        notes: '',
       };
 
       const response = await apiClient.createOrder(orderData);
@@ -31,9 +36,7 @@ export default function CartPage() {
       toast.success('Đã gửi gọi món thành công!');
       clearCart();
       
-      // Navigate to tracking
       if (response && response.id) {
-         // Store order ID in session or pass via state
          localStorage.setItem('activeOrderId', response.id);
          navigate(paths.order.tracking);
       } else {
@@ -46,182 +49,264 @@ export default function CartPage() {
   };
 
   return (
-    <>
-      <div className="flex min-h-screen items-center justify-center bg-gray-100 py-8 font-display dark:bg-gray-900">
-        {/* Mobile Simulator Container */}
-        <div className="box-content relative flex h-[850px] w-full max-w-[400px] flex-col overflow-hidden rounded-[2rem] border-[8px] border-white bg-background-light shadow-2xl dark:border-gray-800 dark:bg-background-dark">
-          {/* Header */}
-          <header className="z-10 flex flex-none items-center justify-between border-b border-[#f0ebe8] bg-white px-5 py-4 dark:border-[#3a3532] dark:bg-card-dark">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate(-1)}
-                className="flex items-center justify-center rounded-full p-1 text-[#181411] transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700"
-              >
-                <span className="material-symbols-outlined">arrow_back</span>
-              </button>
-              <h2 className="text-lg font-bold leading-tight text-[#181411] dark:text-white">
-                Giỏ hàng ({totalItems})
-              </h2>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50/30 to-gray-100 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-gray-200/80 bg-white/80 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/80">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate(-1)}
+              className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-all hover:bg-gray-200 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+            >
+              <span className="material-symbols-outlined">arrow_back</span>
+            </button>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Giỏ hàng
+              </h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {totalItems} món trong giỏ
+              </p>
             </div>
-            <div className="flex items-center gap-3">
-              {session?.tableNumber && (
-                <div className="rounded-lg bg-primary-orange/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-orange">
-                  Bàn {session.tableNumber}
-                </div>
-              )}
-              <div
-                className="size-8 rounded-full border border-gray-200 bg-cover bg-center bg-no-repeat dark:border-gray-700"
-                style={{
-                  backgroundImage:
-                    'url("https://placehold.co/100x100")',
-                }}
-              />
-            </div>
-          </header>
+          </div>
+          <div className="flex items-center gap-4">
+            {session?.tableNumber && (
+              <div className="flex items-center gap-2 rounded-full bg-primary-orange/10 px-4 py-2">
+                <span className="material-symbols-outlined text-primary-orange">table_restaurant</span>
+                <span className="font-bold text-primary-orange">Bàn {session.tableNumber}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
 
-          {/* Main Scrollable Content */}
-          <main className="flex-1 overflow-y-auto pb-32">
-            {items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-                <div className="size-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-                  <span className="material-symbols-outlined text-4xl text-neutral-400">shopping_cart_off</span>
-                </div>
-                <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Giỏ hàng trống</h3>
-                <p className="text-neutral-500 dark:text-neutral-400 mb-6">Chưa có món nào được thêm vào giỏ hàng của bạn.</p>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        {items.length === 0 ? (
+          /* Empty Cart State */
+          <div className="flex flex-col items-center justify-center py-20">
+            <div className="mb-6 flex size-32 items-center justify-center rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700">
+              <span className="material-symbols-outlined text-6xl text-gray-400">shopping_cart_off</span>
+            </div>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">Giỏ hàng trống</h2>
+            <p className="mb-8 text-gray-500 dark:text-gray-400">Chưa có món nào được thêm vào giỏ hàng của bạn.</p>
+            <button
+              onClick={() => navigate(paths.menu)}
+              className="flex items-center gap-2 rounded-xl bg-primary-orange px-8 py-4 font-bold text-white shadow-lg shadow-orange-500/30 transition-all hover:bg-orange-600 hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined">restaurant_menu</span>
+              Xem thực đơn
+            </button>
+          </div>
+        ) : (
+          /* Cart with Items - Desktop Layout */
+          <div className="grid gap-8 lg:grid-cols-3">
+            {/* Left Column - Cart Items */}
+            <div className="lg:col-span-2">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Món đã chọn</h2>
                 <button
-                  onClick={() => navigate(paths.menu)}
-                  className="rounded-xl bg-primary-orange px-6 py-3 font-bold text-white shadow-lg transition-transform active:scale-95"
+                  onClick={() => clearCart()}
+                  className="text-sm font-medium text-red-500 transition-colors hover:text-red-600"
                 >
-                  Xem thực đơn
+                  Xóa tất cả
                 </button>
               </div>
-            ) : (
-              <>
-                {/* Items List */}
-                <div className="flex flex-col gap-4 p-4">
-                  {items.map((item) => (
-                    <div key={item.id} className="flex gap-3 rounded-xl border border-transparent bg-white p-3 shadow-sm dark:border-[#3a3532] dark:bg-card-dark">
+
+              {/* Items Grid */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                {items.map((item) => (
+                  <div 
+                    key={item.id} 
+                    className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:border-primary-orange/30 hover:shadow-lg dark:border-gray-800 dark:bg-gray-800/50"
+                  >
+                    <div className="flex gap-4">
+                      {/* Image */}
                       <div
-                        className="size-[72px] shrink-0 rounded-lg bg-cover bg-center bg-no-repeat"
+                        className="size-24 shrink-0 rounded-xl bg-cover bg-center bg-no-repeat shadow-md"
                         style={{
                           backgroundImage: `url('${item.imageUrl || 'https://placehold.co/200x200'}')`,
                         }}
                       />
-                      <div className="flex flex-1 flex-col justify-between py-0.5">
+                      
+                      {/* Info */}
+                      <div className="flex flex-1 flex-col justify-between">
                         <div>
-                          <div className="flex items-start justify-between">
-                            <p className="text-base font-bold leading-tight text-[#181411] line-clamp-1 dark:text-white">
-                              {item.name}
-                            </p>
-                            <p className="text-base font-bold text-[#181411] dark:text-white">
-                              {getItemTotal(item).toLocaleString()}đ
-                            </p>
-                          </div>
-                          {/* Modifiers & Notes */}
-                          <div className="mt-1 flex flex-col gap-0.5">
+                          <h3 className="font-bold text-gray-900 line-clamp-1 dark:text-white">
+                            {item.name}
+                          </h3>
+                          {/* Modifiers */}
+                          <div className="mt-1 flex flex-wrap gap-1">
                             {item.modifiers.map((mod, idx) => (
-                              <p key={idx} className="text-xs font-normal leading-normal text-[#8c725f] dark:text-gray-400">
-                                + {mod.optionName}
-                              </p>
+                              <span key={idx} className="rounded-md bg-orange-50 px-2 py-0.5 text-xs text-primary-orange dark:bg-orange-900/30">
+                                +{mod.optionName}
+                              </span>
                             ))}
-                            {item.specialInstructions && (
-                              <p className="text-xs italic text-gray-500 dark:text-gray-500">
-                                "{item.specialInstructions}"
-                              </p>
-                            )}
                           </div>
+                          {item.specialInstructions && (
+                            <p className="mt-1 text-xs italic text-gray-500 line-clamp-1">
+                              "{item.specialInstructions}"
+                            </p>
+                          )}
                         </div>
-                        <div className="mt-2 flex items-center justify-between">
-                          <button 
-                            onClick={() => removeItem(item.id)}
-                            className="text-xs font-medium text-red-500 hover:text-red-600"
-                          >
-                            Xóa
-                          </button>
-                          <div className="flex items-center gap-3 rounded-lg bg-[#f8f7f5] px-2 py-1 dark:bg-[#332d29]">
+
+                        {/* Price & Quantity */}
+                        <div className="mt-3 flex items-center justify-between">
+                          <span className="text-lg font-bold text-primary-orange">
+                            {getItemTotal(item).toLocaleString()}đ
+                          </span>
+                          
+                          {/* Quantity Controls */}
+                          <div className="flex items-center gap-2 rounded-full bg-gray-100 p-1 dark:bg-gray-700">
                             <button 
                               onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                              className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white"
+                              className="flex size-8 items-center justify-center rounded-full bg-white text-gray-600 shadow-sm transition-colors hover:bg-primary-orange hover:text-white dark:bg-gray-600 dark:text-white dark:hover:bg-primary-orange"
                             >
-                              <span className="material-symbols-outlined text-sm">remove</span>
+                              <span className="material-symbols-outlined text-lg">remove</span>
                             </button>
-                            <span className="w-4 text-center text-sm font-semibold text-[#181411] dark:text-white">
+                            <span className="w-8 text-center font-bold text-gray-900 dark:text-white">
                               {item.quantity}
                             </span>
                             <button 
                               onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                              className="flex size-6 items-center justify-center rounded-md bg-white text-[#181411] shadow-sm transition-colors hover:text-primary-orange dark:bg-[#453f3b] dark:text-white"
+                              className="flex size-8 items-center justify-center rounded-full bg-white text-gray-600 shadow-sm transition-colors hover:bg-primary-orange hover:text-white dark:bg-gray-600 dark:text-white dark:hover:bg-primary-orange"
                             >
-                              <span className="material-symbols-outlined text-sm">add</span>
+                              <span className="material-symbols-outlined text-lg">add</span>
                             </button>
                           </div>
                         </div>
                       </div>
                     </div>
-                  ))}
+
+                    {/* Delete Button */}
+                    <button 
+                      onClick={() => removeItem(item.id)}
+                      className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-red-50 text-red-500 opacity-0 transition-all hover:bg-red-100 group-hover:opacity-100 dark:bg-red-900/30 dark:hover:bg-red-900/50"
+                    >
+                      <span className="material-symbols-outlined text-lg">close</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Order Note */}
+              <div className="mt-6">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">
+                    Ghi chú đơn hàng
+                  </span>
+                  <textarea
+                    className="w-full resize-none rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-900 transition-all placeholder:text-gray-400 focus:border-primary-orange focus:ring-2 focus:ring-primary-orange/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    placeholder="Ghi chú thêm cho nhà bếp..."
+                    rows={3}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Right Column - Order Summary (Sticky) */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-24 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                {/* Invoice Header */}
+                <div className="border-b border-dashed border-gray-300 bg-gradient-to-r from-primary-orange to-orange-500 px-6 py-4 dark:border-gray-600">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-bold text-white">Hóa đơn tạm tính</h3>
+                      <p className="text-xs text-orange-100">Smart Restaurant</p>
+                    </div>
+                    {session?.tableNumber && (
+                      <div className="rounded-lg bg-white/20 px-3 py-1.5 text-sm font-bold text-white">
+                        Bàn {session.tableNumber}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* General Order Note */}
-                <div className="px-4 pb-4">
-                  <label className="flex flex-col gap-2">
-                    <span className="text-sm font-semibold leading-normal text-[#181411] dark:text-white">
-                      Ghi chú đơn hàng
-                    </span>
-                    <textarea
-                      className="w-full resize-none rounded-xl border border-[#e6dfdb] bg-white p-3 text-sm font-normal text-[#181411] transition-all placeholder:text-[#8c725f] focus:border-primary-orange focus:ring-1 focus:ring-primary-orange dark:border-[#3a3532] dark:bg-card-dark dark:text-white dark:placeholder:text-gray-500"
-                      placeholder="Ghi chú thêm cho nhà bếp..."
-                      rows={3}
-                    />
-                  </label>
-                </div>
+                {/* Invoice Body */}
+                <div className="p-6">
+                  {/* Items List - Invoice Style */}
+                  <div className="mb-4">
+                    <div className="mb-2 grid grid-cols-12 gap-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                      <span className="col-span-6">Món</span>
+                      <span className="col-span-2 text-center">SL</span>
+                      <span className="col-span-4 text-right">Thành tiền</span>
+                    </div>
+                    <div className="h-px bg-gray-200 dark:bg-gray-700" />
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {items.map((item) => (
+                      <div key={item.id} className="grid grid-cols-12 gap-2 text-sm">
+                        <div className="col-span-6">
+                          <p className="font-medium text-gray-900 line-clamp-1 dark:text-white">{item.name}</p>
+                          {item.modifiers.length > 0 && (
+                            <p className="text-xs text-gray-400 line-clamp-1">
+                              {item.modifiers.map(m => m.optionName).join(', ')}
+                            </p>
+                          )}
+                        </div>
+                        <span className="col-span-2 text-center font-medium text-gray-600 dark:text-gray-300">
+                          x{item.quantity}
+                        </span>
+                        <span className="col-span-4 text-right font-semibold text-gray-900 dark:text-white">
+                          {getItemTotal(item).toLocaleString()}đ
+                        </span>
+                      </div>
+                    ))}
+                  </div>
 
-                {/* Order Summary */}
-                <div className="mb-4 px-4">
-                  <div className="flex flex-col gap-3 rounded-xl border border-transparent bg-white p-4 shadow-sm dark:border-[#3a3532] dark:bg-card-dark">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-[#8c725f] dark:text-gray-400">Tạm tính</span>
-                      <span className="font-medium text-[#181411] dark:text-white">{subtotal.toLocaleString()}đ</span>
+                  {/* Divider */}
+                  <div className="my-4 border-t border-dashed border-gray-300 dark:border-gray-600" />
+
+                  {/* Subtotals */}
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-500 dark:text-gray-400">Tạm tính</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{subtotal.toLocaleString()}đ</span>
                     </div>
-                    {/* <div className="flex items-center justify-between text-sm">
-                      <span className="text-[#8c725f] dark:text-gray-400">Thuế (8%)</span>
-                      <span className="font-medium text-[#181411] dark:text-white">{tax.toLocaleString()}đ</span>
-                    </div> */}
-                    <div className="h-px w-full bg-[#f0ebe8] dark:bg-[#3a3532]" />
-                    <div className="flex items-center justify-between text-lg">
-                      <span className="font-bold text-[#181411] dark:text-white">Tổng cộng</span>
-                      {/* Using subtotal as total for now if tax is inclusive or omitted */}
-                      <span className="font-bold text-[#181411] dark:text-white">
-                        {subtotal.toLocaleString()}đ
-                      </span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-500 dark:text-gray-400">Phí dịch vụ</span>
+                      <span className="font-medium text-green-600">Miễn phí</span>
                     </div>
-                    <p className="text-xs text-center text-gray-400 mt-1">
-                      Giá chưa bao gồm VAT
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-500 dark:text-gray-400">VAT (10%)</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{vatAmount.toLocaleString()}đ</span>
+                    </div>
+                  </div>
+
+                  {/* Total */}
+                  <div className="mt-4 border-t-2 border-gray-900 pt-4 dark:border-gray-300">
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-bold text-gray-900 dark:text-white">TỔNG CỘNG</span>
+                      <span className="text-2xl font-bold text-primary-orange">{grandTotal.toLocaleString()}đ</span>
+                    </div>
+                    <p className="mt-1 text-right text-xs text-gray-400">
+                      Đã bao gồm VAT
                     </p>
                   </div>
                 </div>
-              </>
-            )}
-          </main>
 
-          {/* Fixed Footer Actions */}
-          {items.length > 0 && (
-            <footer className="z-20 flex w-full flex-col gap-3 border-t border-[#f0ebe8] bg-white p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] dark:border-[#3a3532] dark:bg-card-dark">
-              <button
-                onClick={handleCreateOrder}
-                className="flex h-12 w-full items-center justify-center rounded-xl bg-primary-orange text-base font-bold leading-normal tracking-wide text-white shadow-lg shadow-orange-500/30 transition-all active:scale-[0.98] hover:bg-orange-600"
-              >
-                Gửi món • {subtotal.toLocaleString()}đ
-              </button>
-              <button
-                onClick={() => navigate(paths.menu)}
-                className="flex h-10 w-full items-center justify-center rounded-xl bg-transparent text-sm font-semibold leading-normal text-[#8c725f] transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
-              >
-                Tiếp tục gọi món
-              </button>
-            </footer>
-          )}
-        </div>
-      </div>
-    </>
+                {/* Invoice Footer - Actions */}
+                <div className="border-t border-dashed border-gray-300 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-900/50">
+                  <button
+                    onClick={handleCreateOrder}
+                    className="mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-orange to-orange-500 font-bold text-white shadow-lg shadow-orange-500/30 transition-all hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98]"
+                  >
+                    <span className="material-symbols-outlined">restaurant</span>
+                    Gửi món đến bếp
+                  </button>
+                  <button
+                    onClick={() => navigate(paths.menu)}
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-gray-600 transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
+                  >
+                    <span className="material-symbols-outlined text-lg">add_circle</span>
+                    Thêm món khác
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }
