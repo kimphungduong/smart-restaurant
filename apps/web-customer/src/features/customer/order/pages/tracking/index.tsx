@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
 import { useTableSession } from '@/providers/table-session-context';
 import { apiClient } from '@/services/api-client';
+import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
 
 interface OrderItem {
   id: string;
@@ -110,6 +111,7 @@ export default function OrderTrackingPage() {
     );
   }
 
+
   if (!order) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-gray-100 p-4 text-center dark:bg-gray-900">
@@ -130,22 +132,7 @@ export default function OrderTrackingPage() {
       <div className="flex min-h-screen items-center justify-center overflow-hidden bg-gray-200 bg-[url('https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat p-4 font-display backdrop-blur-md dark:bg-gray-800">
         <div className="fixed inset-0 z-[-1] bg-black/40 backdrop-blur-sm" />
         <div className="relative flex h-[800px] w-full max-w-[375px] flex-col overflow-hidden rounded-[32px] border-[8px] border-white/20 bg-background-light shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] dark:bg-background-dark">
-          <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#e6dfdb] bg-white/80 px-5 py-4 backdrop-blur-md dark:border-white/10 dark:bg-[#23170f]/90">
-            <div className="flex items-center gap-3">
-              <div className="flex size-8 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
-                <span className="material-symbols-outlined text-xl">restaurant</span>
-              </div>
-              <div>
-                <h2 className="text-sm font-bold leading-tight text-[#181411] dark:text-white">
-                  Smart Restaurant
-                </h2>
-                <p className="text-xs font-medium text-[#8c725f] dark:text-gray-400">Bàn {session?.tableNumber || order.tableId || '...'}</p>
-              </div>
-            </div>
-            <button className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#f5f2f0] text-[#181411] transition hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20">
-              <span className="material-symbols-outlined text-xl">notifications</span>
-            </button>
-          </header>
+          <MenuHeader showBack={true} title="Theo dõi đơn" />
           
           <div className="flex-1 scroll-smooth overflow-x-hidden overflow-y-auto pb-36">
             <div className="px-5 pb-2 pt-6">

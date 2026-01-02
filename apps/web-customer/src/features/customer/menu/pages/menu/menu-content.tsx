@@ -252,8 +252,7 @@ export function MenuContent() {
         <MenuHeader
           searchInput={searchInput}
           onSearchChange={setSearchInput}
-          cartItemCount={totalItems}
-          tableNumber={session?.tableNumber}
+          showSearch={true}
         />
 
         <MenuFilters
