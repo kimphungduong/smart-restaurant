@@ -309,6 +309,51 @@ class ApiClient {
     const { data } = await this.client.get('/menu', { params });
     return data.data || data;
   }
+
+  // --- ORDER MANAGEMENT ---
+  async createOrder(orderData: {
+    tableId?: string;
+    items: Array<{
+      itemId: string;
+      quantity: number;
+      price: number;
+      modifiers?: Array<{
+        groupId: string;
+        groupName: string;
+        optionId: string;
+        optionName: string;
+        priceAdjustment: number;
+      }>;
+      specialInstructions?: string;
+    }>;
+    notes?: string;
+  }) {
+    const { data } = await this.client.post('/order', orderData);
+    return data;
+  }
+
+  async getOrder(id: string) {
+    const { data } = await this.client.get(`/order/${id}`);
+    return data;
+  }
+
+  // --- QR TOKEN VERIFICATION ---
+  async verifyQrToken(token: string): Promise<{
+    tableId: string;
+    tableNumber: string;
+    tableCapacity: number;
+    tableLocation?: string;
+  }> {
+    const { data } = await this.client.get('/api/menu/qr-verify', {
+      params: { token },
+    });
+    return {
+      tableId: data.tableId,
+      tableNumber: data.tableNumber,
+      tableCapacity: data.tableCapacity,
+      tableLocation: data.tableLocation,
+    };
+  }
 }
 
 export const apiClient = new ApiClient();

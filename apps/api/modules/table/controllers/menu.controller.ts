@@ -4,7 +4,7 @@ import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TableService } from '../services/table.service';
 
 @ApiTags('Public / Menu')
-@Controller('api/menu')
+@Controller('api/menu/qr-verify')
 export class MenuController {
   constructor(private readonly tableService: TableService) {}
 
