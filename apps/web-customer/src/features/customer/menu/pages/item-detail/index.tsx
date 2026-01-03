@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '@/services/api-client';
 import { useCart } from '@/providers/cart-context';
 import { paths } from '@/features/customer';
+import { reviewApi, Review, ReviewStats } from '@/api/review.api';
 
 interface ModifierOption {
   id: string;
@@ -55,6 +56,9 @@ export default function ItemDetailPage() {
   const [specialInstructions, setSpecialInstructions] = useState('');
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [relatedItems, setRelatedItems] = useState<MenuItem[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviewStats, setReviewStats] = useState<ReviewStats | null>(null);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
 
   // Fetch item details
   useEffect(() => {
@@ -103,6 +107,26 @@ export default function ItemDetailPage() {
     };
 
     fetchItemDetails();
+  }, [itemId]);
+
+  // Fetch reviews for this item
+  useEffect(() => {
+    if (!itemId) return;
+
+    const fetchReviews = async () => {
+      try {
+        setReviewsLoading(true);
+        const data = await reviewApi.getReviewsByMenuItem(itemId);
+        setReviews(data.reviews || []);
+        setReviewStats(data.stats || null);
+      } catch (error) {
+        console.error('Failed to fetch reviews:', error);
+      } finally {
+        setReviewsLoading(false);
+      }
+    };
+
+    fetchReviews();
   }, [itemId]);
 
   // Get all images for gallery
@@ -448,6 +472,120 @@ export default function ItemDetailPage() {
             </div>
           </div>
         )}
+
+        {/* Customer Reviews Section */}
+        <div className="mt-12">
+          <div className="mb-6 flex items-center justify-between">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Đánh giá từ khách hàng</h2>
+            {reviewStats && reviewStats.count > 0 && (
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map(star => (
+                    <span
+                      key={star}
+                      className={`material-symbols-outlined text-lg ${
+                        star <= Math.round(reviewStats.average) ? 'text-yellow-400' : 'text-gray-300'
+                      }`}
+                      style={{
+                        fontVariationSettings: `'FILL' ${star <= Math.round(reviewStats.average) ? 1 : 0}`,
+                      }}
+                    >
+                      star
+                    </span>
+                  ))}
+                </div>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  {reviewStats.average.toFixed(1)}
+                </span>
+                <span className="text-sm text-gray-500">({reviewStats.count} đánh giá)</span>
+              </div>
+            )}
+          </div>
+
+          {reviewsLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="size-8 animate-spin rounded-full border-4 border-primary-orange border-t-transparent"></div>
+            </div>
+          ) : reviews.length > 0 ? (
+            <div className="space-y-4">
+              {reviews.slice(0, 5).map(review => (
+                <div
+                  key={review.id}
+                  className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  {/* Review Header */}
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map(star => (
+                        <span
+                          key={star}
+                          className={`material-symbols-outlined text-base ${
+                            star <= review.rating ? 'text-yellow-400' : 'text-gray-300'
+                          }`}
+                          style={{
+                            fontVariationSettings: `'FILL' ${star <= review.rating ? 1 : 0}`,
+                          }}
+                        >
+                          star
+                        </span>
+                      ))}
+                    </div>
+                    <span className="text-xs text-gray-500">
+                      {new Date(review.createdAt).toLocaleDateString('vi-VN')}
+                    </span>
+                  </div>
+
+                  {/* Tags */}
+                  {review.tags && review.tags.length > 0 && (
+                    <div className="mb-2 flex flex-wrap gap-1">
+                      {review.tags.map((tag, idx) => (
+                        <span
+                          key={idx}
+                          className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-600 dark:bg-orange-900/30 dark:text-orange-400"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Comment */}
+                  {review.comment && (
+                    <p className="mb-3 text-sm text-gray-600 dark:text-gray-400">{review.comment}</p>
+                  )}
+
+                  {/* Images */}
+                  {review.images && review.images.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {review.images.map((img, idx) => (
+                        <img
+                          key={idx}
+                          src={img}
+                          alt={`Review image ${idx + 1}`}
+                          className="size-20 rounded-lg object-cover"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {reviews.length > 5 && (
+                <button
+                  onClick={() => navigate(`${paths.reviews}?itemId=${item?.id}`)}
+                  className="w-full rounded-xl border border-gray-200 py-3 text-center font-medium text-primary-orange transition hover:bg-orange-50 dark:border-gray-700 dark:hover:bg-orange-900/10"
+                >
+                  Xem tất cả {reviews.length} đánh giá
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 py-12 text-center dark:border-gray-700 dark:bg-gray-800/50">
+              <span className="material-symbols-outlined mb-2 text-4xl text-gray-400">rate_review</span>
+              <p className="text-gray-500 dark:text-gray-400">Chưa có đánh giá nào cho món này</p>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );
