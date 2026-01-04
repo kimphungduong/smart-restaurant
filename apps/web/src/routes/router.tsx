@@ -29,6 +29,10 @@ const router = createBrowserRouter([
         path: paths.auth.login,
         element: LazyPage(() => import('@/pages/auth/login')),
       },
+      {
+        path: paths.auth.googleCallback,
+        element: LazyPage(() => import('@/pages/auth/google-callback')),
+      },
       // {
       //   path: paths.auth.register,
       //   element: LazyPage(() => import('@/pages/auth/register')),

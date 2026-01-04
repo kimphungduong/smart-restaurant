@@ -1,5 +1,7 @@
-import { ApiResponseDto, ResponseBuilder, TokenPayload, UserSession } from '@app/common';
-import { Body, Controller, Post, Request, UseGuards } from '@nestjs/common';
+import { Response } from 'express';
+
+import { ApiResponseDto, ResponseBuilder, TokenPayload, UserSession, getConfig } from '@app/common';
+import { Body, Controller, Get, Post, Request, Res, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 
@@ -59,5 +61,32 @@ export class AuthController {
   async logout(@UserSession() user: TokenPayload) {
     await this.authService.logout(user.sub);
     return ResponseBuilder.createResponse({ message: 'Logged out successfully', data: null });
+  }
+
+  @Get('google')
+  @UseGuards(AuthGuard('google'))
+  @ApiOperation({
+    summary: 'Google OAuth login',
+    description: 'Initiate Google OAuth authentication flow',
+  })
+  async googleAuth() {
+    // Guard redirects to Google
+  }
+
+  @Get('google/callback')
+  @UseGuards(AuthGuard('google'))
+  @ApiOperation({
+    summary: 'Google OAuth callback',
+    description: 'Handle Google OAuth callback and return tokens',
+  })
+  async googleAuthCallback(@Request() req, @Res() res: Response) {
+    const { user } = req;
+    const loginResponse = await this.authService.validateGoogleUser(user);
+
+    // Redirect to frontend with tokens as query parameters
+    const frontendUrl = getConfig<string>('frontendUrl');
+    const redirectUrl = `${frontendUrl}/auth/google/callback?access_token=${loginResponse.access_token}&refresh_token=${loginResponse.refresh_token}`;
+
+    return res.redirect(redirectUrl);
   }
 }

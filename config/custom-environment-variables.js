@@ -8,6 +8,7 @@ module.exports = {
   port: number('PORT'),
   appName: 'APP_NAME',
   defaultTimeZone: json('CORE_DEFAULT_TIME_ZONE'),
+  frontendUrl: 'FRONTEND_URL',
   database: {
     type: 'CORE_DATABASE_TYPE',
     host: 'CORE_DATABASE_HOST',
@@ -21,5 +22,12 @@ module.exports = {
     secret: 'ACCOUNT_TOKEN_SECRET',
     expiresIn: number('ACCOUNT_TOKEN_EXPIRES_IN'),
     refreshExpiresIn: number('ACCOUNT_TOKEN_REFRESH_EXPIRES_IN'),
+  },
+  auth: {
+    google: {
+      clientId: 'AUTH_GOOGLE_CLIENT_ID',
+      clientSecret: 'AUTH_GOOGLE_CLIENT_SECRET',
+      callbackUrl: 'AUTH_GOOGLE_CALLBACK_URL',
+    },
   },
 };

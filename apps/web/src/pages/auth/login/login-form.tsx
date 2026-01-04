@@ -5,6 +5,7 @@ import z from 'zod';
 import { setRememberMe } from '@/api/axios';
 import { SubmitButton } from '@/components/buttons';
 import { Checkbox, FormProvider, PasswordInput, TextInput } from '@/components/forms';
+import { app } from '@/config';
 import { useAuth, useLogin } from '@/hooks';
 import { paths } from '@/routes';
 import { SocialLoginButtons } from './social-login-buttons';
@@ -56,10 +57,13 @@ export function LoginForm({ onSuccess, className }: LoginFormProps) {
   });
 
   const handleSocialLogin = (provider: 'keycloak' | 'google') => {
-    // TODO: Implement social login
-    console.log('Login with', provider);
-    // You can use the login mutation with different method
-    // login({ variables: { method: provider } });
+    if (provider === 'google') {
+      // Redirect to backend Google OAuth endpoint
+      window.location.href = `${app.apiBaseUrl}/auth/google`;
+    } else {
+      // TODO: Implement other social login providers
+      console.log('Login with', provider);
+    }
   };
 
   return (

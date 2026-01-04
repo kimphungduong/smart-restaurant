@@ -9,7 +9,7 @@ import { JwtAuthGuard, TokenRoleGuard } from './guards';
 import { UserRoleToTokenRoleMapper } from './mapper/token-role.mapper';
 import { AuthService } from './services/auth.service';
 import { TokenService } from './services/token.service';
-import { LocalStrategy } from './strategies';
+import { GoogleStrategy, LocalStrategy } from './strategies';
 
 export interface AuthModuleOptions {
   jwtSecret: string;
@@ -35,6 +35,7 @@ export class AuthModule {
         TokenService,
         UserRoleToTokenRoleMapper,
         LocalStrategy,
+        GoogleStrategy,
         JwtAuthGuard,
         TokenRoleGuard,
       ],
