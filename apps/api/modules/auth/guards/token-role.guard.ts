@@ -2,7 +2,13 @@ import { Observable } from 'rxjs';
 
 import { IS_PUBLIC_KEY, TOKEN_ROLE_KEY } from '@app/common/decorators';
 import { TokenRole } from '@app/common/enums';
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
 @Injectable()
@@ -31,8 +37,12 @@ export class TokenRoleGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user = request.userSession;
 
-    if (!user || !user.tokenRole || !requiredRoles.includes(user.tokenRole)) {
-      throw new UnauthorizedException('Permission denied');
+    if (!user || !user.tokenRole) {
+      throw new UnauthorizedException('Authentication required');
+    }
+
+    if (!requiredRoles.includes(user.tokenRole)) {
+      throw new ForbiddenException('Insufficient permissions');
     }
 
     return true;

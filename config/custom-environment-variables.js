@@ -22,4 +22,11 @@ module.exports = {
     expiresIn: number('ACCOUNT_TOKEN_EXPIRES_IN'),
     refreshExpiresIn: number('ACCOUNT_TOKEN_REFRESH_EXPIRES_IN'),
   },
+  auth: {
+    google: {
+      clientId: 'AUTH_GOOGLE_CLIENT_ID',
+      clientSecret: 'AUTH_GOOGLE_CLIENT_SECRET',
+      callbackUrl: 'AUTH_GOOGLE_CALLBACK_URL',
+    },
+  },
 };

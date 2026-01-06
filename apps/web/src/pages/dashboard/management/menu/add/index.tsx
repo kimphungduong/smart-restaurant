@@ -14,7 +14,7 @@ const breadcrumbs = [
   { label: 'Dashboard', href: paths.dashboard.home },
   { label: 'Management', href: paths.dashboard.management.menu.root },
   { label: 'Menu', href: paths.dashboard.management.menu.root },
-  { label: 'List' },
+  { label: 'Add' },
 ];
 
 type MenuItemStatus = 'available' | 'sold_out' | 'unavailable';

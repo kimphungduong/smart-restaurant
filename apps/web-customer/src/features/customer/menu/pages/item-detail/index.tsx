@@ -3,7 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '@/services/api-client';
 import { useCart } from '@/providers/cart-context';
 import { paths } from '@/features/customer';
+
 import { reviewApi, Review, ReviewStats } from '@/api/review.api';
+
+import { MenuHeader } from '../menu/components/menu-header';
+
 
 interface ModifierOption {
   id: string;
@@ -242,25 +246,7 @@ export default function ItemDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-gray-200/80 bg-white/80 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-all hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300"
-          >
-            <span className="material-symbols-outlined">arrow_back</span>
-          </button>
-          <h1 className="text-lg font-bold text-gray-900 dark:text-white line-clamp-1 max-w-[200px] sm:max-w-none">
-            {item.name}
-          </h1>
-          <button
-            onClick={() => navigate(paths.order.cart)}
-            className="flex size-10 items-center justify-center rounded-full bg-primary-orange text-white"
-          >
-            <span className="material-symbols-outlined">shopping_cart</span>
-          </button>
-        </div>
-      </header>
+      <MenuHeader showBack={true} title="Chi tiết món" />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-2">

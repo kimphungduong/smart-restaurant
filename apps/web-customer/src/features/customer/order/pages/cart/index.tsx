@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { paths } from '@/features/customer';
@@ -5,10 +6,15 @@ import { useCart } from '@/providers/cart-context';
 import { useTableSession } from '@/providers/table-session-context';
 import { apiClient } from '@/services/api-client';
 
+import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
+
 export default function CartPage() {
   const navigate = useNavigate();
   const { items, updateQuantity, removeItem, clearCart, totalItems, subtotal, getItemTotal } = useCart();
   const { session } = useTableSession();
+  
+  const [orderNotes, setOrderNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Calculate VAT (10%)
   const VAT_RATE = 0.1;
@@ -19,6 +25,7 @@ export default function CartPage() {
     if (items.length === 0) return;
 
     try {
+      setIsSubmitting(true);
       const orderData = {
         tableId: session?.tableId,
         items: items.map(item => ({
@@ -28,7 +35,7 @@ export default function CartPage() {
           modifiers: item.modifiers,
           specialInstructions: item.specialInstructions,
         })),
-        notes: '',
+        notes: orderNotes,
       };
 
       const response = await apiClient.createOrder(orderData);
@@ -45,42 +52,19 @@ export default function CartPage() {
     } catch (error) {
       console.error('Failed to create order:', error);
       toast.error('Có lỗi xảy ra khi gửi món. Vui lòng thử lại.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50/30 to-gray-100 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-gray-200/80 bg-white/80 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate(-1)}
-              className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-all hover:bg-gray-200 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
-            >
-              <span className="material-symbols-outlined">arrow_back</span>
-            </button>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Giỏ hàng
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {totalItems} món trong giỏ
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            {session?.tableNumber && (
-              <div className="flex items-center gap-2 rounded-full bg-primary-orange/10 px-4 py-2">
-                <span className="material-symbols-outlined text-primary-orange">table_restaurant</span>
-                <span className="font-bold text-primary-orange">Bàn {session.tableNumber}</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
+      <MenuHeader showBack={true} title="Giỏ hàng" />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Giỏ hàng</h1>
+        
         {items.length === 0 ? (
           /* Empty Cart State */
           <div className="flex flex-col items-center justify-center py-20">
@@ -195,6 +179,8 @@ export default function CartPage() {
                     Ghi chú đơn hàng
                   </span>
                   <textarea
+                    value={orderNotes}
+                    onChange={(e) => setOrderNotes(e.target.value)}
                     className="w-full resize-none rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-900 transition-all placeholder:text-gray-400 focus:border-primary-orange focus:ring-2 focus:ring-primary-orange/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     placeholder="Ghi chú thêm cho nhà bếp..."
                     rows={3}
@@ -289,10 +275,17 @@ export default function CartPage() {
                 <div className="border-t border-dashed border-gray-300 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-900/50">
                   <button
                     onClick={handleCreateOrder}
-                    className="mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-orange to-orange-500 font-bold text-white shadow-lg shadow-orange-500/30 transition-all hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98]"
+                    disabled={isSubmitting}
+                    className="mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-orange to-orange-500 font-bold text-white shadow-lg shadow-orange-500/30 transition-all hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    <span className="material-symbols-outlined">restaurant</span>
-                    Gửi món đến bếp
+                    {isSubmitting ? (
+                      <div className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                    ) : (
+                      <>
+                        <span className="material-symbols-outlined">restaurant</span>
+                        Gửi món đến bếp
+                      </>
+                    )}
                   </button>
                   <button
                     onClick={() => navigate(paths.menu)}

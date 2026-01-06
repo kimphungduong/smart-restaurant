@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { paths } from '@/features/customer';
 import { useTableSession } from '@/providers/table-session-context';
 import { apiClient } from '@/services/api-client';
+import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
 
 interface OrderItem {
   id: string;
@@ -92,24 +93,19 @@ export default function CheckoutPage() {
     <>
       <div className="flex min-h-screen items-center justify-center bg-background-light p-4 font-display dark:bg-background-dark">
         <div className="relative flex h-[812px] max-h-[90vh] w-full max-w-[375px] flex-col overflow-hidden rounded-[2.5rem] border-8 border-white bg-white shadow-2xl ring-1 ring-gray-900/5 dark:border-[#2a221b] dark:bg-[#1a120b]">
-          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-5 py-4 dark:border-gray-800 dark:bg-[#1a120b]">
-            <button
-              onClick={() => navigate(-1)}
-              className="-ml-2 rounded-full p-2 text-gray-800 transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
-            >
-              <span className="material-symbols-outlined text-2xl">arrow_back</span>
-            </button>
-            <div className="flex flex-col items-center">
-              <h1 className="text-lg font-bold text-gray-900 dark:text-white">Hóa đơn</h1>
-              {session?.tableNumber && (
-                <p className="text-xs font-medium text-primary-orange">Bàn {session.tableNumber}</p>
-              )}
+          <MenuHeader showBack={true} title="Thanh toán" />
+
+          <div className="flex-1 overflow-x-hidden overflow-y-auto scrollbar-hide">
+            <div className="border-b border-gray-100 bg-white px-5 py-4 dark:border-gray-800 dark:bg-[#1a120b]">
+              <div className="flex items-center justify-between">
+                 <h1 className="text-xl font-bold text-gray-900 dark:text-white">Thanh toán</h1>
+                 {session?.tableNumber && (
+                    <span className="rounded-full bg-primary-orange/10 px-3 py-1 text-xs font-bold text-primary-orange">
+                      Bàn {session.tableNumber}
+                    </span>
+                 )}
+              </div>
             </div>
-            <button className="-mr-2 rounded-full p-2 text-gray-800 transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800">
-              <span className="material-symbols-outlined text-2xl">more_horiz</span>
-            </button>
-          </header>
-          <div className="scrollbar-hide flex-1 overflow-x-hidden overflow-y-auto">
             <div className="flex flex-col gap-6 px-5 py-6">
               {order.items.map((item) => (
                 <div key={item.id} className="group flex w-full items-start gap-4">

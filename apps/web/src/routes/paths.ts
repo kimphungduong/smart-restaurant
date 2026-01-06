@@ -8,6 +8,7 @@ export const paths = {
     otp: '/auth/otp',
     terms: '/auth/terms',
     privacy: '/auth/privacy',
+    googleCallback: '/auth/google/callback',
   },
 
   dashboard: {
