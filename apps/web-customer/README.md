@@ -1,73 +1,119 @@
-# React + TypeScript + Vite
+# 🍽️ Smart Restaurant - Customer Web App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Ứng dụng web dành cho khách hàng nhà hàng thông minh. Cho phép khách hàng xem thực đơn, đặt món và theo dõi đơn hàng trực tiếp từ bàn ăn.
 
-Currently, two official plugins are available:
+## ✨ Tính năng chính
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Quét QR Code**: Quét mã QR tại bàn để truy cập thực đơn
+- **Xem thực đơn**: Duyệt các món ăn theo danh mục, tìm kiếm
+- **Chi tiết món ăn**: Xem mô tả, hình ảnh, giá và các tùy chọn
+- **Giỏ hàng**: Thêm món, chỉnh số lượng, ghi chú đặc biệt
+- **Đặt món**: Gửi đơn hàng trực tiếp đến bếp
+- **Theo dõi đơn**: Xem trạng thái đơn hàng real-time
+- **Thanh toán**: Xem hóa đơn và thanh toán
 
-## React Compiler
+## 🛠️ Công nghệ sử dụng
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+- **React 18** - UI Library
+- **TypeScript** - Type Safety
+- **Vite** - Build Tool
+- **Tailwind CSS** - Styling
+- **React Router** - Routing
+- **Sonner** - Toast Notifications
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🚀 Cài đặt và Chạy
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Yêu cầu hệ thống
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Node.js >= 18.0.0
+- npm >= 9.0.0
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Các bước cài đặt
+
+1. **Clone repository**
+   ```bash
+   git clone https://github.com/mquangcao/smart-restaurant.git
+   cd smart-restaurant
+   ```
+
+2. **Cài đặt dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Chạy ứng dụng development**
+   ```bash
+   cd apps/web-customer
+   npm run dev
+   ```
+
+4. **Truy cập ứng dụng**
+   
+   Mở trình duyệt và truy cập: `http://localhost:5173`
+
+### Build Production
+
+```bash
+npm run build
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 📁 Cấu trúc thư mục
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+apps/web-customer/
+├── src/
+│   ├── features/           # Feature modules
+│   │   └── customer/       # Customer-facing features
+│   │       ├── menu/       # Menu browsing
+│   │       └── order/      # Order management
+│   ├── providers/          # React Context Providers
+│   │   ├── cart-context.tsx
+│   │   └── table-session-context.tsx
+│   ├── services/           # API Client
+│   ├── routes/             # Route definitions
+│   └── app.tsx             # Main App component
+├── public/                 # Static assets
+└── index.html              # Entry HTML
+```
+
+## 📝 Ghi chú phát triển
+
+- Sử dụng **Feature-based structure** để tổ chức code
+- Mỗi feature có `pages/`, `components/`, và `hooks/` riêng
+- State management sử dụng **React Context** (Cart, TableSession)
+- API calls được tập trung trong `services/api-client.ts`
+
+## ⚙️ Cấu hình môi trường
+
+Tạo file `.env` trong thư mục `apps/web-customer`:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000
+VITE_APP_NAME=Smart Restaurant
+```
+
+| Biến | Mô tả | Mặc định |
+|------|-------|----------|
+| `VITE_API_BASE_URL` | URL của Backend API | `http://localhost:3000` |
+| `VITE_APP_NAME` | Tên hiển thị của ứng dụng | `Smart Restaurant` |
+
+## � API Endpoints
+
+Ứng dụng sử dụng các API endpoints sau:
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| `GET` | `/api/menu/categories` | Lấy danh sách danh mục |
+| `GET` | `/api/menu/items` | Lấy danh sách món ăn |
+| `GET` | `/api/menu/qr-verify` | Xác thực QR token |
+| `POST` | `/api/order` | Tạo đơn hàng mới |
+| `GET` | `/api/order/:id` | Lấy thông tin đơn hàng |
+
+## �📄 License
+
+MIT License - xem file [LICENSE](../../LICENSE) để biết thêm chi tiết.

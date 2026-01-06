@@ -64,6 +64,10 @@ export const Routes = {
       element: LazyPage(() => import('./menu/pages/menu')),
     },
     {
+      path: `${paths.menu}/:itemId`,
+      element: LazyPage(() => import('./menu/pages/item-detail')),
+    },
+    {
       path: paths.account.root,
       element: LazyPage(() => import('./account/pages/overview')),
     },

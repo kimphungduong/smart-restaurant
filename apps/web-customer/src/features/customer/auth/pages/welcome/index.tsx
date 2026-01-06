@@ -1,10 +1,13 @@
+import { useNavigate } from 'react-router-dom';
+import { paths } from '@/features/customer';
 import { WelcomeScreen } from './welcome-screen';
 
 export default function WelcomePage() {
 
+  const navigate = useNavigate();
+
   const handleLogin = () => {
-    // TODO: Navigate to customer login page
-    console.log('Navigate to login');
+    navigate(paths.auth.login);
   };
 
   const handleGoogleLogin = () => {
@@ -13,9 +16,7 @@ export default function WelcomePage() {
   };
 
   const handleContinueAsGuest = () => {
-    // TODO: Navigate to menu without login
-    console.log('Continue as guest');
-    // navigate to menu or language selection
+    navigate(paths.menu);
   };
 
   const handleClose = () => {
