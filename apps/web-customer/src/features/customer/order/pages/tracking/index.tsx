@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { paths } from '@/features/customer';
 import { useTableSession } from '@/providers/table-session-context';
 import { apiClient } from '@/services/api-client';
+import { socketService } from '@/services/socket.service';
 import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
 
 interface OrderItem {
@@ -37,8 +39,6 @@ export default function OrderTrackingPage() {
     const fetchOrder = async () => {
       const orderId = localStorage.getItem('activeOrderId');
       if (!orderId) {
-        // If no active order, maybe redirect to menu or show empty state?
-        // For now, let's keep loading to false and show empty/no order message
         setLoading(false);
         return;
       }
@@ -54,10 +54,56 @@ export default function OrderTrackingPage() {
     };
 
     fetchOrder();
-    
-    // Poll for updates every 10 seconds
-    const interval = setInterval(fetchOrder, 10000);
-    return () => clearInterval(interval);
+
+    // Connect to WebSocket for real-time updates
+    const socket = socketService.connect();
+
+    // Listen for order updates
+    const handleOrderUpdate = (updatedOrder: Order) => {
+      const activeOrderId = localStorage.getItem('activeOrderId');
+      if (updatedOrder.id === activeOrderId) {
+        setOrder(updatedOrder);
+
+        // Show toast notification based on status
+        switch (updatedOrder.status) {
+          case 'accepted':
+            toast.success('✅ Đơn hàng đã được chấp nhận! Bếp đang chuẩn bị món...');
+            break;
+          case 'preparing':
+            toast.info('👨‍🍳 Đầu bếp đang chế biến món ăn của bạn');
+            break;
+          case 'ready':
+            toast.success('🍽️ Món ăn đã sẵn sàng! Nhân viên sẽ mang đến bàn ngay');
+            break;
+          case 'served':
+            toast.success('✨ Món ăn đã được phục vụ. Chúc quý khách ngon miệng!');
+            break;
+          case 'cancelled':
+            toast.error('❌ Đơn hàng đã bị hủy. Vui lòng liên hệ nhân viên để biết thêm chi tiết.');
+            break;
+        }
+      }
+    };
+
+    socket.on('order:accepted', handleOrderUpdate);
+    socket.on('order:preparing', handleOrderUpdate);
+    socket.on('order:ready', handleOrderUpdate);
+    socket.on('order:served', handleOrderUpdate);
+    socket.on('order:rejected', handleOrderUpdate);
+    socket.on('order:update', handleOrderUpdate);
+
+    // Poll for updates every 30 seconds as backup
+    const interval = setInterval(fetchOrder, 30000);
+
+    return () => {
+      socket.off('order:accepted', handleOrderUpdate);
+      socket.off('order:preparing', handleOrderUpdate);
+      socket.off('order:ready', handleOrderUpdate);
+      socket.off('order:served', handleOrderUpdate);
+      socket.off('order:rejected', handleOrderUpdate);
+      socket.off('order:update', handleOrderUpdate);
+      clearInterval(interval);
+    };
   }, []);
 
   const getStepStatus = (step: string) => {
@@ -66,33 +112,49 @@ export default function OrderTrackingPage() {
     const steps = ['pending', 'accepted', 'preparing', 'ready', 'served', 'completed'];
     const currentIndex = steps.indexOf(status);
     const stepIndex = steps.indexOf(step);
-    
+
     if (currentIndex > stepIndex) return 'completed';
     if (currentIndex === stepIndex) return 'current';
     return 'pending';
   };
 
-  const renderStep = (label: string, value: string, icon: string, time?: string, subtext?: string) => {
+  const renderStep = (
+    label: string,
+    value: string,
+    icon: string,
+    time?: string,
+    subtext?: string
+  ) => {
     const status = getStepStatus(value);
     const isCompleted = status === 'completed';
     const isCurrent = status === 'current';
-    
+
     return (
       <>
         <div className="flex flex-col items-center">
-          <div className={`flex size-8 items-center justify-center rounded-full transition-colors ${
-            isCompleted || isCurrent ? 'bg-primary-orange text-white' : 'bg-gray-100 text-gray-400 dark:bg-gray-700'
-          }`}>
-            <span className="material-symbols-outlined text-lg">{isCompleted ? 'check' : icon}</span>
+          <div
+            className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+              isCompleted || isCurrent
+                ? 'bg-primary-orange text-white'
+                : 'bg-gray-100 text-gray-400 dark:bg-gray-700'
+            }`}
+          >
+            <span className="material-symbols-outlined text-lg">
+              {isCompleted ? 'check' : icon}
+            </span>
           </div>
-          <div className={`h-full min-h-[24px] w-[2px] ${
-            isCompleted ? 'bg-primary-orange' : 'bg-gray-200 dark:bg-gray-700'
-          }`} />
+          <div
+            className={`h-full min-h-[24px] w-[2px] ${
+              isCompleted ? 'bg-primary-orange' : 'bg-gray-200 dark:bg-gray-700'
+            }`}
+          />
         </div>
         <div className="pb-6 pt-1">
-          <p className={`text-base font-bold leading-none ${
-            isCurrent ? 'text-primary-orange' : 'text-[#181411] dark:text-white'
-          }`}>
+          <p
+            className={`text-base font-bold leading-none ${
+              isCurrent ? 'text-primary-orange' : 'text-[#181411] dark:text-white'
+            }`}
+          >
             {label}
           </p>
           <p className="mt-1 text-xs text-[#8c725f] dark:text-gray-500">
@@ -111,12 +173,13 @@ export default function OrderTrackingPage() {
     );
   }
 
-
   if (!order) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-gray-100 p-4 text-center dark:bg-gray-900">
         <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Chưa có đơn hàng</h2>
-        <p className="text-neutral-500 dark:text-neutral-400">Bạn chưa có đơn hàng nào đang hoạt động.</p>
+        <p className="text-neutral-500 dark:text-neutral-400">
+          Bạn chưa có đơn hàng nào đang hoạt động.
+        </p>
         <button
           onClick={() => navigate(paths.menu)}
           className="rounded-xl bg-primary-orange px-6 py-3 font-bold text-white shadow-lg"
@@ -133,30 +196,50 @@ export default function OrderTrackingPage() {
         <div className="fixed inset-0 z-[-1] bg-black/40 backdrop-blur-sm" />
         <div className="relative flex h-[800px] w-full max-w-[375px] flex-col overflow-hidden rounded-[32px] border-[8px] border-white/20 bg-background-light shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] dark:bg-background-dark">
           <MenuHeader showBack={true} title="Theo dõi đơn" />
-          
+
           <div className="flex-1 scroll-smooth overflow-x-hidden overflow-y-auto pb-36">
             <div className="px-5 pb-2 pt-6">
               <div className="flex flex-col gap-2">
                 <p className="text-[28px] font-bold leading-tight tracking-tight text-[#181411] dark:text-white">
-                  {order.status === 'served' || order.status === 'completed' ? 'Chúc ngon miệng!' : 'Đang xử lý...'}
+                  {order.status === 'served' || order.status === 'completed'
+                    ? 'Chúc ngon miệng!'
+                    : 'Đang xử lý...'}
                 </p>
                 <p className="text-sm font-normal leading-normal text-[#8c725f] dark:text-gray-400">
-                  {order.status === 'pending' && 'Đơn hàng đã được gửi đến nhà bếp.'}
-                  {order.status === 'accepted' && 'Nhà bếp đã nhận đơn và chuẩn bị chế biến.'}
-                  {order.status === 'preparing' && 'Món ăn đang được chế biến.'}
-                  {order.status === 'ready' && 'Món ăn đã sẵn sàng phục vụ.'}
-                  {(order.status === 'served' || order.status === 'completed') && 'Tất cả các món đã được phục vụ.'}
+                  {order.status === 'pending' && '⏳ Đang chờ nhân viên xác nhận đơn hàng...'}
+                  {order.status === 'accepted' &&
+                    '✅ Đơn hàng đã được chấp nhận! Bếp đang chuẩn bị...'}
+                  {order.status === 'preparing' && '👨‍🍳 Món ăn đang được chế biến.'}
+                  {order.status === 'ready' && '🍽️ Món ăn đã sẵn sàng, nhân viên sẽ mang đến ngay!'}
+                  {(order.status === 'served' || order.status === 'completed') &&
+                    '✨ Tất cả các món đã được phục vụ.'}
+                  {order.status === 'cancelled' && '❌ Đơn hàng đã bị hủy.'}
                 </p>
               </div>
             </div>
-            
+
             <div className="px-5 py-6">
               <div className="grid grid-cols-[32px_1fr] gap-x-4">
-                {renderStep('Chờ xác nhận', 'pending', 'receipt_long', new Date(order.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), 'Đã gửi')}
-                {renderStep('Đã nhận', 'accepted', 'check_circle', '', 'Nhà bếp đang xem')}
-                {renderStep('Đang chuẩn bị', 'preparing', 'skillet', '', 'Đang nấu')}
-                {renderStep('Sẵn sàng', 'ready', 'room_service', '', 'Chờ phục vụ')}
-                
+                {renderStep(
+                  'Chờ xác nhận',
+                  'pending',
+                  'schedule',
+                  new Date(order.createdAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                  '⏳ Chờ nhân viên xác nhận'
+                )}
+                {renderStep(
+                  'Đã chấp nhận',
+                  'accepted',
+                  'check_circle',
+                  '',
+                  '✅ Nhân viên đã xác nhận'
+                )}
+                {renderStep('Đang chế biến', 'preparing', 'skillet', '', '👨‍🍳 Bếp đang nấu')}
+                {renderStep('Sẵn sàng', 'ready', 'room_service', '', '🍽️ Chờ phục vụ')}
+
                 {/* Served Step */}
                 <div className="relative flex flex-col items-center">
                   {(order.status === 'served' || order.status === 'completed') && (
@@ -164,38 +247,49 @@ export default function OrderTrackingPage() {
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-orange opacity-50" />
                     </span>
                   )}
-                  <div className={`relative z-10 flex size-8 items-center justify-center rounded-full ${
-                    order.status === 'served' || order.status === 'completed'
-                      ? 'bg-primary-orange text-white shadow-lg shadow-primary-orange/40' 
-                      : 'bg-gray-100 text-gray-400 dark:bg-gray-700'
-                  }`}>
+                  <div
+                    className={`relative z-10 flex size-8 items-center justify-center rounded-full ${
+                      order.status === 'served' || order.status === 'completed'
+                        ? 'bg-primary-orange text-white shadow-lg shadow-primary-orange/40'
+                        : 'bg-gray-100 text-gray-400 dark:bg-gray-700'
+                    }`}
+                  >
                     <span className="material-symbols-outlined text-lg">dinner_dining</span>
                   </div>
                 </div>
                 <div className="pt-1">
-                  <p className={`text-base font-bold leading-none ${
-                    order.status === 'served' || order.status === 'completed' ? 'text-primary-orange' : 'text-gray-400'
-                  }`}>
+                  <p
+                    className={`text-base font-bold leading-none ${
+                      order.status === 'served' || order.status === 'completed'
+                        ? 'text-primary-orange'
+                        : 'text-gray-400'
+                    }`}
+                  >
                     Đã phục vụ
                   </p>
                   <p className="mt-1 text-xs text-primary-orange/80">
-                    {order.status === 'served' || order.status === 'completed' ? 'Thưởng thức món ăn!' : ''}
+                    {order.status === 'served' || order.status === 'completed'
+                      ? 'Thưởng thức món ăn!'
+                      : ''}
                   </p>
                 </div>
               </div>
             </div>
-            
+
             <div className="h-2 w-full bg-[#f5f2f0] dark:bg-white/5" />
-            
+
             <div className="px-5 pb-2 pt-6">
               <h3 className="text-xl font-bold leading-tight text-[#181411] dark:text-white">
                 Món đã gọi
               </h3>
             </div>
-            
+
             <div className="flex flex-col px-2">
               {order.items.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5">
+                <div
+                  key={item.id}
+                  className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                >
                   <div
                     className="size-16 shrink-0 rounded-lg bg-gray-100 bg-cover bg-center bg-no-repeat"
                     style={{
@@ -212,9 +306,13 @@ export default function OrderTrackingPage() {
                       </p>
                     </div>
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-normal text-[#8c725f] dark:text-gray-400">SL: {item.quantity}</p>
+                      <p className="text-xs font-normal text-[#8c725f] dark:text-gray-400">
+                        SL: {item.quantity}
+                      </p>
                       <div className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-white/10 dark:text-gray-400">
-                        {order.status === 'served' || order.status === 'completed' ? 'Đã xong' : 'Đang ra'}
+                        {order.status === 'served' || order.status === 'completed'
+                          ? 'Đã xong'
+                          : 'Đang ra'}
                       </div>
                     </div>
                     {item.notes && (
@@ -224,7 +322,7 @@ export default function OrderTrackingPage() {
                 </div>
               ))}
             </div>
-            
+
             <div className="mt-4 px-5">
               <div className="flex items-center justify-between border-t border-dashed border-[#e6dfdb] py-4 dark:border-white/10">
                 <span className="text-base font-medium text-[#8c725f] dark:text-gray-400">
@@ -241,7 +339,7 @@ export default function OrderTrackingPage() {
               </div>
             </div>
           </div>
-          
+
           <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
             <div className="flex gap-3">
               <button

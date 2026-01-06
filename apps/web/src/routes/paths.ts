@@ -14,6 +14,8 @@ export const paths = {
   dashboard: {
     root: '/dashboard',
     home: '/dashboard/home',
+    waiter: '/dashboard/waiter',
+    kitchen: '/dashboard/kitchen',
     management: {
       root: '/dashboard/management',
       users: {

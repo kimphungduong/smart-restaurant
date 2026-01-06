@@ -1,10 +1,13 @@
+import { Repository } from 'typeorm';
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { OrderEntity, OrderStatus } from '../entities/order.entity';
-import { OrderItemEntity } from '../entities/order-item.entity';
-import { CreateOrderDto } from '../dtos/create-order.dto';
+
+import { EventsGateway } from '../../../common/gateways/events.gateway';
 import { MenuItemEntity } from '../../menu/entities/menu-item.entity';
+import { CreateOrderDto } from '../dtos/create-order.dto';
+import { OrderItemEntity } from '../entities/order-item.entity';
+import { OrderEntity, OrderStatus } from '../entities/order.entity';
 
 @Injectable()
 export class OrderService {
@@ -13,6 +16,7 @@ export class OrderService {
     private readonly orderRepository: Repository<OrderEntity>,
     @InjectRepository(MenuItemEntity)
     private readonly menuItemRepository: Repository<MenuItemEntity>,
+    private readonly eventsGateway: EventsGateway,
   ) {}
 
   async create(createOrderDto: CreateOrderDto): Promise<OrderEntity> {
@@ -60,15 +64,15 @@ export class OrderService {
       // Calculate unit price with modifiers
       let itemUnitPrice = Number(menuItem.price);
       if (itemDto.modifiers) {
-         itemDto.modifiers.forEach(mod => {
-            itemUnitPrice += Number(mod.priceAdjustment);
-         });
+        itemDto.modifiers.forEach(mod => {
+          itemUnitPrice += Number(mod.priceAdjustment);
+        });
       }
-      
+
       orderItem.price = itemUnitPrice;
       orderItem.modifiers = itemDto.modifiers || [];
       orderItem.notes = itemDto.specialInstructions;
-      
+
       // Calculate total for this item set
       additionalAmount += itemUnitPrice * itemDto.quantity;
 
@@ -82,7 +86,12 @@ export class OrderService {
     // Update total amount
     order.totalAmount = Number(order.totalAmount) + additionalAmount;
 
-    return this.orderRepository.save(order);
+    const savedOrder = await this.orderRepository.save(order);
+
+    // Notify waiters about new order
+    this.eventsGateway.notifyWaiters('order:new', savedOrder);
+
+    return savedOrder;
   }
 
   async findOne(id: string): Promise<OrderEntity> {

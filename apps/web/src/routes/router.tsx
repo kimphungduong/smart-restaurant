@@ -75,6 +75,14 @@ const router = createBrowserRouter([
         element: LazyPage(() => import('@/pages/dashboard/home')),
       },
       {
+        path: paths.dashboard.waiter,
+        element: LazyPage(() => import('@/pages/dashboard/waiter')),
+      },
+      {
+        path: paths.dashboard.kitchen,
+        element: LazyPage(() => import('@/pages/dashboard/kitchen')),
+      },
+      {
         path: paths.dashboard.management.root,
         children: [
           {

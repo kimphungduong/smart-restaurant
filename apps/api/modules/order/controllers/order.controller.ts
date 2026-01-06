@@ -1,8 +1,9 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+
 import { CreateOrderDto } from '../dtos/create-order.dto';
 import { OrderService } from '../services/order.service';
 
-@Controller('order')
+@Controller('api/order')
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 

@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { BiSolidCategory } from 'react-icons/bi';
 import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
-import { MdDashboard } from 'react-icons/md';
+import { MdDashboard, MdKitchen, MdRestaurantMenu } from 'react-icons/md';
 import { SiModin } from 'react-icons/si';
 import { TbPicnicTable } from 'react-icons/tb';
 import { Link, useLocation } from 'react-router-dom';
@@ -19,6 +19,18 @@ const menuItems = [
     href: paths.dashboard.home,
     icon: MdDashboard,
     section: 'OVERVIEW',
+  },
+  {
+    title: 'Waiter',
+    href: paths.dashboard.waiter,
+    icon: MdRestaurantMenu,
+    section: 'OPERATIONS',
+  },
+  {
+    title: 'Kitchen',
+    href: paths.dashboard.kitchen,
+    icon: MdKitchen,
+    section: 'OPERATIONS',
   },
   {
     title: 'Users',
