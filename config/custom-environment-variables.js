@@ -8,7 +8,6 @@ module.exports = {
   port: number('PORT'),
   appName: 'APP_NAME',
   defaultTimeZone: json('CORE_DEFAULT_TIME_ZONE'),
-  frontendUrl: 'FRONTEND_URL',
   database: {
     type: 'CORE_DATABASE_TYPE',
     host: 'CORE_DATABASE_HOST',

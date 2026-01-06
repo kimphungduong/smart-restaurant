@@ -95,29 +95,4 @@ export class AuthService {
     });
     await this.userService.create(userData);
   }
-
-  async validateGoogleUser(googleUser: {
-    googleId: string;
-    email: string;
-    fullName: string;
-    picture?: string;
-  }): Promise<LoginResponseDto> {
-    // Try to find existing user by email
-    let user = await this.userService.findByUsernameOrEmail(googleUser.email);
-
-    if (!user) {
-      // Create new user if doesn't exist
-      const userData = UserEntity.create({
-        username: googleUser.email,
-        email: googleUser.email,
-        fullName: googleUser.fullName,
-        role: UserRole.BASIC,
-        password: undefined, // No password for OAuth users
-      });
-      user = await this.userService.create(userData);
-    }
-
-    // Generate tokens and return
-    return this.login({ id: user.id, role: user.role });
-  }
 }

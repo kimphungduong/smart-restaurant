@@ -2,7 +2,6 @@ module.exports = {
   port: 3000,
   appName: 'small-restaurant',
   defaultTimeZone: 'Asia/Ho_Chi_Minh',
-  frontendUrl: 'http://localhost:5173',
   database: {
     type: 'postgres',
     host: 'localhost',
