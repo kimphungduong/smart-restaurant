@@ -58,8 +58,10 @@ export function LoginForm({ onSuccess, className }: LoginFormProps) {
 
   const handleSocialLogin = (provider: 'keycloak' | 'google') => {
     if (provider === 'google') {
-      // Redirect to backend Google OAuth endpoint
-      window.location.href = `${app.apiBaseUrl}/auth/google`;
+      // Construct callback URL
+      const callbackUrl = `${window.location.origin}/auth/google/callback`;
+      // Redirect to backend Google OAuth endpoint with redirect_uri
+      window.location.href = `${app.apiBaseUrl}/auth/google?redirect_uri=${encodeURIComponent(callbackUrl)}`;
     } else {
       // TODO: Implement other social login providers
       console.log('Login with', provider);

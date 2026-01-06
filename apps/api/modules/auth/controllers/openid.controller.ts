@@ -1,9 +1,18 @@
 import { Response } from 'express';
 
-import { ApiResponseDto, ResponseBuilder } from '@app/common';
-import { Body, Controller, Get, Post, Query, Request, Res, UseGuards } from '@nestjs/common';
+import { ApiResponseDto, ResponseBuilder, getConfig } from '@app/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+  Request,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ExchangeOAuthCodeDto } from '../dtos/exchange-oauth-code.dto';
 import { LoginResponseDto } from '../dtos/login-response.dto';
@@ -15,13 +24,29 @@ export class OpenIdController {
   constructor(private readonly openIdService: OpenIdService) {}
 
   @Get('google')
-  @UseGuards(AuthGuard('google'))
   @ApiOperation({
     summary: 'Google OAuth login',
     description: 'Initiate Google OAuth authentication flow',
   })
-  async googleAuth() {
-    // Guard redirects to Google
+  async googleAuth(@Request() req, @Res() res: Response) {
+    // Encode redirect_uri into state parameter
+    const redirectUri = req.query.redirect_uri;
+    const state = redirectUri
+      ? Buffer.from(JSON.stringify({ redirect_uri: redirectUri })).toString('base64')
+      : undefined;
+
+    const googleAuthUrl = getConfig<string>('auth.google.clientId');
+    const callbackUrl = getConfig<string>('auth.google.callbackUrl');
+    const baseUrl = `https://accounts.google.com/o/oauth2/v2/auth`;
+    const params = new URLSearchParams({
+      client_id: googleAuthUrl,
+      redirect_uri: callbackUrl,
+      response_type: 'code',
+      scope: 'email profile',
+      ...(state && { state }),
+    });
+
+    return res.redirect(`${baseUrl}?${params.toString()}`);
   }
 
   @Get('google/callback')
@@ -30,17 +55,14 @@ export class OpenIdController {
     summary: 'Google OAuth callback',
     description: 'Handle Google OAuth callback and redirect with temporary code',
   })
-  @ApiQuery({
-    name: 'redirect_uri',
-    required: false,
-    description: 'Frontend redirect URI',
-  })
-  async googleAuthCallback(
-    @Request() req,
-    @Res() res: Response,
-    @Query('redirect_uri') redirectUri?: string,
-  ) {
+  async googleAuthCallback(@Request() req, @Res() res: Response) {
     const { user } = req;
+
+    // Validate redirect_uri is provided
+    if (!user.redirectUri) {
+      throw new BadRequestException('redirect_uri is required for OAuth flow');
+    }
+
     const profile = {
       providerId: user.googleId,
       provider: 'google',
@@ -51,9 +73,7 @@ export class OpenIdController {
 
     const tempCode = await this.openIdService.createOAuthTempCode(profile);
 
-    // Use provided redirect_uri or default
-    const finalRedirectUri = redirectUri || 'http://localhost:5173/auth/google/callback';
-    const redirectUrl = `${finalRedirectUri}?code=${tempCode}`;
+    const redirectUrl = `${user.redirectUri}?code=${tempCode}`;
 
     return res.redirect(redirectUrl);
   }
