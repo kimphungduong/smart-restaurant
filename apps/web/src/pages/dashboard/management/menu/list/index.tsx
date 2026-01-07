@@ -74,7 +74,11 @@ export default function MenuContent() {
   });
   const [categorySort, setCategorySort] = useState('displayOrder');
 
-  const [itemFilter, setItemFilter] = useState({ status: '', search: '' });
+  const [itemFilter, setItemFilter] = useState<{ status: string; search: string; isFeatured: boolean }>({
+     status: '',
+     search: '',
+     isFeatured: false 
+  });
   const [itemSort, setItemSort] = useState('createdAt');
   const [pagination, setPagination] = useState({ page: 1, limit: 12, total: 0, totalPages: 0 });
 
@@ -87,6 +91,7 @@ export default function MenuContent() {
           search: itemFilter.search,
           categoryId: selectedCategory || undefined,
           status: itemFilter.status || undefined,
+          isFeatured: itemFilter.isFeatured || undefined,
           sortBy: itemSort,
           sortOrder: 'DESC',
           page: pagination.page,
@@ -135,6 +140,43 @@ export default function MenuContent() {
     } catch (error: any) {
       const msg = error.response?.data?.message || error.message;
       alert('Lỗi xóa món ăn: ' + (typeof msg === 'object' ? JSON.stringify(msg) : msg));
+    }
+  };
+
+  const handleToggleFeatured = async (item: any) => {
+    try {
+      // Count currently featured items
+      const currentFeaturedCount = menuItems.filter(i => i.featuredOrder).length;
+      
+      let newFeaturedOrder: number | null = null;
+
+      if (item.featuredOrder) {
+        // Remove from carousel
+        await apiClient.setFeaturedOrder(item.id, null);
+        newFeaturedOrder = null;
+      } else {
+        // Add to carousel (assign next available order 1-5)
+        if (currentFeaturedCount >= 5) {
+          alert('Carousel đã đủ 5 món. Vui lòng bỏ bớt trước khi thêm mới.');
+          return;
+        }
+        newFeaturedOrder = currentFeaturedCount + 1;
+        await apiClient.setFeaturedOrder(item.id, newFeaturedOrder);
+      }
+      
+      // Optimistic Update: Update state locally without reloading entire list
+      setMenuItems(prevItems => 
+        prevItems.map(i => 
+          i.id === item.id ? { ...i, featuredOrder: newFeaturedOrder } : i
+        )
+      );
+    } catch (error: any) {
+      const msg = error.response?.data?.message || error.message;
+      alert('Lỗi cập nhật carousel: ' + (typeof msg === 'object' ? JSON.stringify(msg) : msg));
+      // Revert/Reload if error
+      fetchData();
+
+
     }
   };
 
@@ -300,6 +342,21 @@ export default function MenuContent() {
                       <option value="sold_out">Sold out</option>
                       <option value="unavailable">Unavailable</option>
                     </select>
+
+                    <button
+                      onClick={() => {
+                        setItemFilter({ ...itemFilter, isFeatured: !itemFilter.isFeatured });
+                        setPagination({ ...pagination, page: 1 });
+                      }}
+                      className={`h-9 px-4 rounded-lg text-xs font-bold transition-colors border ${
+                        itemFilter.isFeatured
+                          ? 'bg-primary text-white border-primary'
+                          : 'bg-white text-[#8c725f] border-[#e6e2de] hover:bg-[#f5f2f0]'
+                      }`}
+                    >
+                      Carousel Only
+                    </button>
+
                     <div className="flex items-center gap-2 md:ml-auto">
                       <span className="text-[#8c725f] text-sm font-medium">Xếp:</span>
                       <select
@@ -375,6 +432,17 @@ export default function MenuContent() {
                                 {formatPrice(Number(item.price))}
                               </span>
                               <div className="flex gap-1">
+                                <button
+                                  onClick={() => handleToggleFeatured(item)}
+                                  title={item.featuredOrder ? 'Bỏ khỏi carousel' : 'Thêm vào carousel'}
+                                  className={`p-1.5 rounded ${
+                                    item.featuredOrder
+                                      ? 'bg-primary/10 text-primary'
+                                      : 'hover:bg-[#f5f2f0] text-[#8c725f] hover:text-primary'
+                                  }`}
+                                >
+                                  <FiStar className={`text-lg ${item.featuredOrder ? 'fill-current' : ''}`} />
+                                </button>
                                 <Link
                                   to={paths.dashboard.management.menu.edit(item.id)}
                                   className="p-1.5 rounded hover:bg-[#f5f2f0] text-[#8c725f] hover:text-primary"

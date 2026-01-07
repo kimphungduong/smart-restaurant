@@ -114,18 +114,25 @@ export function MenuContent() {
     fetchCategories();
   }, []);
 
-  // Fetch featured items (chef recommended) for carousel
+  // Fetch featured items (admin-configured) for carousel
   useEffect(() => {
     const fetchFeaturedItems = async () => {
       try {
-        const response = await apiClient.getGuestMenu({
-          chefRecommended: true,
-          limit: 5,
-        });
-        const items = response.items || response.data || [];
-        setFeaturedItems(items);
+        const items = await apiClient.getFeaturedItems(5);
+        setFeaturedItems(items || []);
       } catch (error) {
         console.error('Failed to fetch featured items:', error);
+        // Fallback: fetch chef recommended items if featured endpoint fails
+        try {
+          const response = await apiClient.getGuestMenu({
+            chefRecommended: true,
+            limit: 5,
+          });
+          const fallbackItems = response.items || response.data || [];
+          setFeaturedItems(fallbackItems);
+        } catch (fallbackError) {
+          console.error('Fallback fetch also failed:', fallbackError);
+        }
       }
     };
     fetchFeaturedItems();
@@ -253,12 +260,11 @@ export function MenuContent() {
     return chefRecommended ? 'Đề xuất từ Bếp trưởng' : 'Thực đơn';
   };
 
-  // Show featured carousel only on initial page without search or category filter
+  // Show featured carousel only when there's no search or category filter
   const showFeaturedCarousel =
     featuredItems.length > 0 &&
     !searchQuery &&
-    !categoryId &&
-    pagination?.page === 1;
+    !categoryId;
 
   return (
     <>

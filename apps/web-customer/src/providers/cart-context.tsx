@@ -7,6 +7,7 @@ export interface CartModifier {
   optionId: string;
   optionName: string;
   priceAdjustment: number;
+  priceAdjustmentType?: 'fixed' | 'percentage';
 }
 
 export interface CartItem {

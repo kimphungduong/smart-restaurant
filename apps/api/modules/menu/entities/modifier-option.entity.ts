@@ -32,6 +32,14 @@ export class ModifierOptionEntity {
   })
   priceAdjustment: number;
 
+  @Column({
+    name: 'price_adjustment_type',
+    type: 'varchar',
+    length: 20,
+    default: 'fixed',
+  })
+  priceAdjustmentType: 'fixed' | 'percentage';
+
   @Column({ name: 'display_order', type: 'int', default: 0 })
   displayOrder: number;
 

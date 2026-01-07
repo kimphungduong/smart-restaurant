@@ -10,6 +10,16 @@ import { QueryGuestMenuDto } from '../dtos/query-guest-menu.dto';
 export class GuestMenuController {
   constructor(private readonly guestMenuService: GuestMenuService) {}
 
+  @Get('featured')
+  async getFeaturedItems(@Query('limit') limit?: string) {
+    const items = await this.guestMenuService.getFeaturedItems(limit ? parseInt(limit, 10) : 5);
+    return {
+      statusCode: 200,
+      data: items,
+      message: 'Success',
+    };
+  }
+
   @Get()
   async getGuestMenu(@Query() query: QueryGuestMenuDto) {
     const result = await this.guestMenuService.getGuestMenu(query);

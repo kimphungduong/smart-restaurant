@@ -41,4 +41,9 @@ export class QueryMenuItemsDto {
   @IsInt()
   @Min(1)
   limit?: number = 10;
+
+  @Expose()
+  @IsOptional()
+  @Type(() => Boolean)
+  isFeatured?: boolean;
 }

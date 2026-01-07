@@ -5,7 +5,7 @@ import { MenuItemEntity, MenuItemStatus } from '../entities/menu-item.entity';
 import { MenuCategoryEntity, CategoryStatus } from '../entities/menu-category.entity';
 import { QueryGuestMenuDto } from '../dtos/query-guest-menu.dto';
 
-interface GuestMenuItem {
+export interface GuestMenuItem {
   id: string;
   name: string;
   description?: string;
@@ -29,6 +29,7 @@ interface GuestMenuItem {
       id: string;
       name: string;
       priceAdjustment: number;
+      priceAdjustmentType: 'fixed' | 'percentage';
     }>;
   }>;
 }
@@ -148,6 +149,7 @@ export class GuestMenuService {
             id: opt.id,
             name: opt.name,
             priceAdjustment: Number(opt.priceAdjustment),
+            priceAdjustmentType: opt.priceAdjustmentType || 'fixed',
           })),
         })),
       };
@@ -163,5 +165,43 @@ export class GuestMenuService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  /**
+   * Get featured items for carousel (items with featuredOrder > 0)
+   */
+  async getFeaturedItems(limit: number = 5): Promise<GuestMenuItem[]> {
+    const items = await this.itemRepo.createQueryBuilder('item')
+      .leftJoinAndSelect('item.category', 'category')
+      .leftJoinAndSelect('item.photos', 'photos')
+      .where('item.isDeleted = :isDeleted', { isDeleted: false })
+      .andWhere('item.status = :status', { status: MenuItemStatus.AVAILABLE })
+      .andWhere('item.featuredOrder IS NOT NULL')
+      .andWhere('item.featuredOrder > 0')
+      .orderBy('item.featuredOrder', 'ASC')
+      .take(limit)
+      .getMany();
+
+    return items.map(item => {
+      const primaryPhoto = item.photos?.find(p => p.isPrimary)?.url
+        || item.photos?.[0]?.url
+        || item.imageUrl;
+
+      return {
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        price: Number(item.price),
+        prepTimeMinutes: item.prepTimeMinutes,
+        status: item.status,
+        isChefRecommended: item.isChefRecommended,
+        primaryPhoto,
+        category: {
+          id: item.category.id,
+          name: item.category.name,
+        },
+        modifierGroups: [],
+      };
+    });
   }
 }

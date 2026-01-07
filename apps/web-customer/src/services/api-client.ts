@@ -297,7 +297,6 @@ class ApiClient {
     return data.data || data;
   }
 
-  // --- GUEST MENU ---
   async getGuestMenu(params?: {
     q?: string;
     categoryId?: string;
@@ -307,6 +306,12 @@ class ApiClient {
     limit?: number;
   }) {
     const { data } = await this.client.get('/menu', { params });
+    return data.data || data;
+  }
+
+  // Get featured items for carousel (admin-configured)
+  async getFeaturedItems(limit: number = 5) {
+    const { data } = await this.client.get('/menu/featured', { params: { limit } });
     return data.data || data;
   }
 
