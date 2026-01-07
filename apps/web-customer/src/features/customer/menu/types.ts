@@ -41,4 +41,4 @@ export interface Pagination {
   totalPages: number;
 }
 
-export type SortOption = 'default' | 'popularity' | 'price_asc' | 'price_desc' | 'name';
+export type SortOption = 'default' | 'popularity' | 'price_asc' | 'price_desc' | 'name' | 'created_at';

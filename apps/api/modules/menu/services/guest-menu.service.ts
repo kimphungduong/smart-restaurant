@@ -104,9 +104,8 @@ export class GuestMenuService {
         qb.orderBy('item.name', 'ASC');
         break;
       case 'popularity':
-        // TODO: Implement popularity counter - for now, order by isChefRecommended first
-        qb.orderBy('item.isChefRecommended', 'DESC')
-          .addOrderBy('item.createdAt', 'DESC');
+        // Sort by total quantity ordered (most ordered first)
+        qb.orderBy('item.totalQuantityOrdered', 'DESC');
         break;
       default:
         qb.orderBy('category.displayOrder', 'ASC')

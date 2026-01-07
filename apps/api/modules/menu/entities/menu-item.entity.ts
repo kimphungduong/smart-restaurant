@@ -60,6 +60,12 @@ export class MenuItemEntity {
   @Column({ name: 'is_deleted', type: 'boolean', default: false })
   isDeleted: boolean;
 
+  @Column({ name: 'popularity_score', type: 'int', default: 0 })
+  popularityScore: number;
+
+  @Column({ name: 'total_quantity_ordered', type: 'int', default: 0 })
+  totalQuantityOrdered: number;
+
   @OneToMany(() => MenuItemPhotoEntity, (photo) => photo.menuItem, { cascade: true })
   photos: MenuItemPhotoEntity[];
 
