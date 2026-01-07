@@ -24,7 +24,7 @@ const RegisterFormSchema = z
 type RegisterFormValues = z.infer<typeof RegisterFormSchema>;
 
 export default function CustomerRegisterPage() {
-  const { setIsAuthenticated } = useAuth();
+  const { setIsAuthenticated, refreshUser } = useAuth();
   const { mutate: register, isPending } = useRegister();
 
   const form = useForm<RegisterFormValues>({
@@ -49,8 +49,8 @@ export default function CustomerRegisterPage() {
     register(
       { variables },
       {
-        onSuccess: () => {
-          setIsAuthenticated(true);
+        onSuccess: async () => {
+          await refreshUser();
         },
       }
     );

@@ -31,7 +31,6 @@ export function GoogleCallbackHandler() {
       {
         onSuccess: () => {
           setIsAuthenticated(true);
-          // GuestGuard will automatically redirect
         },
       }
     );
