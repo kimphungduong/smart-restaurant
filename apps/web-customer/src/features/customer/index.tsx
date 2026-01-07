@@ -9,6 +9,7 @@ export const paths = {
     root: '/customer/auth',
     welcome: '/customer/auth/welcome',
     login: '/customer/auth/login',
+    register: '/customer/auth/register',
   },
   menu: '/customer/menu',
   account: {
@@ -56,6 +57,10 @@ export const Routes = {
         {
           path: paths.auth.login,
           element: LazyPage(() => import('./auth/pages/login')),
+        },
+        {
+          path: paths.auth.register,
+          element: LazyPage(() => import('./auth/pages/register')),
         },
       ],
     },
