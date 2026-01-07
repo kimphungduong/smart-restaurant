@@ -22,8 +22,8 @@ export default function CustomerLoginPage() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(LoginFormSchema),
     defaultValues: {
-      identifier: '',
-      password: '',
+      identifier: 'admin@example.com',
+      password: 'admin12345',
     },
   });
 
