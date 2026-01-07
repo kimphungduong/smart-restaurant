@@ -1,6 +1,8 @@
 import { Navigate } from 'react-router-dom';
+import { GuestGuard } from '@/guards/guest-guard';
 import { NullLayout } from '@/layouts/null-layout';
 import { LazyPage } from '@/routes/lazy-page';
+import { AuthLayout } from './auth/layout/auth-layout';
 
 export const paths = {
   root: '/customer',
@@ -10,6 +12,7 @@ export const paths = {
     welcome: '/customer/auth/welcome',
     login: '/customer/auth/login',
     register: '/customer/auth/register',
+    googleCallback: '/customer/auth/google/callback',
   },
   menu: '/customer/menu',
   account: {
@@ -44,6 +47,11 @@ export const Routes = {
     },
     {
       path: paths.auth.root,
+      element: (
+        <GuestGuard>
+          <AuthLayout />
+        </GuestGuard>
+      ),
       children: [
         {
           index: true,
@@ -61,6 +69,10 @@ export const Routes = {
         {
           path: paths.auth.register,
           element: LazyPage(() => import('./auth/pages/register')),
+        },
+        {
+          path: paths.auth.googleCallback,
+          element: LazyPage(() => import('./auth/pages/google-callback')),
         },
       ],
     },
