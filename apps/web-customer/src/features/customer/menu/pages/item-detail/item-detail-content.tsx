@@ -29,6 +29,7 @@ export function ItemDetailContent() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewStats, setReviewStats] = useState<ReviewStats | null>(null);
   const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Fetch item details
   useEffect(() => {
@@ -37,40 +38,39 @@ export function ItemDetailContent() {
     const fetchItemDetails = async () => {
       try {
         setLoading(true);
-        const response = await apiClient.getGuestMenu({ limit: 100 });
-        const items = response.items || response.data || [];
-        const foundItem = items.find((i: MenuItem) => i.id === itemId);
+        setError(null);
+        
+        // Fetch single item details directly (includes all photos)
+        const fetchedItem = await apiClient.getGuestMenuItem(itemId);
+        setItem(fetchedItem);
 
-        if (foundItem) {
-          setItem(foundItem);
-
-          // Initialize modifiers
-          const initialModifiers: SelectedModifiers = {};
-          if (foundItem.modifierGroups) {
-            foundItem.modifierGroups.forEach((group: ModifierGroup) => {
-              if (group.isRequired && group.options.length > 0 && group.selectionType === 'single') {
-                initialModifiers[group.id] = [group.options[0].id];
-              } else {
-                initialModifiers[group.id] = [];
-              }
-            });
-          }
-          setSelectedModifiers(initialModifiers);
-
-          // Fetch related items
-          if (foundItem.category?.id) {
-            const relatedResponse = await apiClient.getGuestMenu({
-              categoryId: foundItem.category.id,
-              limit: 6,
-            });
-            const related = (relatedResponse.items || relatedResponse.data || [])
-              .filter((i: MenuItem) => i.id !== itemId)
-              .slice(0, 4);
-            setRelatedItems(related);
-          }
+        // Initialize modifiers
+        const initialModifiers: SelectedModifiers = {};
+        if (fetchedItem.modifierGroups) {
+          fetchedItem.modifierGroups.forEach((group: ModifierGroup) => {
+            if (group.isRequired && group.options.length > 0 && group.selectionType === 'single') {
+              initialModifiers[group.id] = [group.options[0].id];
+            } else {
+              initialModifiers[group.id] = [];
+            }
+          });
         }
-      } catch (error) {
-        console.error('Failed to fetch item details:', error);
+        setSelectedModifiers(initialModifiers);
+
+        // Fetch related items
+        if (fetchedItem.category?.id) {
+          const relatedResponse = await apiClient.getGuestMenu({
+            categoryId: fetchedItem.category.id,
+            limit: 6,
+          });
+          const related = (relatedResponse.items || relatedResponse.data || [])
+            .filter((i: MenuItem) => i.id !== itemId)
+            .slice(0, 4);
+          setRelatedItems(related);
+        }
+      } catch (err) {
+        console.error('Error fetching item details:', err);
+        setError('Failed to load item details');
       } finally {
         setLoading(false);
       }
@@ -102,15 +102,19 @@ export function ItemDetailContent() {
   // Get all images for gallery
   const getImages = () => {
     if (!item) return [];
-    const images: string[] = [];
-    if (item.primaryPhoto) images.push(item.primaryPhoto);
-    if (item.photos) {
-      item.photos.forEach(photo => {
-        if (!photo.isPrimary) images.push(photo.url);
-      });
+    
+    if (item.photos && item.photos.length > 0) {
+      return item.photos;
     }
-    if (item.imageUrl && !images.includes(item.imageUrl)) images.push(item.imageUrl);
-    if (images.length === 0) images.push('https://placehold.co/800x600');
+    
+    // Fallback to primary photo or placeholder
+    const images: string[] = [];
+    if (item.primaryPhoto) {
+      images.push(item.primaryPhoto);
+    } else {
+      images.push('https://placehold.co/800x600');
+    }
+    
     return images;
   };
 

@@ -14,6 +14,7 @@ export interface GuestMenuItem {
   status: MenuItemStatus;
   isChefRecommended: boolean;
   primaryPhoto?: string;
+  photos?: string[]; // Added photos array
   category: {
     id: string;
     name: string;
@@ -134,6 +135,7 @@ export class GuestMenuService {
         status: item.status,
         isChefRecommended: item.isChefRecommended,
         primaryPhoto,
+        photos: item.photos?.map(p => p.url) || [],
         category: {
           id: item.category.id,
           name: item.category.name,
@@ -203,5 +205,55 @@ export class GuestMenuService {
         modifierGroups: [],
       };
     });
+  }
+
+  async getGuestMenuItem(id: string): Promise<GuestMenuItem> {
+    const item = await this.itemRepo.createQueryBuilder('item')
+      .leftJoinAndSelect('item.category', 'category')
+      .leftJoinAndSelect('item.photos', 'photos')
+      .leftJoinAndSelect('item.modifierGroups', 'modifierGroups', 'modifierGroups.status = :activeStatus', { activeStatus: 'active' })
+      .leftJoinAndSelect('modifierGroups.options', 'options', 'options.status = :activeStatus', { activeStatus: 'active' })
+      .where('item.id = :id', { id })
+      .andWhere('item.isDeleted = :isDeleted', { isDeleted: false })
+      .andWhere('item.status IN (:...statuses)', { statuses: [MenuItemStatus.AVAILABLE, MenuItemStatus.SOLD_OUT] })
+      .getOne();
+
+    if (!item) {
+      throw new Error(`Menu item with ID ${id} not found`);
+    }
+
+    const primaryPhoto = item.photos?.find(p => p.isPrimary)?.url
+      || item.photos?.[0]?.url
+      || item.imageUrl;
+
+    return {
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      price: Number(item.price),
+      prepTimeMinutes: item.prepTimeMinutes,
+      status: item.status,
+      isChefRecommended: item.isChefRecommended,
+      primaryPhoto,
+      photos: item.photos?.map(p => p.url) || [],
+      category: {
+        id: item.category?.id,
+        name: item.category?.name,
+      },
+      modifierGroups: (item.modifierGroups || []).map(group => ({
+        id: group.id,
+        name: group.name,
+        selectionType: group.selectionType,
+        isRequired: group.isRequired,
+        minSelections: group.minSelections,
+        maxSelections: group.maxSelections,
+        options: (group.options || []).map(opt => ({
+          id: opt.id,
+          name: opt.name,
+          priceAdjustment: Number(opt.priceAdjustment),
+          priceAdjustmentType: opt.priceAdjustmentType || 'fixed',
+        })),
+      })),
+    };
   }
 }

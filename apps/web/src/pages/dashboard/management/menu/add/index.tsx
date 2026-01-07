@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FiHelpCircle, FiInfo, FiSave, FiX } from 'react-icons/fi';
 import { MdRecommend } from 'react-icons/md';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { ContentButton } from '@/components/buttons';
 import CloudinaryUpload from '@/components/cloudinary-upload';
 import { Container } from '@/components/container';
@@ -35,6 +35,8 @@ interface MenuItemFormData {
 export default function MenuItemFormContent() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const stateFromList = (location.state as any)?.viewState;
   const isEditMode = !!id;
 
   const [categories, setCategories] = useState<any[]>([]);
@@ -149,32 +151,29 @@ export default function MenuItemFormContent() {
         savedItemId = createdItem.id;
       }
 
-      // Sync photos to Photos API (Requirement 3.1 & 3.2)
-      // First, get existing photos and remove them if we're in edit mode
-      if (isEditMode && savedItemId) {
+      // Sync photos to Photos API
+      if (savedItemId) {
         try {
+          // Even for new items, we use the diff logic for consistency and robust handling if logic changes
           const existingPhotos = await apiClient.getItemPhotos(savedItemId);
-          // Remove existing photos that are not in current list
-          for (const existingPhoto of existingPhotos) {
-            if (!formData.photos.includes(existingPhoto.url)) {
-              await apiClient.removeItemPhoto(savedItemId, existingPhoto.id);
-            }
-          }
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        } catch (e) {
-          // No existing photos, continue
-        }
-      }
+          const currentPhotoUrls = formData.photos;
 
-      // Add all photos (API will handle duplicates if any)
-      for (let i = 0; i < formData.photos.length; i++) {
-        const photoUrl = formData.photos[i];
-        const isPrimary = i === formData.primaryPhotoIndex;
-        try {
-          await apiClient.addItemPhoto(savedItemId, { url: photoUrl, isPrimary });
+          // 1. Identify photos to DELETE
+          const photosToDelete = existingPhotos.filter((p: any) => !currentPhotoUrls.includes(p.url));
+          for (const photo of photosToDelete) {
+            await apiClient.removeItemPhoto(savedItemId, photo.id);
+          }
+
+          // 2. Identify photos to ADD
+          const existingUrls = existingPhotos.map((p: any) => p.url);
+          const photosToAdd = currentPhotoUrls.filter((url) => !existingUrls.includes(url));
+
+          for (const url of photosToAdd) {
+             const isPrimary = url === currentPhotoUrls[formData.primaryPhotoIndex];
+             await apiClient.addItemPhoto(savedItemId, { url, isPrimary });
+          }
         } catch (e) {
-          // Photo might already exist, ignore error
-          console.warn('Photo add warning:', e);
+          console.warn('Photo sync error:', e);
         }
       }
 
@@ -188,7 +187,12 @@ export default function MenuItemFormContent() {
       }
 
       console.log('DEBUG: Navigating with CategoryID:', payload.categoryId);
-      navigate('/admin/menu', { state: { categoryId: payload.categoryId } });
+      
+      const returnState = stateFromList 
+        ? { viewState: stateFromList, categoryId: payload.categoryId }
+        : { categoryId: payload.categoryId };
+
+      navigate(paths.dashboard.management.menu.list, { state: returnState });
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Lỗi lưu món ăn';
       if (Array.isArray(msg)) {
@@ -242,7 +246,9 @@ export default function MenuItemFormContent() {
         actions={
           <div className="flex gap-2">
             <ContentButton size="sm" icon={FiX}>
-              <Link to={paths.dashboard.management.menu.list}>Hủy bỏ</Link>
+              <Link to={paths.dashboard.management.menu.list} state={stateFromList ? { viewState: stateFromList } : undefined}>
+                Hủy bỏ
+              </Link>
             </ContentButton>
             <ContentButton
               size="sm"
@@ -458,7 +464,7 @@ export default function MenuItemFormContent() {
                             Nhóm Tùy chọn (Modifiers)
                           </label>
                           <Link
-                            to="/admin/menu/modifiers"
+                            to={paths.dashboard.management.modifiers.root}
                             className="text-xs text-primary hover:underline"
                           >
                             Quản lý nhóm →

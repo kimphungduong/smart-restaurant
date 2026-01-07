@@ -104,8 +104,8 @@ export function ModifierSelector({
                 })}
               </div>
             ) : (
-              /* Regular modifier: List layout */
-              <div className="space-y-2">
+              /* Regular modifier: Grid layout (2 columns) */
+              <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
                 {group.options.map(option => {
                   const isSelected = selectedModifiers[group.id]?.includes(option.id) || false;
                   const priceDisplay = formatPriceAdjustment(option, basePrice);

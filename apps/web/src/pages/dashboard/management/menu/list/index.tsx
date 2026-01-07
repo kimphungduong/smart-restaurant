@@ -62,25 +62,38 @@ export default function MenuContent() {
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {
-    const stateCat = (location.state as any)?.categoryId;
-    console.log(
-      'DEBUG: MenuContent Init - Location State:',
-      location.state,
-      'SelectedCat:',
-      stateCat
-    );
-    return stateCat || null;
-  });
-  const [categorySort, setCategorySort] = useState('displayOrder');
+  // State Initialization from Location State (History)
+  const viewState = (location.state as any)?.viewState;
 
-  const [itemFilter, setItemFilter] = useState<{ status: string; search: string; isFeatured: boolean }>({
-     status: '',
-     search: '',
-     isFeatured: false 
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(() => {
+    // Priority: 1. viewState.selectedCategory 2. location.state.categoryId (legacy/direct link) 3. null
+    return viewState?.selectedCategory || (location.state as any)?.categoryId || null;
   });
-  const [itemSort, setItemSort] = useState('createdAt');
-  const [pagination, setPagination] = useState({ page: 1, limit: 12, total: 0, totalPages: 0 });
+  
+  const [categorySort, setCategorySort] = useState(viewState?.categorySort || 'displayOrder');
+
+  const [itemFilter, setItemFilter] = useState<{ status: string; search: string; isFeatured: boolean }>(
+    viewState?.itemFilter || {
+      status: '',
+      search: '',
+      isFeatured: false
+    }
+  );
+  
+  const [itemSort, setItemSort] = useState(viewState?.itemSort || 'createdAt');
+  
+  const [pagination, setPagination] = useState(
+    viewState?.pagination || { page: 1, limit: 12, total: 0, totalPages: 0 }
+  );
+
+  // Helper to get current view state for navigation
+  const getCurrentViewState = () => ({
+    selectedCategory,
+    categorySort,
+    itemFilter,
+    itemSort,
+    pagination,
+  });
 
   const fetchData = async () => {
     try {
@@ -214,7 +227,8 @@ export default function MenuContent() {
                 <div className="flex items-center justify-between px-1">
                   <h3 className="text-[#181411] font-bold ">Danh mục</h3>
                   <Link
-                    to="/admin/menu/categories/new"
+                    to={paths.dashboard.management.menu.add}
+                    state={{ viewState: getCurrentViewState() }}
                     className="size-9 flex items-center justify-center rounded-lg bg-primary text-white hover:bg-[#e0650f] shadow-lg shadow-primary/20"
                   >
                     <FiPlus className="text-xl" />
@@ -250,7 +264,7 @@ export default function MenuContent() {
                       key={cat.id}
                       onClick={() => {
                         setSelectedCategory(cat.id);
-                        setPagination((prev) => ({ ...prev, page: 1 }));
+                        setPagination((prev: any) => ({ ...prev, page: 1 }));
                       }}
                       className={`group relative flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${selectedCategory === cat.id ? 'bg-primary/10 border border-primary/30' : cat.status === 'inactive' ? 'bg-[#f5f2f0] border border-[#e6e2de] opacity-80' : 'bg-white border border-[#e6e2de] hover:shadow-md'}`}
                     >
@@ -289,6 +303,7 @@ export default function MenuContent() {
                         <Link
                           to={`/admin/menu/categories/${cat.id}/edit`}
                           onClick={(e) => e.stopPropagation()}
+                          state={{ viewState: getCurrentViewState() }}
                           className={`p-1.5 rounded-lg ${selectedCategory === cat.id ? 'text-primary hover:bg-primary/20' : 'text-[#8c725f] hover:text-primary hover:bg-primary/10'}`}
                         >
                           <FiEdit2 className="text-lg" />
@@ -317,6 +332,7 @@ export default function MenuContent() {
                     </div>
                     <Link
                       to={paths.dashboard.management.menu.add}
+                      state={{ viewState: getCurrentViewState() }}
                       className="flex h-10 items-center gap-2 rounded-xl bg-primary hover:bg-[#e0650f] px-5 text-white text-sm font-bold shadow-md"
                     >
                       <FiPlus className="text-lg" />
@@ -445,6 +461,7 @@ export default function MenuContent() {
                                 </button>
                                 <Link
                                   to={paths.dashboard.management.menu.edit(item.id)}
+                                  state={{ viewState: getCurrentViewState() }}
                                   className="p-1.5 rounded hover:bg-[#f5f2f0] text-[#8c725f] hover:text-primary"
                                 >
                                   <FiEdit2 className="text-lg" />

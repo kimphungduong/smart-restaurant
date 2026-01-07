@@ -23,7 +23,7 @@ export interface MenuItem {
   price: number;
   primaryPhoto?: string;
   imageUrl?: string;
-  photos?: { id: string; url: string; isPrimary: boolean }[];
+  photos?: string[];
   isChefRecommended?: boolean;
   status: 'available' | 'sold_out' | 'unavailable';
   prepTimeMinutes?: number;

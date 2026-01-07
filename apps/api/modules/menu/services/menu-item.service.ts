@@ -58,6 +58,9 @@ export class MenuItemService {
       const sortColumn = sortBy === 'price' ? 'item.price' : 'item.createdAt';
       queryBuilder.orderBy(sortColumn, sortOrder);
     }
+    
+    // Secondary sort to ensure stability
+    queryBuilder.addOrderBy('item.id', 'DESC');
 
     // Pagination
     const skip = (page - 1) * limit;

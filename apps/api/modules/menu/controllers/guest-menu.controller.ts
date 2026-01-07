@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Query,
+  Param,
 } from '@nestjs/common';
 import { GuestMenuService } from '../services/guest-menu.service';
 import { QueryGuestMenuDto } from '../dtos/query-guest-menu.dto';
@@ -16,6 +17,16 @@ export class GuestMenuController {
     return {
       statusCode: 200,
       data: items,
+      message: 'Success',
+    };
+  }
+
+  @Get(':id')
+  async getGuestMenuItem(@Param('id') id: string) {
+    const item = await this.guestMenuService.getGuestMenuItem(id);
+    return {
+      statusCode: 200,
+      data: item,
       message: 'Success',
     };
   }

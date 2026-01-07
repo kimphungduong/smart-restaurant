@@ -27,10 +27,10 @@ export function CategoryFormContent() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isEditMode && id) {
-      const fetchCategory = async () => {
-        try {
-          setLoading(true);
+    const initData = async () => {
+      try {
+        setLoading(true);
+        if (isEditMode && id) {
           const data = await apiClient.getCategory(id);
           setFormData({
             name: data.name,
@@ -39,14 +39,28 @@ export function CategoryFormContent() {
             isActive: data.status === 'active',
           });
           setNameLength(data.name.length);
-        } catch (err: any) {
-          setError(err.message || 'Không thể tải thông tin danh mục');
-        } finally {
-          setLoading(false);
+        } else if (!isEditMode) {
+          // New Category Mode: Fetch existing categories to determine next displayOrder
+          const categories = await apiClient.getCategories();
+          if (Array.isArray(categories) && categories.length > 0) {
+            const maxOrder = Math.max(...categories.map((c: any) => c.displayOrder || 0));
+            setFormData(prev => ({ ...prev, displayOrder: maxOrder + 1 }));
+          } else {
+             setFormData(prev => ({ ...prev, displayOrder: 0 }));
+          }
         }
-      };
-      fetchCategory();
-    }
+      } catch (err: any) {
+        if (isEditMode) {
+           setError(err.message || 'Không thể tải thông tin danh mục');
+        } else {
+           console.warn('Could not fetch categories for max order calculation', err);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initData();
   }, [isEditMode, id]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -309,6 +309,11 @@ class ApiClient {
     return data.data || data;
   }
 
+  async getGuestMenuItem(id: string) {
+    const { data } = await this.client.get(`/menu/${id}`);
+    return data.data || data;
+  }
+
   // Get featured items for carousel (admin-configured)
   async getFeaturedItems(limit: number = 5) {
     const { data } = await this.client.get('/menu/featured', { params: { limit } });
