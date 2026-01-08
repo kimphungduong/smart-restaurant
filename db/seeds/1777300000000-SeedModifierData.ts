@@ -8,13 +8,15 @@ export class SeedModifierData1777300000000 implements MigrationInterface {
         const existingGroups = await queryRunner.query(`SELECT COUNT(*) as count FROM modifier_groups`);
         
         if (existingGroups[0].count > 0) {
-            console.log('Modifier groups already seeded. Skipping...');
-            return;
+            console.log('Modifier groups already exist. Clearing old data...');
+            await queryRunner.query(`DELETE FROM menu_item_modifier_groups`);
+            await queryRunner.query(`DELETE FROM modifier_options`);
+            await queryRunner.query(`DELETE FROM modifier_groups`);
         }
 
         console.log('Seeding modifier groups and options...');
 
-        // === 1. Kích cỡ (Size) - Single Select, Required ===
+        // === 1. Kích cỡ (Size) - Single Select, Required, PERCENTAGE-BASED ===
         const sizeResult = await queryRunner.query(
             `INSERT INTO modifier_groups (name, selection_type, is_required, min_selections, max_selections, display_order, status)
              VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -24,130 +26,96 @@ export class SeedModifierData1777300000000 implements MigrationInterface {
         const sizeGroupId = sizeResult[0].id;
 
         await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, 'Size S (Nhỏ)', 0, 1, 'active'),
-             ($1, 'Size M (Vừa)', 10000, 2, 'active'),
-             ($1, 'Size L (Lớn)', 20000, 3, 'active')`,
+            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES 
+             ($1, 'Size S (Nhỏ)', 0, 'percentage', 1, 'active'),
+             ($1, 'Size M (Vừa)', 10, 'percentage', 2, 'active'),
+             ($1, 'Size L (Lớn)', 20, 'percentage', 3, 'active')`,
             [sizeGroupId]
         );
 
-        // === 2. Mức đường - Single Select, Required ===
-        const sugarResult = await queryRunner.query(
+        // === 2. Topping Món Ăn (Simplified) - Multiple Select, Optional ===
+        const foodToppingResult = await queryRunner.query(
             `INSERT INTO modifier_groups (name, selection_type, is_required, min_selections, max_selections, display_order, status)
              VALUES ($1, $2, $3, $4, $5, $6, $7)
              RETURNING id`,
-            ['Mức đường', 'single', true, 1, 1, 2, 'active']
+            ['Thêm Topping', 'multiple', false, 0, 5, 2, 'active']
         );
-        const sugarGroupId = sugarResult[0].id;
+        const foodToppingGroupId = foodToppingResult[0].id;
 
         await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, 'Không đường (0%)', 0, 1, 'active'),
-             ($1, 'Ít đường (30%)', 0, 2, 'active'),
-             ($1, 'Nửa đường (50%)', 0, 3, 'active'),
-             ($1, 'Bình thường (100%)', 0, 4, 'active')`,
-            [sugarGroupId]
+            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES 
+             ($1, 'Thêm thịt', 20000, 'fixed', 1, 'active'),
+             ($1, 'Thêm trứng', 5000, 'fixed', 2, 'active'),
+             ($1, 'Thêm bún/mì/cơm', 5000, 'fixed', 3, 'active')`,
+            [foodToppingGroupId]
         );
 
-        // === 3. Mức đá - Single Select, Required ===
-        const iceResult = await queryRunner.query(
+        // === 3. Topping đồ uống - Multiple Select, Optional ===
+        const drinkToppingResult = await queryRunner.query(
             `INSERT INTO modifier_groups (name, selection_type, is_required, min_selections, max_selections, display_order, status)
              VALUES ($1, $2, $3, $4, $5, $6, $7)
              RETURNING id`,
-            ['Mức đá', 'single', true, 1, 1, 3, 'active']
+            ['Topping đồ uống', 'multiple', false, 0, 5, 3, 'active']
         );
-        const iceGroupId = iceResult[0].id;
+        const drinkToppingGroupId = drinkToppingResult[0].id;
 
         await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, 'Không đá', 0, 1, 'active'),
-             ($1, 'Ít đá', 0, 2, 'active'),
-             ($1, 'Bình thường', 0, 3, 'active'),
-             ($1, 'Nhiều đá', 0, 4, 'active')`,
-            [iceGroupId]
+            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES 
+             ($1, 'Trân châu đen', 10000, 'fixed', 1, 'active'),
+             ($1, 'Trân châu trắng', 10000, 'fixed', 2, 'active'),
+             ($1, 'Thạch dừa', 8000, 'fixed', 3, 'active'),
+             ($1, 'Pudding', 12000, 'fixed', 4, 'active'),
+             ($1, 'Kem phô mai', 15000, 'fixed', 5, 'active')`,
+            [drinkToppingGroupId]
         );
 
-        // === 4. Mức cay - Single Select, Optional ===
-        const spicyResult = await queryRunner.query(
-            `INSERT INTO modifier_groups (name, selection_type, is_required, min_selections, max_selections, display_order, status)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
-             RETURNING id`,
-            ['Mức cay', 'single', false, 0, 1, 4, 'active']
-        );
-        const spicyGroupId = spicyResult[0].id;
+        console.log('✅ Seeded modifier groups successfully!');
+        
+        // === Link modifier groups to menu items ===
+        console.log('Linking modifier groups to menu items...');
 
-        await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, 'Không cay', 0, 1, 'active'),
-             ($1, 'Cay nhẹ', 0, 2, 'active'),
-             ($1, 'Cay vừa', 0, 3, 'active'),
-             ($1, 'Cay mạnh 🔥', 0, 4, 'active')`,
-            [spicyGroupId]
-        );
+        // Get all menu items
+        const menuItems = await queryRunner.query(`SELECT id, name FROM menu_items WHERE is_deleted = false`);
+        
+        if (menuItems.length > 0) {
+            // Clear existing links first
+            await queryRunner.query(`DELETE FROM menu_item_modifier_groups`);
 
-        // === 5. Topping (Chọn nhiều) - Multiple Select, Optional, max 5 ===
-        const toppingResult = await queryRunner.query(
-            `INSERT INTO modifier_groups (name, selection_type, is_required, min_selections, max_selections, display_order, status)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
-             RETURNING id`,
-            ['Topping', 'multiple', false, 0, 5, 5, 'active']
-        );
-        const toppingGroupId = toppingResult[0].id;
+            // Link all items to Size and Protein modifiers (common for most dishes)
+            for (const item of menuItems) {
+                const itemName = item.name.toLowerCase();
+                
+                // All items get Size modifier
+                await queryRunner.query(
+                    `INSERT INTO menu_item_modifier_groups (menu_item_id, group_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+                    [item.id, sizeGroupId]
+                );
 
-        await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, 'Trân châu đen', 10000, 1, 'active'),
-             ($1, 'Trân châu trắng', 10000, 2, 'active'),
-             ($1, 'Thạch dừa', 8000, 3, 'active'),
-             ($1, 'Pudding', 12000, 4, 'active'),
-             ($1, 'Kem phô mai', 15000, 5, 'active'),
-             ($1, 'Đào miếng', 12000, 6, 'active')`,
-            [toppingGroupId]
-        );
+                // Food items get Food Topping
+                const isDrink = itemName.includes('trà') || itemName.includes('cà phê') || 
+                               itemName.includes('nước') || itemName.includes('sinh tố') ||
+                               itemName.includes('soda') || itemName.includes('coffee');
 
-        // === 6. Thêm nguyên liệu - Multiple Select, Optional, max 3 ===
-        const extraResult = await queryRunner.query(
-            `INSERT INTO modifier_groups (name, selection_type, is_required, min_selections, max_selections, display_order, status)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
-             RETURNING id`,
-            ['Thêm nguyên liệu', 'multiple', false, 0, 3, 6, 'active']
-        );
-        const extraGroupId = extraResult[0].id;
+                if (!isDrink) {
+                    await queryRunner.query(
+                        `INSERT INTO menu_item_modifier_groups (menu_item_id, group_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+                        [item.id, foodToppingGroupId]
+                    );
+                } else {
+                    // Drinks get Drink Topping
+                    await queryRunner.query(
+                        `INSERT INTO menu_item_modifier_groups (menu_item_id, group_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+                        [item.id, drinkToppingGroupId]
+                    );
+                }
+            }
+            console.log(`✅ Linked modifier groups to ${menuItems.length} menu items!`);
+        }
 
-        await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, 'Thêm thịt bò', 25000, 1, 'active'),
-             ($1, 'Thêm thịt heo', 20000, 2, 'active'),
-             ($1, 'Thêm trứng', 10000, 3, 'active'),
-             ($1, 'Thêm rau', 5000, 4, 'active'),
-             ($1, 'Thêm phô mai', 15000, 5, 'active'),
-             ($1, 'Thêm bacon', 20000, 6, 'active')`,
-            [extraGroupId]
-        );
-
-        // === 7. Số lượng phần ăn kèm - Single Select, Optional, range 1-10 ===
-        const portionResult = await queryRunner.query(
-            `INSERT INTO modifier_groups (name, selection_type, is_required, min_selections, max_selections, display_order, status)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
-             RETURNING id`,
-            ['Số lượng phần', 'single', false, 1, 10, 7, 'active']
-        );
-        const portionGroupId = portionResult[0].id;
-
-        await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, display_order, status) VALUES 
-             ($1, '1 phần', 0, 1, 'active'),
-             ($1, '2 phần', 50000, 2, 'active'),
-             ($1, '3 phần', 100000, 3, 'active'),
-             ($1, '5 phần', 175000, 4, 'active'),
-             ($1, '10 phần', 350000, 5, 'active')`,
-            [portionGroupId]
-        );
-
-        console.log('✅ Seeded 7 modifier groups with options successfully!');
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`DELETE FROM menu_item_modifier_groups`);
         await queryRunner.query(`DELETE FROM modifier_options`);
         await queryRunner.query(`DELETE FROM modifier_groups`);
         console.log('Removed all modifier data');

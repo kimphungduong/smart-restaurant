@@ -127,9 +127,9 @@ export default function CloudinaryUpload({
     <div className={`flex flex-col gap-3 ${className}`}>
       {/* Upload area */}
       <div
-        className={`relative w-full min-h-[120px] bg-[#faf9f8] rounded-xl border-2 border-dashed 
+        className={`relative w-full min-h-[80px] bg-[#faf9f8] rounded-lg border-2 border-dashed 
           ${uploading ? 'border-primary/50 bg-primary/5' : 'border-[#e6e2de] hover:border-primary'} 
-          cursor-pointer flex flex-col items-center justify-center p-4 transition-all`}
+          cursor-pointer flex flex-col items-center justify-center p-3 transition-all`}
         onClick={() => !uploading && fileInputRef.current?.click()}
       >
         {uploading ? (
@@ -145,7 +145,7 @@ export default function CloudinaryUpload({
           </div>
         ) : (
           <>
-            <FiUploadCloud className="text-3xl text-primary mb-2" />
+            <FiUploadCloud className="text-2xl text-primary mb-1" />
             <p className="text-[#181411] font-medium text-sm">
               {value.length > 0 ? 'Thêm ảnh' : 'Kéo thả hoặc nhấn để chọn'}
             </p>
@@ -172,7 +172,7 @@ export default function CloudinaryUpload({
 
       {/* Photo grid */}
       {value.length > 0 && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {value.map((url, index) => (
             <div key={url} className="relative aspect-square group">
               <img

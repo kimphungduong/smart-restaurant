@@ -1,0 +1,214 @@
+import { useEffect, useState } from 'react';
+import { FiSave } from 'react-icons/fi';
+import { apiClient } from '@/services/api-client';
+
+interface CategoryFormData {
+  name: string;
+  description: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+interface CategoryFormProps {
+  initialData?: {
+    id: string;
+    name: string;
+    description?: string;
+    displayOrder: number;
+    status: string;
+  } | null;
+  onSuccess: () => void;
+  onCancel: () => void;
+}
+
+export function CategoryForm({ initialData, onSuccess, onCancel }: CategoryFormProps) {
+  const isEditMode = !!initialData;
+
+  const [formData, setFormData] = useState<CategoryFormData>({
+    name: '',
+    description: '',
+    displayOrder: 0,
+    isActive: true,
+  });
+
+  const [nameLength, setNameLength] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const initData = async () => {
+      try {
+        setLoading(true);
+        if (isEditMode && initialData) {
+          setFormData({
+            name: initialData.name,
+            description: initialData.description || '',
+            displayOrder: initialData.displayOrder,
+            isActive: initialData.status === 'active',
+          });
+          setNameLength(initialData.name.length);
+        } else if (!isEditMode) {
+          // New Category Mode: Fetch existing categories to determine next displayOrder
+          const categories = await apiClient.getCategories();
+          if (Array.isArray(categories) && categories.length > 0) {
+            const maxOrder = Math.max(...categories.map((c: any) => c.displayOrder || 0));
+            setFormData(prev => ({ ...prev, displayOrder: maxOrder + 1 }));
+          } else {
+             setFormData(prev => ({ ...prev, displayOrder: 0 }));
+          }
+        }
+      } catch (err: any) {
+         if (isEditMode) {
+            setError(err.message || 'Không thể tải thông tin danh mục');
+         } else {
+            console.warn('Could not fetch categories for max order calculation', err);
+         }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initData();
+  }, [isEditMode, initialData]);
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setFormData({ ...formData, name: value });
+    setNameLength(value.length);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const payload = {
+        name: formData.name,
+        description: formData.description,
+        displayOrder: formData.displayOrder,
+        status: formData.isActive ? 'active' : 'inactive',
+      };
+
+      if (isEditMode && initialData?.id) {
+        await apiClient.updateCategory(initialData.id, payload);
+      } else {
+        await apiClient.createCategory(payload);
+      }
+      onSuccess();
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || 'Đã xảy ra lỗi khi lưu danh mục';
+      setError(Array.isArray(msg) ? msg[0] : msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
+
+      {/* Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6"
+      >
+        <div className="space-y-6">
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <label className="text-sm font-bold text-[#181411]">
+                Tên danh mục <span className="text-red-500">*</span>
+              </label>
+              <span className="text-xs text-[#8c725f]">{nameLength}/50</span>
+            </div>
+            <input
+              type="text"
+              value={formData.name}
+              onChange={handleNameChange}
+              placeholder="Nhập tên danh mục (2-50 ký tự)"
+              required
+              minLength={2}
+              maxLength={50}
+              className="w-full px-4 py-3 rounded-lg border border-[#e6e2de] text-[#181411] placeholder:text-gray-400 focus:border-primary focus:ring-1 focus:ring-primary text-sm"
+            />
+            <p className="text-[10px] text-[#8c725f] mt-1">Tên phải duy nhất trong hệ thống.</p>
+          </div>
+
+          <div>
+            <label className="text-sm font-bold text-[#181411] mb-2 block">
+              Mô tả <span className="text-[#8c725f] font-normal">(Tùy chọn)</span>
+            </label>
+            <textarea
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="Mô tả ngắn gọn về nhóm món ăn này..."
+              rows={3}
+              className="w-full px-4 py-3 rounded-lg border border-[#e6e2de] text-[#181411] placeholder:text-gray-400 focus:border-primary focus:ring-1 focus:ring-primary text-sm resize-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="text-sm font-bold text-[#181411] mb-2 block">
+                Thứ tự hiển thị
+              </label>
+              <input
+                type="number"
+                value={formData.displayOrder}
+                onChange={(e) =>
+                  setFormData({ ...formData, displayOrder: Number(e.target.value) })
+                }
+                min={0}
+                className="w-full px-4 py-3 rounded-lg border border-[#e6e2de] text-[#181411] focus:border-primary focus:ring-1 focus:ring-primary text-sm"
+              />
+              <p className="text-[10px] text-[#8c725f] mt-1">Số nhỏ hơn hiển thị trước.</p>
+            </div>
+            <div>
+              <label className="text-sm font-bold text-[#181411] mb-2 block">Trạng thái</label>
+              <div className="flex items-center gap-3 h-[50px]">
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isActive}
+                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-12 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                  <span className="ml-3 text-sm font-medium text-[#181411]">
+                    {formData.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-[#f0eeeb]">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-[#181411] font-semibold text-sm hover:bg-gray-100 text-center"
+          >
+            Hủy bỏ
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-[#e0650f] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+            ) : (
+              <FiSave className="text-lg" />
+            )}
+            Lưu Danh mục
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

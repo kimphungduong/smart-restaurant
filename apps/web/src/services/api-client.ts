@@ -80,6 +80,7 @@ class ApiClient {
     sortOrder?: string;
     page?: number;
     limit?: number;
+    isFeatured?: boolean;
   }) {
     const { data } = await this.client.get('/admin/menu/items', { params: filters });
     return data; // Return full response for pagination
@@ -108,6 +109,11 @@ class ApiClient {
   async deleteMenuItem(id: string) {
     const { data } = await this.client.delete(`/admin/menu/items/${id}`);
     return data;
+  }
+
+  async setFeaturedOrder(id: string, featuredOrder: number | null) {
+    const { data } = await this.client.patch(`/admin/menu/items/${id}/featured`, { featuredOrder });
+    return data.data || data;
   }
 
   // --- TABLES ---

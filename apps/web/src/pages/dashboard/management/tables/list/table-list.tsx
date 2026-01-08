@@ -103,8 +103,6 @@ export function TablesList() {
 
   return (
     <Container
-      title="Tổng quan Bàn & Khu vực"
-      description="Quản lý danh sách bàn, trạng thái hoạt động và mã QR"
       actions={
         <div className="flex gap-3">
           <ContentButton
@@ -127,9 +125,9 @@ export function TablesList() {
         <div className="flex-1 flex flex-col">
           {/* Content */}
           <div>
-            <div className="mx-auto max-w-300 flex flex-col gap-6">
+            <div className="mx-auto max-w-400 flex flex-col">
               {/* Filters */}
-              <div className="flex flex-col gap-4 bg-white dark:bg-[#1a1613] p-4   border border-[#f0eeeb] dark:border-[#332d29]">
+              <div className="flex flex-col gap-4 bg-white dark:bg-[#1a1613] p-4 border border-[#f0eeeb] dark:border-[#332d29]">
                 {/* Location Tabs */}
                 <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
                   <button
@@ -250,7 +248,7 @@ export function TablesList() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mx-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
                   {filteredTables.map((table) => (
                     <TableCard
                       key={table.id}

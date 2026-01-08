@@ -27,7 +27,6 @@ export const paths = {
       categories: {
         root: '/dashboard/management/categories',
         list: '/dashboard/management/categories/list',
-        add: '/dashboard/management/categories/add',
       },
       tables: {
         root: '/dashboard/management/tables',
