@@ -11,11 +11,14 @@ export const paths = {
     googleCallback: '/auth/google/callback',
   },
 
+  staff: {
+    waiter: '/staff/waiter',
+    kitchen: '/staff/kitchen',
+  },
+
   dashboard: {
     root: '/dashboard',
     home: '/dashboard/home',
-    waiter: '/dashboard/waiter',
-    kitchen: '/dashboard/kitchen',
     management: {
       root: '/dashboard/management',
       users: {

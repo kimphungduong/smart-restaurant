@@ -40,6 +40,14 @@ const router = createBrowserRouter([
     ],
   },
   {
+    path: paths.staff.waiter,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter'))}</AuthGuard>,
+  },
+  {
+    path: paths.staff.kitchen,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/kitchen'))}</AuthGuard>,
+  },
+  {
     path: paths.account.root,
     element: (
       <AuthGuard>
@@ -73,14 +81,6 @@ const router = createBrowserRouter([
       {
         path: paths.dashboard.home,
         element: LazyPage(() => import('@/pages/dashboard/home')),
-      },
-      {
-        path: paths.dashboard.waiter,
-        element: LazyPage(() => import('@/pages/dashboard/waiter')),
-      },
-      {
-        path: paths.dashboard.kitchen,
-        element: LazyPage(() => import('@/pages/dashboard/kitchen')),
       },
       {
         path: paths.dashboard.management.root,
