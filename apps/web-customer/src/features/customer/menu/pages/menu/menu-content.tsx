@@ -106,7 +106,9 @@ export function MenuContent() {
     const fetchCategories = async () => {
       try {
         const data = await apiClient.getCategories();
-        setCategories(data || []);
+        // Only show active categories to customers
+        const activeCategories = (data || []).filter((c: Category) => c.status === 'active');
+        setCategories(activeCategories);
       } catch (error) {
         console.error('Failed to fetch categories:', error);
       }

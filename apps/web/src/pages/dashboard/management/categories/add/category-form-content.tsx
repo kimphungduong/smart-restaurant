@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FiAlertTriangle, FiSave, FiX } from 'react-icons/fi';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { paths } from '@/routes';
 import { apiClient } from '@/services/api-client';
 
 interface CategoryFormData {
@@ -87,7 +88,7 @@ export function CategoryFormContent() {
       } else {
         await apiClient.createCategory(payload);
       }
-      navigate('/admin/menu');
+      navigate(paths.dashboard.management.categories.list);
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Đã xảy ra lỗi khi lưu danh mục';
       setError(Array.isArray(msg) ? msg[0] : msg);
@@ -117,7 +118,7 @@ export function CategoryFormContent() {
           <div className="px-5 py-4 border-b border-[#f0eeeb] flex justify-between items-center">
             <h3 className="text-lg font-bold text-[#181411]">Tạo Danh mục mới</h3>
             <Link
-              to="/admin/menu"
+              to={paths.dashboard.management.categories.list}
               className="text-[#8c725f] hover:text-[#181411] p-2 rounded-lg hover:bg-gray-100"
             >
               <FiX className="text-lg" />
@@ -208,7 +209,7 @@ export function CategoryFormContent() {
 
           <div className="px-5 py-4 bg-gray-50 border-t border-[#e6e2de] flex flex-col sm:flex-row items-center justify-end gap-3">
             <Link
-              to="/admin/menu"
+              to={paths.dashboard.management.categories.list}
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-[#181411] font-semibold text-sm hover:bg-gray-100 text-center"
             >
               Hủy bỏ

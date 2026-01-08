@@ -3,6 +3,7 @@ export interface Category {
   name: string;
   description: string;
   displayOrder: number;
+  status?: 'active' | 'inactive';
 }
 
 export interface MenuItem {

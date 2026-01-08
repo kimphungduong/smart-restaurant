@@ -116,10 +116,7 @@ const router = createBrowserRouter([
                 path: paths.dashboard.management.categories.list,
                 element: LazyPage(() => import('@/pages/dashboard/management/categories/list')),
               },
-              {
-                path: paths.dashboard.management.categories.add,
-                element: LazyPage(() => import('@/pages/dashboard/management/categories/add')),
-              },
+
             ],
           },
           {

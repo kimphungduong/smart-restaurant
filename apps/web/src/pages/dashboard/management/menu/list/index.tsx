@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CiSettings } from 'react-icons/ci';
 import {
   FiChevronLeft,
   FiChevronRight,
-  FiClock,
   FiEdit2,
   FiFilter,
   FiGrid,
@@ -12,9 +10,7 @@ import {
   FiStar,
   FiTrash2,
 } from 'react-icons/fi';
-import { MdDragIndicator, MdOutlineRemoveRedEye } from 'react-icons/md';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ContentButton } from '@/components/buttons';
+import { Link, useLocation } from 'react-router-dom';
 import { Container } from '@/components/container';
 import { Page } from '@/components/page';
 import { PageHeader } from '@/components/page-header';
@@ -55,8 +51,16 @@ const getStatusBadge = (status: string) => {
   }
 };
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
 export default function MenuContent() {
-  const navigate = useNavigate();
+
   const location = useLocation();
   const [categories, setCategories] = useState<any[]>([]);
   const [menuItems, setMenuItems] = useState<any[]>([]);
@@ -74,16 +78,16 @@ export default function MenuContent() {
 
   const [itemFilter, setItemFilter] = useState<{ status: string; search: string; isFeatured: boolean }>(
     viewState?.itemFilter || {
-      status: '',
+      status: 'all', // Changed default from '' to 'all' for Select compatibility
       search: '',
       isFeatured: false
     }
   );
   
-  const [itemSort, setItemSort] = useState(viewState?.itemSort || 'createdAt');
+  const [itemSort, setItemSort] = useState(viewState?.itemSort || 'createdAt:DESC');
   
   const [pagination, setPagination] = useState(
-    viewState?.pagination || { page: 1, limit: 12, total: 0, totalPages: 0 }
+    viewState?.pagination || { page: 1, limit: 8, total: 0, totalPages: 0 }
   );
 
   // Helper to get current view state for navigation
@@ -98,22 +102,34 @@ export default function MenuContent() {
   const fetchData = async () => {
     try {
       setLoading(true);
+      const [sortBy, sortOrder] = itemSort.split(':');
+      
       const [catsData, itemsData] = await Promise.all([
         apiClient.getCategories(categorySort, 'ASC'),
         apiClient.getMenuItems({
           search: itemFilter.search,
           categoryId: selectedCategory || undefined,
-          status: itemFilter.status || undefined,
+          status: itemFilter.status === 'all' ? undefined : itemFilter.status,
           isFeatured: itemFilter.isFeatured || undefined,
-          sortBy: itemSort,
-          sortOrder: 'DESC',
+          sortBy: sortBy || 'createdAt',
+          sortOrder: (sortOrder as 'ASC' | 'DESC') || 'DESC',
           page: pagination.page,
           limit: pagination.limit,
         }),
       ]);
 
       if (itemsData) {
-        setCategories(catsData || []);
+        // Sort categories client-side for proper Vietnamese locale sorting
+        let sortedCats = [...(catsData || [])];
+        if (categorySort === 'name') {
+          sortedCats.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+        } else if (categorySort === 'createdAt') {
+          sortedCats.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        } else {
+          // displayOrder - keep original order or sort by displayOrder field
+          sortedCats.sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+        }
+        setCategories(sortedCats);
         setMenuItems(itemsData.data || []);
         setPagination(itemsData.pagination || { page: 1, limit: 12, total: 0, totalPages: 0 });
       }
@@ -129,21 +145,7 @@ export default function MenuContent() {
     fetchData();
   }, [selectedCategory, categorySort, itemFilter, itemSort, pagination?.page]);
 
-  const handleToggleCategoryStatus = async (id: string, currentStatus: string) => {
-    try {
-      if (currentStatus === 'active') {
-        if (!confirm('Bạn có chắc muốn NGƯNG HOẠT ĐỘNG danh mục này?')) return;
-        await apiClient.updateCategoryStatus(id, 'inactive');
-      } else {
-        if (!confirm('Bạn có chắc muốn KÍCH HOẠT LẠI danh mục này?')) return;
-        await apiClient.updateCategoryStatus(id, 'active');
-      }
-      fetchData();
-    } catch (error: any) {
-      const msg = error.response?.data?.message || error.message;
-      alert('Lỗi: ' + (typeof msg === 'object' ? JSON.stringify(msg) : msg));
-    }
-  };
+
 
   const handleDeleteItem = async (id: string) => {
     if (!confirm('Bạn có chắc muốn xóa món ăn này?')) return;
@@ -158,99 +160,86 @@ export default function MenuContent() {
 
   const handleToggleFeatured = async (item: any) => {
     try {
-      // Count currently featured items
-      const currentFeaturedCount = menuItems.filter(i => i.featuredOrder).length;
+      // Count currently featured items from the full list (or at least valid ones if possible)
+      // Since we paginate, we might not have all items. 
+      // Ideally backend handles this check, but frontend check is nice.
+      // We'll trust backend to error if full, or we check local unique counts if we have 'em.
+      // For now, let's restore the previous logic but keep it robust.
       
-      let newFeaturedOrder: number | null = null;
-
       if (item.featuredOrder) {
         // Remove from carousel
         await apiClient.setFeaturedOrder(item.id, null);
-        newFeaturedOrder = null;
       } else {
-        // Add to carousel (assign next available order 1-5)
-        if (currentFeaturedCount >= 5) {
-          alert('Carousel đã đủ 5 món. Vui lòng bỏ bớt trước khi thêm mới.');
-          return;
+        // Add to carousel - Check GLOBAL count first
+        const featuredItemsRes = await apiClient.getMenuItems({ isFeatured: true, limit: 100 });
+        const featuredItems = featuredItemsRes.data || [];
+        
+        if (featuredItems.length >= 5) {
+             alert('Carousel chỉ được tối đa 5 món. Vui lòng bỏ bớt trước khi thêm mới.');
+             return;
         }
-        newFeaturedOrder = currentFeaturedCount + 1;
-        await apiClient.setFeaturedOrder(item.id, newFeaturedOrder);
+
+        // Calculate next order: Max existing order + 1
+        const maxOrder = featuredItems.reduce((max: number, i: any) => Math.max(max, i.featuredOrder || 0), 0);
+        await apiClient.setFeaturedOrder(item.id, maxOrder + 1);
       }
-      
-      // Optimistic Update: Update state locally without reloading entire list
-      setMenuItems(prevItems => 
-        prevItems.map(i => 
-          i.id === item.id ? { ...i, featuredOrder: newFeaturedOrder } : i
-        )
-      );
-    } catch (error: any) {
-      const msg = error.response?.data?.message || error.message;
-      alert('Lỗi cập nhật carousel: ' + (typeof msg === 'object' ? JSON.stringify(msg) : msg));
-      // Revert/Reload if error
+
       fetchData();
-
-
+    } catch (error: any) {
+       console.error('Failed to toggle featured', error);
+       alert(error.response?.data?.message || 'Lỗi cập nhật carousel');
     }
   };
+  
+  // Handlers for Select onValueChange
+  const handleCategorySortChange = (value: string) => {
+      setCategorySort(value);
+  }
+
+  const handleStatusFilterChange = (value: string) => {
+    setItemFilter({ ...itemFilter, status: value });
+    setPagination({ ...pagination, page: 1 });
+  }
+
+  const handleItemSortChange = (value: string) => {
+      setItemSort(value);
+  }
 
   return (
     <Page title="Menu Management">
       <PageHeader breadcrumbs={breadcrumbs} title="Menu Management" />
       <Container
-        title="Quan lý Danh mục & Món ăn"
-        description="Quản lý và theo dõi danh mục và món ăn"
         className="border-0 shadow-none"
         withBorder={false}
-        actions={
-          <div className="flex gap-3">
-            <ContentButton onClick={() => navigate(paths.dashboard.management.modifiers.root)}>
-              <CiSettings className="text-lg" />
-              <span className="hidden sm:inline">Tùy chọn</span>
-            </ContentButton>
-            <ContentButton>
-              <MdOutlineRemoveRedEye className="text-lg" />
-              <span className="hidden sm:inline">Xem khách</span>
-            </ContentButton>
-            <ContentButton>
-              <FiClock className="text-lg" />
-              <span className="hidden sm:inline">Lịch sử</span>
-            </ContentButton>
-          </div>
-        }
       >
-        <div className="p-4">
+        <div>
           <div className="mx-auto max-w-350 flex flex-col gap-6 h-full">
             {/* Two-column Layout */}
             <div className="flex gap-6 flex-1 min-h-0">
-              {/* Categories Sidebar */}
-              <div className="w-[320px] flex flex-col gap-4 shrink-0">
+              {/* Categories Sidebar - Filter Only */}
+              <div className="w-[280px] flex flex-col gap-4 shrink-0">
                 <div className="flex items-center justify-between px-1">
-                  <h3 className="text-[#181411] font-bold ">Danh mục</h3>
-                  <Link
-                    to={paths.dashboard.management.menu.add}
-                    state={{ viewState: getCurrentViewState() }}
-                    className="size-9 flex items-center justify-center rounded-lg bg-primary text-white hover:bg-[#e0650f] shadow-lg shadow-primary/20"
-                  >
-                    <FiPlus className="text-xl" />
-                  </Link>
+                  <h3 className="text-[#181411] font-bold">Lọc theo danh mục</h3>
                 </div>
-                <select
-                  value={categorySort}
-                  onChange={(e) => setCategorySort(e.target.value)}
-                  className="w-full bg-white text-[#181411] text-xs font-medium border border-[#e6e2de] rounded-lg h-9 px-3 focus:ring-1 focus:ring-primary"
-                >
-                  <option value="displayOrder">Thứ tự hiển thị</option>
-                  <option value="name">Tên (A-Z)</option>
-                  <option value="createdAt">Ngày tạo</option>
-                </select>
+                
+                <Select value={categorySort} onValueChange={handleCategorySortChange}>
+                  <SelectTrigger className="w-full bg-white border-[#e6e2de] h-10">
+                    <SelectValue placeholder="Sắp xếp danh mục" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="displayOrder">Thứ tự hiển thị</SelectItem>
+                    <SelectItem value="name">Tên (A-Z)</SelectItem>
+                    <SelectItem value="createdAt">Ngày tạo</SelectItem>
+                  </SelectContent>
+                </Select>
 
-                <div className="flex-1 overflow-y-auto flex flex-col gap-3 pb-4">
+                <div className="flex flex-col gap-2 max-h-[580px] overflow-y-auto border border-[#e6e2de] rounded-xl p-2 pb-6">
                   <div
                     onClick={() => {
                       setSelectedCategory(null);
-                      setPagination((prev) => ({ ...prev, page: 1 }));
+                      setPagination((prev: any) => ({ ...prev, page: 1 }));
                     }}
-                    className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${!selectedCategory ? 'bg-primary/10 border border-primary/30' : 'bg-white border border-[#e6e2de]'}`}
+                    className={`flex items-center p-3 rounded-xl cursor-pointer transition-all ${!selectedCategory ? 'bg-primary/10 border border-primary/30' : 'bg-white border border-[#e6e2de] hover:bg-[#f5f2f0]'}`}
                   >
                     <span
                       className={`font-bold text-sm ${!selectedCategory ? 'text-[#181411]' : 'text-[#5c4d42]'}`}
@@ -266,49 +255,26 @@ export default function MenuContent() {
                         setSelectedCategory(cat.id);
                         setPagination((prev: any) => ({ ...prev, page: 1 }));
                       }}
-                      className={`group relative flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${selectedCategory === cat.id ? 'bg-primary/10 border border-primary/30' : cat.status === 'inactive' ? 'bg-[#f5f2f0] border border-[#e6e2de] opacity-80' : 'bg-white border border-[#e6e2de] hover:shadow-md'}`}
+                      className={`group relative flex items-center p-3 rounded-xl cursor-pointer transition-all ${selectedCategory === cat.id ? 'bg-primary/10 border border-primary/30' : cat.status === 'inactive' ? 'bg-[#f5f2f0] border border-[#e6e2de] opacity-60' : 'bg-white border border-[#e6e2de] hover:bg-[#f5f2f0]'}`}
                     >
                       {selectedCategory === cat.id && (
                         <div className="absolute inset-y-0 left-0 w-1 bg-primary rounded-l-xl"></div>
                       )}
                       <div className="flex items-center gap-3 pl-2 flex-1">
-                        <MdDragIndicator
-                          className={`text-xl ${selectedCategory === cat.id ? 'text-primary' : 'text-[#d1ccc7]'}`}
-                        />
                         <div className="flex flex-col">
                           <span
                             className={`font-bold text-sm ${selectedCategory === cat.id ? 'text-[#181411]' : 'text-[#5c4d42]'}`}
                           >
                             {cat.name}
                           </span>
-                          <div className="flex items-center gap-2 mt-1">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleToggleCategoryStatus(cat.id, cat.status);
-                              }}
-                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer hover:opacity-80 transition-opacity ${cat.status === 'active' ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20' : 'bg-gray-200 text-gray-500 border border-gray-300'}`}
-                              title="Bấm để đổi trạng thái"
-                            >
-                              <span
-                                className={`size-1.5 rounded-full ${cat.status === 'active' ? 'bg-emerald-500' : 'bg-gray-400'}`}
-                              ></span>{' '}
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className={`inline-flex items-center gap-1 text-[10px] font-medium ${cat.status === 'active' ? 'text-emerald-600' : 'text-gray-400'}`}>
+                              <span className={`size-1.5 rounded-full ${cat.status === 'active' ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
                               {cat.status === 'active' ? 'Active' : 'Inactive'}
-                            </button>
-                            <span className="text-[#8c725f] text-[10px]">{cat.itemCount} món</span>
+                            </span>
+                            <span className="text-[#8c725f] text-[10px]">• {cat.itemCount} món</span>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <Link
-                          to={`/admin/menu/categories/${cat.id}/edit`}
-                          onClick={(e) => e.stopPropagation()}
-                          state={{ viewState: getCurrentViewState() }}
-                          className={`p-1.5 rounded-lg ${selectedCategory === cat.id ? 'text-primary hover:bg-primary/20' : 'text-[#8c725f] hover:text-primary hover:bg-primary/10'}`}
-                        >
-                          <FiEdit2 className="text-lg" />
-                        </Link>
-                        {/* Trash button removed per user request */}
                       </div>
                     </div>
                   ))}
@@ -339,52 +305,58 @@ export default function MenuContent() {
                       Thêm Món ăn
                     </Link>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2">
-                      <FiFilter className="text-[#a89888]" />
-                      <span className="text-[#8c725f] text-sm font-medium">Lọc:</span>
-                    </div>
-                    {/* Removed Global Category Filter as Sidebar handles it */}
-                    <select
-                      value={itemFilter.status}
-                      onChange={(e) => {
-                        setItemFilter({ ...itemFilter, status: e.target.value });
-                        setPagination({ ...pagination, page: 1 });
-                      }}
-                      className="h-9 bg-white border border-[#e6e2de] rounded-lg px-3 text-xs text-[#181411] focus:border-primary"
-                    >
-                      <option value="">Tất cả trạng thái</option>
-                      <option value="available">Available</option>
-                      <option value="sold_out">Sold out</option>
-                      <option value="unavailable">Unavailable</option>
-                    </select>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        <FiFilter className="text-[#a89888]" />
+                        <span className="text-[#8c725f] text-sm font-medium">Lọc:</span>
+                      </div>
+                      
+                      <div className="w-[160px]">
+                          <Select value={itemFilter.status} onValueChange={handleStatusFilterChange}>
+                            <SelectTrigger className="h-9 bg-white border border-[#e6e2de]">
+                              <SelectValue placeholder="Trạng thái" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                              <SelectItem value="available">Available</SelectItem>
+                              <SelectItem value="sold_out">Sold out</SelectItem>
+                              <SelectItem value="unavailable">Unavailable</SelectItem>
+                            </SelectContent>
+                          </Select>
+                      </div>
 
-                    <button
-                      onClick={() => {
-                        setItemFilter({ ...itemFilter, isFeatured: !itemFilter.isFeatured });
-                        setPagination({ ...pagination, page: 1 });
-                      }}
-                      className={`h-9 px-4 rounded-lg text-xs font-bold transition-colors border ${
-                        itemFilter.isFeatured
-                          ? 'bg-primary text-white border-primary'
-                          : 'bg-white text-[#8c725f] border-[#e6e2de] hover:bg-[#f5f2f0]'
-                      }`}
-                    >
-                      Carousel Only
-                    </button>
-
-                    <div className="flex items-center gap-2 md:ml-auto">
-                      <span className="text-[#8c725f] text-sm font-medium">Xếp:</span>
-                      <select
-                        value={itemSort}
-                        onChange={(e) => setItemSort(e.target.value)}
-                        className="h-9 bg-white border border-[#e6e2de] rounded-lg px-3 text-xs text-[#181411] focus:border-primary"
+                      <button
+                        onClick={() => {
+                          setItemFilter({ ...itemFilter, isFeatured: !itemFilter.isFeatured });
+                          setPagination({ ...pagination, page: 1 });
+                        }}
+                        className={`h-9 px-4 rounded-lg text-xs font-bold transition-colors border ${
+                          itemFilter.isFeatured
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-white text-[#8c725f] border-[#e6e2de] hover:bg-[#f5f2f0]'
+                        }`}
                       >
-                        <option value="createdAt">Mới nhất</option>
-                        <option value="price">Giá</option>
-                        <option value="name">Tên</option>
-                      </select>
+                        Carousel Only
+                      </button>
                     </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#8c725f] text-sm font-medium">Xếp:</span>
+                      <Select value={itemSort} onValueChange={handleItemSortChange}>
+                        <SelectTrigger className="h-9 min-w-[140px] bg-white border border-[#e6e2de]">
+                          <SelectValue placeholder="Sắp xếp" />
+                        </SelectTrigger>
+                          <SelectContent align="end">
+                            <SelectItem value="createdAt:DESC">Mới nhất</SelectItem>
+                            <SelectItem value="createdAt:ASC">Cũ nhất</SelectItem>
+                            <SelectItem value="name:ASC">Tên (A-Z)</SelectItem>
+                            <SelectItem value="name:DESC">Tên (Z-A)</SelectItem>
+                            <SelectItem value="price:ASC">Giá (Thấp - Cao)</SelectItem>
+                            <SelectItem value="price:DESC">Giá (Cao - Thấp)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                   </div>
                 </div>
 
