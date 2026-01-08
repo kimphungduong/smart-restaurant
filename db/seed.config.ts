@@ -1,17 +1,15 @@
-import * as dotenv from 'dotenv';
-import * as path from 'path';
-dotenv.config({ path: path.join(process.cwd(), 'apps/api/.env') });
-// import * as config from 'config';
+import * as config from 'config';
+
 import { DataSource, DataSourceOptions } from 'typeorm';
 
 const dataSourceOptions: DataSourceOptions = {
-  type: 'postgres',
-  host: process.env.CORE_DATABASE_HOST || 'localhost',
-  port: parseInt(process.env.CORE_DATABASE_PORT || '5432', 10),
-  username: process.env.CORE_DATABASE_USERNAME || 'postgres',
-  password: process.env.CORE_DATABASE_PASSWORD || 'postgres',
-  database: process.env.CORE_DATABASE_DB_NAME || 'postgres',
-  ssl: true,
+  type: config.get('database.type') as any,
+  host: config.get('database.host') as string,
+  port: config.get('database.port') as number,
+  username: config.get('database.username') as string,
+  password: config.get('database.password') as string,
+  database: config.get('database.dbName') as string,
+  ssl: { rejectUnauthorized: false },
   entities: ['apps/api/**/*.entity{.ts,.js}'],
   migrations: ['db/seeds/*{.ts,.js}'],
   migrationsTableName: 'seeds',
