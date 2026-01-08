@@ -12,7 +12,7 @@ export function RelatedItems({ items }: RelatedItemsProps) {
   if (items.length === 0) return null;
 
   return (
-    <div className="border-t border-gray-100 px-4 py-8 sm:px-6 dark:border-gray-800">
+    <div className="border-t border-gray-100 py-8 dark:border-gray-800">
       <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">Món liên quan</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {items.map(item => (

@@ -5,12 +5,12 @@ import {
   FiEdit2,
   FiFilter,
   FiGrid,
-  FiPlus,
   FiSearch,
   FiStar,
   FiTrash2,
 } from 'react-icons/fi';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AddButton } from '@/components/buttons';
 import { Container } from '@/components/container';
 import { Page } from '@/components/page';
 import { PageHeader } from '@/components/page-header';
@@ -60,7 +60,7 @@ import {
 } from '@/components/ui/select';
 
 export default function MenuContent() {
-
+  const navigate = useNavigate();
   const location = useLocation();
   const [categories, setCategories] = useState<any[]>([]);
   const [menuItems, setMenuItems] = useState<any[]>([]);
@@ -296,14 +296,12 @@ export default function MenuContent() {
                         className="h-10 w-full bg-[#f5f2f0] border border-[#e6e2de] rounded-lg pl-10 pr-4 text-sm text-[#181411] focus:border-primary focus:ring-1 focus:ring-primary"
                       />
                     </div>
-                    <Link
-                      to={paths.dashboard.management.menu.add}
-                      state={{ viewState: getCurrentViewState() }}
-                      className="flex h-10 items-center gap-2 rounded-xl bg-primary hover:bg-[#e0650f] px-5 text-white text-sm font-bold shadow-md"
+                    <AddButton
+                      onClick={() => navigate(paths.dashboard.management.menu.add, { state: { viewState: getCurrentViewState() } })}
+                      className="h-9 px-5 bg-primary hover:bg-[#e0650f] text-white border-none shadow-md gap-2"
                     >
-                      <FiPlus className="text-lg" />
                       Thêm Món ăn
-                    </Link>
+                    </AddButton>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-3">
