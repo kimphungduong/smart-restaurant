@@ -10,6 +10,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+
 import { MenuCategoryEntity } from './menu-category.entity';
 import { MenuItemPhotoEntity } from './menu-item-photo.entity';
 import { ModifierGroupEntity } from './modifier-group.entity';
@@ -28,7 +29,7 @@ export class MenuItemEntity {
   @Column({ name: 'category_id', type: 'uuid', update: false })
   categoryId: string;
 
-  @ManyToOne(() => MenuCategoryEntity, (category) => category.items)
+  @ManyToOne(() => MenuCategoryEntity, category => category.items)
   @JoinColumn({ name: 'category_id' })
   category: MenuCategoryEntity;
 
@@ -70,10 +71,10 @@ export class MenuItemEntity {
   @Column({ name: 'total_quantity_ordered', type: 'int', default: 0 })
   totalQuantityOrdered: number;
 
-  @OneToMany(() => MenuItemPhotoEntity, (photo) => photo.menuItem, { cascade: true })
+  @OneToMany(() => MenuItemPhotoEntity, photo => photo.menuItem, { cascade: true })
   photos: MenuItemPhotoEntity[];
 
-  @ManyToMany(() => ModifierGroupEntity, (group) => group.menuItems)
+  @ManyToMany(() => ModifierGroupEntity, group => group.menuItems)
   @JoinTable({
     name: 'menu_item_modifier_groups',
     joinColumn: { name: 'menu_item_id', referencedColumnName: 'id' },
@@ -87,4 +88,3 @@ export class MenuItemEntity {
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
   updatedAt: Date;
 }
-
