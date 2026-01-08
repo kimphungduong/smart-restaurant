@@ -2,12 +2,12 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '@/services/api-client';
 import { useTableSession } from '@/providers/table-session-context';
-import { useCart } from '@/providers/cart-context';
 import { paths } from '@/features/customer';
 import { MenuHeader } from './components/menu-header';
-import { MenuFilters } from './components/menu-filters';
-import { MenuHero } from './components/menu-hero';
+import { FeaturedCarousel } from './components/featured-carousel';
+import { CategoryTabs } from './components/category-tabs';
 import { MenuGrid } from './components/menu-grid';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Category, MenuItem, Pagination, SortOption } from '../../types';
 
 // Debounce hook
@@ -33,7 +33,6 @@ export function MenuContent() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { session, verifyAndSetTableSession } = useTableSession();
-  const { totalItems } = useCart();
 
   // QR Token verification on mount
   useEffect(() => {
@@ -60,6 +59,7 @@ export function MenuContent() {
   const [searchInput, setSearchInput] = useState(searchQuery);
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -89,7 +89,7 @@ export function MenuContent() {
           newParams.set(key, value);
         }
       });
-      setSearchParams(newParams, { replace: true });
+      setSearchParams(newParams, { replace: true, preventScrollReset: true });
     },
     [searchParams, setSearchParams]
   );
@@ -106,12 +106,38 @@ export function MenuContent() {
     const fetchCategories = async () => {
       try {
         const data = await apiClient.getCategories();
-        setCategories(data || []);
+        // Only show active categories to customers
+        const activeCategories = (data || []).filter((c: Category) => c.status === 'active');
+        setCategories(activeCategories);
       } catch (error) {
         console.error('Failed to fetch categories:', error);
       }
     };
     fetchCategories();
+  }, []);
+
+  // Fetch featured items (admin-configured) for carousel
+  useEffect(() => {
+    const fetchFeaturedItems = async () => {
+      try {
+        const items = await apiClient.getFeaturedItems(5);
+        setFeaturedItems(items || []);
+      } catch (error) {
+        console.error('Failed to fetch featured items:', error);
+        // Fallback: fetch chef recommended items if featured endpoint fails
+        try {
+          const response = await apiClient.getGuestMenu({
+            chefRecommended: true,
+            limit: 5,
+          });
+          const fallbackItems = response.items || response.data || [];
+          setFeaturedItems(fallbackItems);
+        } catch (fallbackError) {
+          console.error('Fallback fetch also failed:', fallbackError);
+        }
+      }
+    };
+    fetchFeaturedItems();
   }, []);
 
   // Fetch menu items when filters change
@@ -121,7 +147,7 @@ export function MenuContent() {
         setLoading(true);
         const params: Record<string, any> = {
           page: 1,
-          limit: 20,
+          limit: 8,
         };
 
         if (searchQuery) params.q = searchQuery;
@@ -158,7 +184,7 @@ export function MenuContent() {
 
       const params: Record<string, any> = {
         page: nextPage,
-        limit: 20,
+        limit: 8,
       };
 
       if (searchQuery) params.q = searchQuery;
@@ -217,7 +243,7 @@ export function MenuContent() {
 
   // Filter handlers
   const handleCategoryChange = (catId: string) => {
-    updateSearchParams({ category: catId || null, page: '1' });
+    updateSearchParams({ category: catId || null, sort: null, page: '1' });
   };
 
   const handleSortChange = (sort: SortOption) => {
@@ -225,7 +251,7 @@ export function MenuContent() {
   };
 
   const handleChefRecommendedToggle = () => {
-    updateSearchParams({ chef: chefRecommended ? null : 'true', page: '1' });
+    updateSearchParams({ chef: chefRecommended ? null : 'true', sort: null, page: '1' });
   };
 
   // Helper to determine grid title
@@ -236,45 +262,48 @@ export function MenuContent() {
     return chefRecommended ? 'Đề xuất từ Bếp trưởng' : 'Thực đơn';
   };
 
-  // Determine featured item
-  const featuredItem = menuItems.find((item) => item.isChefRecommended) || menuItems[0];
-  const showFeatured =
-    featuredItem &&
+  // Show featured carousel only when there's no search or category filter
+  const showFeaturedCarousel =
+    featuredItems.length > 0 &&
     !searchQuery &&
-    !categoryId &&
-    !chefRecommended &&
-    pagination?.page === 1;
+    !categoryId;
 
   return (
     <>
 
       <div className="min-h-screen bg-gray-50 font-work text-neutral-900 dark:bg-[#1e1e1e] dark:text-white">
+        {/* 1. Header */}
         <MenuHeader
           searchInput={searchInput}
           onSearchChange={setSearchInput}
           showSearch={true}
         />
 
-        <MenuFilters
+        {/* 2. Category Tabs - ngay dưới Header */}
+        <CategoryTabs
           categories={categories}
           selectedCategoryId={categoryId}
-          sortOption={sortOption}
-          isChefRecommended={chefRecommended}
           onCategoryChange={handleCategoryChange}
-          onSortChange={handleSortChange}
-          onChefRecommendedToggle={handleChefRecommendedToggle}
         />
 
+        {/* 3. Featured Carousel - 5 món đề xuất (hero style) */}
+        {showFeaturedCarousel && (
+          <FeaturedCarousel
+            items={featuredItems}
+            onItemClick={handleItemClick}
+            getItemImage={getItemImage}
+          />
+        )}
+
         <main className="mx-auto max-w-7xl p-4 pb-24 sm:p-6 lg:p-8">
-          {loading ? (
-            <div className="flex justify-center py-20">
-              <div className="size-10 animate-spin rounded-full border-4 border-primary-orange border-t-transparent"></div>
-            </div>
-          ) : (
-            <>
-              {/* Results count */}
-              {pagination && (
-                <div className="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+          {/* Header Row: Title + Filter - Luôn hiển thị */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
+                {getGridTitle()}
+              </h2>
+              {!loading && pagination && (
+                <p className="text-sm text-neutral-500 dark:text-neutral-400">
                   Tìm thấy{' '}
                   <span className="font-bold text-neutral-900 dark:text-white">
                     {pagination.total}
@@ -286,22 +315,57 @@ export function MenuContent() {
                       cho "<span className="font-medium">{searchQuery}</span>"
                     </>
                   )}
-                </div>
+                </p>
               )}
+            </div>
 
-              {/* Featured Section */}
-              {showFeatured && (
-                <MenuHero
-                  featuredItem={featuredItem}
-                  onItemClick={handleItemClick}
-                  getItemImage={getItemImage}
-                />
-              )}
+            {/* Inline Filters */}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">Sắp xếp:</span>
+                <Select value={sortOption} onValueChange={(value) => handleSortChange(value as SortOption)}>
+                  <SelectTrigger size="sm" className="h-7 w-[130px] gap-1 border-none bg-gray-100 px-2.5 text-xs font-medium shadow-none hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20">
+                    <SelectValue placeholder="Mặc định" />
+                  </SelectTrigger>
+                  <SelectContent position="popper" side="bottom" align="start" sideOffset={4} className="w-[130px] p-0">
+                    <SelectItem value="default" className="h-7 py-1 pl-2 pr-6 text-xs">Mặc định</SelectItem>
+                    <SelectItem value="created_at" className="h-7 py-1 pl-2 pr-6 text-xs">Mới nhất</SelectItem>
+                    <SelectItem value="popularity" className="h-7 py-1 pl-2 pr-6 text-xs">Phổ biến</SelectItem>
+                    <SelectItem value="price_asc" className="h-7 py-1 pl-2 pr-6 text-xs">Giá tăng dần</SelectItem>
+                    <SelectItem value="price_desc" className="h-7 py-1 pl-2 pr-6 text-xs">Giá giảm dần</SelectItem>
+                    <SelectItem value="name" className="h-7 py-1 pl-2 pr-6 text-xs">Tên A-Z</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-              {/* Menu Grid */}
+              <button
+                onClick={handleChefRecommendedToggle}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
+                  chefRecommended
+                    ? 'bg-primary-orange text-white'
+                    : 'bg-gray-100 text-neutral-600 hover:bg-gray-200 dark:bg-white/5 dark:text-neutral-400'
+                }`}
+              >
+                <span className="material-symbols-outlined text-sm">recommend</span>
+                Đề xuất từ Bếp trưởng
+              </button>
+            </div>
+          </div>
+
+          {/* Menu Grid Area - Vùng cố định */}
+          <div className={`relative min-h-[60vh] ${loading ? 'overflow-hidden' : ''}`}>
+            {/* Loading Spinner */}
+            {loading && (
+              <div className="pointer-events-none absolute inset-x-0 top-1/3 z-10 flex justify-center">
+                <div className="size-8 animate-spin rounded-full border-3 border-primary-orange border-t-transparent"></div>
+              </div>
+            )}
+            
+            {/* Grid mờ khi loading */}
+            <div className={`transition-opacity duration-150 ${loading ? 'pointer-events-none opacity-30' : 'opacity-100'}`}>
               <MenuGrid
                 ref={loadMoreRef}
-                title={getGridTitle()}
+                title=""
                 items={menuItems}
                 loading={loading}
                 loadingMore={loadingMore}
@@ -309,10 +373,11 @@ export function MenuContent() {
                 onItemClick={handleItemClick}
                 getItemImage={getItemImage}
               />
-            </>
-          )}
+            </div>
+          </div>
         </main>
       </div>
     </>
   );
 }
+

@@ -23,7 +23,7 @@ export function Container({
 }: ContainerProps) {
   return (
     <Card className={cn('pt-0 gap-0', className)} {...props}>
-      {title && (
+      {(title || actions) && (
         <CardTitle
           title={title}
           description={description}

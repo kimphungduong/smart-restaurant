@@ -30,6 +30,11 @@ export class MenuItemService {
     const queryBuilder = this.itemRepo.createQueryBuilder('item')
       .leftJoinAndSelect('item.category', 'category')
       .where('item.isDeleted = :isDeleted', { isDeleted: false });
+    
+    // Add filtering for featured items
+    if (query.isFeatured) {
+        queryBuilder.andWhere('item.featuredOrder IS NOT NULL AND item.featuredOrder > 0');
+    }
 
     if (categoryId) {
       queryBuilder.andWhere('item.categoryId = :categoryId', { categoryId });
@@ -53,6 +58,9 @@ export class MenuItemService {
       const sortColumn = sortBy === 'price' ? 'item.price' : 'item.createdAt';
       queryBuilder.orderBy(sortColumn, sortOrder);
     }
+    
+    // Secondary sort to ensure stability
+    queryBuilder.addOrderBy('item.id', 'DESC');
 
     // Pagination
     const skip = (page - 1) * limit;
@@ -154,5 +162,32 @@ export class MenuItemService {
     const item = await this.findOne(id);
     item.isDeleted = true;
     return this.itemRepo.save(item);
+  }
+
+  /**
+   * Set or unset featured order for carousel display
+   * @param id Menu item ID
+   * @param featuredOrder Position in carousel (1-5), or null to remove from carousel
+   */
+  async setFeaturedOrder(id: string, featuredOrder: number | null) {
+    const item = await this.findOne(id);
+    
+    if (featuredOrder !== null && (featuredOrder < 1 || featuredOrder > 5)) {
+      throw new BadRequestException('Featured order must be between 1 and 5');
+    }
+    
+    item.featuredOrder = featuredOrder;
+    return this.itemRepo.save(item);
+  }
+
+  /**
+   * Get all featured items (for admin view)
+   */
+  async getFeaturedItems() {
+    return this.itemRepo.find({
+      where: { isDeleted: false },
+      order: { featuredOrder: 'ASC' },
+      relations: ['category'],
+    });
   }
 }

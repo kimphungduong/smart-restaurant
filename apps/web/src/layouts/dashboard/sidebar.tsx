@@ -61,10 +61,6 @@ const menuItems = [
         title: 'List',
         href: paths.dashboard.management.categories.list,
       },
-      {
-        title: 'Add',
-        href: paths.dashboard.management.categories.add,
-      },
     ],
   },
   {
