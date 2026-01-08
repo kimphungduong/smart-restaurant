@@ -23,13 +23,12 @@ export class OrderService {
     const { tableId, items, notes } = createOrderDto;
 
     // 1. Check if there's an existing active order for this table
+    // Only append to orders that are in early stages (PENDING, ACCEPTED, PREPARING)
     let order = await this.orderRepository.findOne({
       where: [
         { tableId, status: OrderStatus.PENDING },
         { tableId, status: OrderStatus.ACCEPTED },
         { tableId, status: OrderStatus.PREPARING },
-        { tableId, status: OrderStatus.READY },
-        { tableId, status: OrderStatus.SERVED },
       ],
       relations: ['items'],
     });
@@ -43,8 +42,7 @@ export class OrderService {
       order.items = [];
       order.totalAmount = 0;
     } else {
-      // If appending to existing order, we might want to append notes or keep existing?
-      // For now, let's append new notes if provided
+      // If appending to existing order, append notes if provided
       if (notes) {
         order.notes = order.notes ? `${order.notes}\n${notes}` : notes;
       }
@@ -88,10 +86,16 @@ export class OrderService {
 
     const savedOrder = await this.orderRepository.save(order);
 
-    // Notify waiters about new order
-    this.eventsGateway.notifyWaiters('order:new', savedOrder);
+    // Load order with full relations before emitting event
+    const orderWithRelations = await this.orderRepository.findOne({
+      where: { id: savedOrder.id },
+      relations: ['items', 'items.menuItem'],
+    });
 
-    return savedOrder;
+    // Notify waiters about new order
+    this.eventsGateway.notifyWaiters('order:new', orderWithRelations);
+
+    return orderWithRelations;
   }
 
   async findOne(id: string): Promise<OrderEntity> {

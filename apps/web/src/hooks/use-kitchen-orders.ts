@@ -6,7 +6,12 @@ import { useSocket } from './use-socket';
 
 export function useKitchenOrders() {
   const queryClient = useQueryClient();
-  const { on } = useSocket();
+  const { on, joinRoom } = useSocket();
+
+  // Join kitchen room on mount
+  useEffect(() => {
+    joinRoom('kitchen');
+  }, [joinRoom]);
 
   // Get kitchen queue (accepted orders)
   const {

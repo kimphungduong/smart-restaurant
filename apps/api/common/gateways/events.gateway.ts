@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common';
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
+  SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
@@ -30,6 +31,13 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   handleDisconnect(client: Socket) {
     this.logger.log(`Client disconnected: ${client.id}`);
     this.connectedClients.delete(client.id);
+  }
+
+  @SubscribeMessage('join-room')
+  handleJoinRoom(client: Socket, room: string) {
+    client.join(room);
+    this.logger.log(`Client ${client.id} joined room: ${room}`);
+    client.emit('room-joined', { room });
   }
 
   // Emit new order notification to waiters

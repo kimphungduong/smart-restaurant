@@ -40,5 +40,9 @@ export function useSocket() {
     [socket]
   );
 
-  return { socket, isConnected, emit, on };
+  const joinRoom = useCallback((room: string) => {
+    socketService.joinRoom(room);
+  }, []);
+
+  return { socket, isConnected, emit, on, joinRoom };
 }

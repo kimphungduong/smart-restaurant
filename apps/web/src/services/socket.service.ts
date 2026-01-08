@@ -53,6 +53,13 @@ class SocketService {
     }
   }
 
+  joinRoom(room: string) {
+    if (this.socket) {
+      this.socket.emit('join-room', room);
+      console.log(`Joining room: ${room}`);
+    }
+  }
+
   getSocket(): Socket | null {
     return this.socket;
   }

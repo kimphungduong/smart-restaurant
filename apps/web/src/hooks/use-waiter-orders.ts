@@ -6,7 +6,12 @@ import { useSocket } from './use-socket';
 
 export function useWaiterOrders() {
   const queryClient = useQueryClient();
-  const { on } = useSocket();
+  const { on, joinRoom } = useSocket();
+
+  // Join waiters room on mount
+  useEffect(() => {
+    joinRoom('waiters');
+  }, [joinRoom]);
 
   // Get pending orders
   const {
