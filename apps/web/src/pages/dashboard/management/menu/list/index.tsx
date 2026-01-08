@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  FiChevronLeft,
-  FiChevronRight,
   FiEdit2,
   FiFilter,
   FiGrid,
@@ -11,6 +9,7 @@ import {
 } from 'react-icons/fi';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AddButton } from '@/components/buttons';
+import { DataTable } from '@/components/data-table';
 import { Container } from '@/components/container';
 import { Page } from '@/components/page';
 import { PageHeader } from '@/components/page-header';
@@ -131,7 +130,10 @@ export default function MenuContent() {
         }
         setCategories(sortedCats);
         setMenuItems(itemsData.data || []);
-        setPagination(itemsData.pagination || { page: 1, limit: 12, total: 0, totalPages: 0 });
+        setPagination((prev: any) => ({
+          ...itemsData.pagination,
+          limit: prev.limit // Preserve custom limit
+        }) || { page: 1, limit: prev.limit || 8, total: 0, totalPages: 0 });
       }
     } catch (error) {
       console.error('Error fetching menu data:', error);
@@ -143,7 +145,7 @@ export default function MenuContent() {
   useEffect(() => {
     console.log('DEBUG: Fetching Data with SelectedCategory:', selectedCategory);
     fetchData();
-  }, [selectedCategory, categorySort, itemFilter, itemSort, pagination?.page]);
+  }, [selectedCategory, categorySort, itemFilter, itemSort, pagination?.page, pagination?.limit]);
 
 
 
@@ -452,31 +454,21 @@ export default function MenuContent() {
                 </div>
 
                 {/* Pagination */}
-                <div className="p-3 border-t border-[#f0eeeb] bg-white flex justify-between items-center text-xs text-[#8c725f] flex-shrink-0">
-                  <p>
-                    Trang <span className="text-[#181411] font-bold">{pagination.page}</span> /{' '}
-                    <span className="text-[#181411] font-bold">{pagination.totalPages}</span> (Tổng{' '}
-                    {pagination.total} món)
-                  </p>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setPagination({ ...pagination, page: pagination.page - 1 })}
-                      disabled={pagination.page <= 1}
-                      className="size-8 rounded border border-[#e6e2de] flex items-center justify-center disabled:opacity-50 hover:bg-[#f5f2f0]"
-                    >
-                      <FiChevronLeft />
-                    </button>
-                    <div className="size-8 rounded border border-primary bg-primary/10 text-primary font-bold flex items-center justify-center">
-                      {pagination.page}
-                    </div>
-                    <button
-                      onClick={() => setPagination({ ...pagination, page: pagination.page + 1 })}
-                      disabled={pagination.page >= pagination.totalPages}
-                      className="size-8 rounded border border-[#e6e2de] hover:bg-[#f5f2f0] flex items-center justify-center disabled:opacity-50"
-                    >
-                      <FiChevronRight />
-                    </button>
-                  </div>
+                <div className="p-3 border-t border-[#f0eeeb] bg-white flex-shrink-0">
+                  <DataTable.Pagination
+                    page={pagination.page}
+                    totalPages={pagination.totalPages}
+                    onPageChange={(page) => setPagination((prev: any) => ({ ...prev, page }))}
+                    recordsPerPage={pagination.limit}
+                    recordsPerPageOptions={[4, 8, 16]}
+                    onRecordsPerPageChange={(limit) => setPagination((prev: any) => ({ ...prev, limit, page: 1 }))}
+                    recordsPerPageLabel={DataTable.recordsPerPageLabel('items')}
+                    paginationText={DataTable.paginationText('items')({
+                      from: (pagination.page - 1) * pagination.limit + 1,
+                      to: Math.min(pagination.page * pagination.limit, pagination.total),
+                      totalRecords: pagination.total,
+                    })}
+                  />
                 </div>
               </div>
             </div>
