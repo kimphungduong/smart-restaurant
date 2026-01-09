@@ -54,7 +54,7 @@ export default function TablesPage() {
     setIsCreatingBill(true);
     try {
       const servedOrders = selectedTable.activeOrders.filter((order) => order.status === 'served');
-      
+
       // Create bill for the first served order only
       // Each order gets its own bill
       const order = servedOrders[0];
@@ -153,10 +153,7 @@ export default function TablesPage() {
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-gray-500 uppercase">Danh sách đơn</p>
                     {table.activeOrders.map((order) => (
-                      <div
-                        key={order.id}
-                        className="p-3 bg-gray-50 rounded-lg space-y-2"
-                      >
+                      <div key={order.id} className="p-3 bg-gray-50 rounded-lg space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-semibold text-gray-700">
                             #{order.id.slice(0, 8)}
@@ -226,45 +223,49 @@ export default function TablesPage() {
               Xác nhận tạo hóa đơn cho bàn {selectedTable?.tableNumber}
             </DialogDescription>
           </DialogHeader>
-          {selectedTable && (() => {
-            const servedOrders = selectedTable.activeOrders.filter((o) => o.status === 'served');
-            const firstOrder = servedOrders[0];
-            const orderTotal = Number(firstOrder?.totalAmount || 0);
-            
-            return (
-              <div className="space-y-3">
-                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-900">
-                    <span className="font-semibold">Lưu ý:</span> Hóa đơn sẽ được tạo cho đơn đầu tiên đã phục vụ (#{firstOrder?.id.slice(0, 8)})
-                  </p>
+          {selectedTable &&
+            (() => {
+              const servedOrders = selectedTable.activeOrders.filter((o) => o.status === 'served');
+              const firstOrder = servedOrders[0];
+              const orderTotal = Number(firstOrder?.totalAmount || 0);
+
+              return (
+                <div className="space-y-3">
+                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <p className="text-sm text-blue-900">
+                      <span className="font-semibold">Lưu ý:</span> Hóa đơn sẽ được tạo cho đơn đầu
+                      tiên đã phục vụ (#{firstOrder?.id.slice(0, 8)})
+                    </p>
+                  </div>
+                  <div className="p-4 bg-gray-50 rounded-lg space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Mã đơn</span>
+                      <span className="font-semibold text-gray-900">
+                        #{firstOrder?.id.slice(0, 8)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Tạm tính</span>
+                      <span className="font-semibold text-gray-900">
+                        {orderTotal.toLocaleString()}₫
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Thuế VAT (10%)</span>
+                      <span className="font-semibold text-gray-900">
+                        {(orderTotal * 0.1).toLocaleString()}₫
+                      </span>
+                    </div>
+                    <div className="pt-2 border-t flex justify-between">
+                      <span className="font-semibold text-gray-900">Tổng cộng</span>
+                      <span className="text-xl font-bold text-purple-600">
+                        {(orderTotal * 1.1).toLocaleString()}₫
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="p-4 bg-gray-50 rounded-lg space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Mã đơn</span>
-                    <span className="font-semibold text-gray-900">#{firstOrder?.id.slice(0, 8)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Tạm tính</span>
-                    <span className="font-semibold text-gray-900">
-                      {orderTotal.toLocaleString()}₫
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Thuế VAT (10%)</span>
-                    <span className="font-semibold text-gray-900">
-                      {(orderTotal * 0.1).toLocaleString()}₫
-                    </span>
-                  </div>
-                  <div className="pt-2 border-t flex justify-between">
-                    <span className="font-semibold text-gray-900">Tổng cộng</span>
-                    <span className="text-xl font-bold text-purple-600">
-                      {(orderTotal * 1.1).toLocaleString()}₫
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
+              );
+            })()}
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateBillDialogOpen(false)}>
               Hủy
