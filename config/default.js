@@ -26,5 +26,17 @@ module.exports = {
     },
   },
 
+  payment: {
+    momo: {
+      partnerCode: 'MOMO',
+      accessKey: 'your-momo-access-key',
+      secretKey: 'your-momo-secret-key',
+      apiEndpoint: 'https://test-payment.momo.vn',
+      ipnUrl: 'http://localhost:3000/api/payment/callback/momo',
+      partnerName: 'Smart Restaurant',
+      storeId: 'SmartRestaurantStore',
+    },
+  },
+
   common: {},
 };

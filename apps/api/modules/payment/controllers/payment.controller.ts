@@ -13,7 +13,7 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs
 
 import { PAYMENT_STRATEGIES } from '../constants';
 import { InitiatePaymentDto } from '../dtos';
-import { PaymentMethod, PaymentResult } from '../interfaces';
+import { PaymentMethod } from '../interfaces';
 import { type BasePaymentStrategy, CashPaymentStrategy } from '../strategies';
 
 @ApiTags('Payment')
@@ -56,6 +56,7 @@ export class PaymentController {
       amount: dto.amount,
       currency: dto.currency,
       description: dto.description,
+      redirectUrl: dto.redirectUrl,
       customerInfo: dto.customerInfo,
       metadata: dto.metadata,
     });

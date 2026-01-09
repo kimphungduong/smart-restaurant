@@ -1,6 +1,7 @@
 import { getConfig } from '@app/common';
 import { Module } from '@nestjs/common';
 
+import { AxiosModule } from './axios/axios.module';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MenuModule } from './modules/menu/menu.module';
@@ -13,6 +14,7 @@ import { UserModule } from './modules/user/user.module';
 @Module({
   imports: [
     DatabaseModule,
+    AxiosModule.forRoot(),
     AuthModule.forRoot({
       jwtSecret: getConfig('token.secret'),
       jwtExpiresIn: getConfig('token.expiresIn'),

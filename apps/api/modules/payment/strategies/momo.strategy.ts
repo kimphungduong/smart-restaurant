@@ -1,12 +1,24 @@
-import { Injectable } from '@nestjs/common';
+import { Repository } from 'typeorm';
 
+import { getConfig } from '@app/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+
+import { AxiosService } from '../../../axios/axios.service';
+import { PaymentLogEntity, PaymentTransactionEntity } from '../entities';
+import { PaymentActionType } from '../entities/payment-log.entity';
 import {
+  MomoApiPaymentRequest,
+  MomoApiPaymentResponse,
+  MomoCallbackData,
+  MomoConfig,
   PaymentMethod,
   PaymentRequest,
   PaymentResult,
   PaymentStatus,
   PaymentVerification,
 } from '../interfaces';
+import { MomoCryptoUtil } from '../utils';
 import { BasePaymentStrategy } from './base.strategy';
 
 /**
@@ -16,16 +28,41 @@ import { BasePaymentStrategy } from './base.strategy';
 @Injectable()
 export class MomoPaymentStrategy extends BasePaymentStrategy {
   readonly method = PaymentMethod.MOMO;
+  private readonly config: MomoConfig;
 
-  constructor() {
+  constructor(
+    @InjectRepository(PaymentTransactionEntity)
+    private readonly transactionRepo: Repository<PaymentTransactionEntity>,
+    @InjectRepository(PaymentLogEntity)
+    private readonly logRepo: Repository<PaymentLogEntity>,
+    private readonly axiosService: AxiosService,
+  ) {
     super('MomoPaymentStrategy');
+
+    this.config = {
+      partnerCode: getConfig<string>('payment.momo.partnerCode') || 'MOMO',
+      accessKey: getConfig<string>('payment.momo.accessKey') || '',
+      secretKey: getConfig<string>('payment.momo.secretKey') || '',
+      apiEndpoint: getConfig<string>('payment.momo.apiEndpoint') || 'https://test-payment.momo.vn',
+      ipnUrl: getConfig<string>('payment.momo.ipnUrl') || '',
+      partnerName: getConfig<string>('payment.momo.partnerName') || 'Smart Restaurant',
+      storeId: getConfig<string>('payment.momo.storeId') || 'SmartRestaurantStore',
+    };
   }
 
   async initiatePayment(request: PaymentRequest): Promise<PaymentResult> {
     try {
       this.validatePaymentRequest(request);
 
+      // Validate redirectUrl for Momo
+      if (!request.redirectUrl) {
+        throw new BadRequestException('redirectUrl is required for Momo payment');
+      }
+
       const transactionId = this.generateTransactionId('MOMO');
+      const requestId = transactionId;
+      const orderId = `${this.config.partnerCode}${Date.now()}`;
+      const amount = request.amount.toString();
 
       this.logPaymentActivity('Initiate Momo Payment', {
         orderId: request.orderId,
@@ -33,22 +70,117 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
         transactionId,
       });
 
-      // TODO: Implement Momo payment API integration
-      // - Call Momo API to create payment request
-      // - Get payment URL and QR code
-      // - Set expiration time
-      // - Store transaction in database
+      // Create raw signature
+      const rawSignature = MomoCryptoUtil.createPaymentRawSignature({
+        accessKey: this.config.accessKey,
+        amount,
+        extraData: request.metadata
+          ? Buffer.from(JSON.stringify(request.metadata)).toString('base64')
+          : '',
+        ipnUrl: this.config.ipnUrl,
+        orderId,
+        orderInfo: request.description || `Payment for order ${request.orderId}`,
+        partnerCode: this.config.partnerCode,
+        redirectUrl: request.redirectUrl,
+        requestId,
+        requestType: 'payWithMethod',
+      });
 
-      // Mock response structure
-      return this.createPendingResult(transactionId, 'Momo payment initiated', {
-        paymentUrl: `https://momo.vn/pay/${transactionId}`, // TODO: Replace with actual Momo URL
-        qrCode: `MOMO_QR_${transactionId}`, // TODO: Replace with actual QR code data
-        expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes expiry
+      // Create signature
+      const signature = MomoCryptoUtil.createSignature(rawSignature, this.config.secretKey);
+
+      // Prepare request body
+      const momoRequest: MomoApiPaymentRequest = {
+        partnerCode: this.config.partnerCode,
+        partnerName: this.config.partnerName || 'Smart Restaurant',
+        storeId: this.config.storeId || 'SmartRestaurantStore',
+        requestId,
+        amount,
+        orderId,
+        orderInfo: request.description || `Payment for order ${request.orderId}`,
+        redirectUrl: request.redirectUrl,
+        ipnUrl: this.config.ipnUrl,
+        lang: 'vi',
+        requestType: 'payWithMethod',
+        autoCapture: true,
+        extraData: request.metadata
+          ? Buffer.from(JSON.stringify(request.metadata)).toString('base64')
+          : '',
+        orderGroupId: '',
+        signature,
+      };
+
+      // Call Momo API
+      const momoResponse = await this.axiosService.post<MomoApiPaymentResponse>(
+        `${this.config.apiEndpoint}/v2/gateway/api/create`,
+        momoRequest,
+      );
+
+      // Check result code
+      if (momoResponse.resultCode !== 0) {
+        this.logger.error('Momo API Error', momoResponse);
+        return this.createFailureResult(momoResponse.message || 'Momo payment failed', {
+          momoResultCode: momoResponse.resultCode,
+          momoMessage: momoResponse.message,
+        });
+      }
+
+      // Calculate expiry time (15 minutes)
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+      // Save transaction to database
+      const transaction = this.transactionRepo.create({
+        orderId: request.orderId,
+        method: PaymentMethod.MOMO,
+        amount: request.amount,
+        currency: request.currency || 'VND',
+        description: request.description,
+        status: PaymentStatus.PENDING,
+        transactionId,
+        paymentUrl: momoResponse.payUrl,
+        qrCode: momoResponse.qrCodeUrl,
+        expiresAt,
+        customerInfo: request.customerInfo,
         metadata: {
-          partnerCode: 'YOUR_PARTNER_CODE', // TODO: Replace with actual partner code
+          ...request.metadata,
+          momoOrderId: orderId,
+          momoRequestId: requestId,
+          deeplink: momoResponse.deeplink,
+          applink: momoResponse.applink,
+        },
+      });
+
+      await this.transactionRepo.save(transaction);
+
+      // Create log entry
+      await this.logRepo.save(
+        this.logRepo.create({
+          paymentId: transaction.id,
+          action: PaymentActionType.INITIATED,
+          previousStatus: null,
+          newStatus: PaymentStatus.PENDING,
+          data: {
+            orderId: request.orderId,
+            amount: request.amount,
+            method: PaymentMethod.MOMO,
+            momoOrderId: orderId,
+          },
+          message: 'Momo payment initiated',
+        }),
+      );
+
+      return this.createPendingResult(transactionId, 'Momo payment initiated', {
+        paymentUrl: momoResponse.payUrl,
+        qrCode: momoResponse.qrCodeUrl,
+        expiresAt,
+        metadata: {
+          deeplink: momoResponse.deeplink,
+          applink: momoResponse.applink,
+          deeplinkMiniApp: momoResponse.deeplinkMiniApp,
         },
       });
     } catch (error) {
+      this.logger.error('Momo Payment Initiation Error', error);
       return this.handlePaymentError(error, 'initiation');
     }
   }
@@ -57,18 +189,27 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
     try {
       this.logPaymentActivity('Verify Momo Payment', { transactionId });
 
-      // TODO: Implement Momo payment verification
-      // - Call Momo API to check transaction status
-      // - Verify signature
-      // - Update payment record
+      // Find transaction in database
+      const transaction = await this.transactionRepo.findOne({
+        where: { transactionId },
+      });
+
+      if (!transaction) {
+        throw new NotFoundException(`Transaction ${transactionId} not found`);
+      }
+
+      // TODO: Can call Momo query API to check latest status
+      // For now, return current status from database
 
       return {
         transactionId,
-        status: PaymentStatus.SUCCESS,
-        verifiedAt: new Date(),
+        status: transaction.status,
+        verifiedAt: transaction.verifiedAt || new Date(),
         metadata: {
           method: PaymentMethod.MOMO,
-          gateway: 'momo',
+          orderId: transaction.orderId,
+          amount: transaction.amount,
+          momoOrderId: transaction.metadata?.momoOrderId,
         },
       };
     } catch (error) {
@@ -76,34 +217,94 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
     }
   }
 
-  async handleCallback(data: any): Promise<PaymentVerification> {
+  async handleCallback(data: MomoCallbackData): Promise<PaymentVerification> {
     try {
       this.logPaymentActivity('Handle Momo Callback', { data });
 
-      // TODO: Implement Momo callback handling
-      // - Validate Momo signature
-      // - Extract transaction details
-      // - Update payment status
-      // - Verify amount and order ID match
+      // Verify signature
+      const rawSignature = MomoCryptoUtil.createCallbackRawSignature({
+        accessKey: this.config.accessKey,
+        amount: data.amount.toString(),
+        extraData: data.extraData,
+        message: data.message,
+        orderId: data.orderId,
+        orderInfo: data.orderInfo,
+        orderType: data.orderType,
+        partnerCode: data.partnerCode,
+        payType: data.payType,
+        requestId: data.requestId,
+        responseTime: data.responseTime.toString(),
+        resultCode: data.resultCode.toString(),
+        transId: data.transId.toString(),
+      });
 
-      const { partnerCode, orderId, requestId, amount, orderInfo, resultCode, message } = data;
+      const isValidSignature = MomoCryptoUtil.verifyCallbackSignature(
+        data.signature,
+        rawSignature,
+        this.config.secretKey,
+      );
 
-      const status = resultCode === 0 ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
+      if (!isValidSignature) {
+        throw new BadRequestException('Invalid Momo callback signature');
+      }
+
+      // Find transaction by momoOrderId in metadata
+      const transaction = await this.transactionRepo
+        .createQueryBuilder('payment')
+        .where("payment.metadata->>'momoOrderId' = :momoOrderId", { momoOrderId: data.orderId })
+        .getOne();
+
+      if (!transaction) {
+        throw new NotFoundException(`Transaction with Momo orderId ${data.orderId} not found`);
+      }
+
+      // Determine new status based on resultCode
+      const newStatus = data.resultCode === 0 ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
+      const previousStatus = transaction.status;
+
+      // Update transaction
+      transaction.status = newStatus;
+      if (newStatus === PaymentStatus.SUCCESS) {
+        transaction.verifiedAt = new Date();
+      }
+      transaction.metadata = {
+        ...transaction.metadata,
+        momoTransId: data.transId,
+        momoPayType: data.payType,
+        momoResultCode: data.resultCode,
+        momoMessage: data.message,
+      };
+
+      await this.transactionRepo.save(transaction);
+
+      // Log the callback
+      await this.logRepo.save(
+        this.logRepo.create({
+          paymentId: transaction.id,
+          action: PaymentActionType.CALLBACK_RECEIVED,
+          previousStatus,
+          newStatus,
+          data: {
+            momoTransId: data.transId,
+            momoResultCode: data.resultCode,
+            momoMessage: data.message,
+          },
+          message: `Momo callback received: ${data.message}`,
+        }),
+      );
 
       return {
-        transactionId: requestId,
-        status,
-        verifiedAt: new Date(),
+        transactionId: transaction.transactionId,
+        status: newStatus,
+        verifiedAt: transaction.verifiedAt || new Date(),
         metadata: {
-          partnerCode,
-          orderId,
-          amount,
-          orderInfo,
-          resultCode,
-          message,
+          momoTransId: data.transId,
+          momoResultCode: data.resultCode,
+          momoMessage: data.message,
         },
       };
     } catch (error) {
+      this.logger.error('Momo Callback Error', error);
       return this.handlePaymentError(error, 'callback handling');
     }
   }
@@ -112,12 +313,36 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
     try {
       this.logPaymentActivity('Cancel Momo Payment', { transactionId });
 
-      // TODO: Implement Momo refund API
-      // - Call Momo API to refund transaction
-      // - Update payment record
-      // - Update order status
+      const transaction = await this.transactionRepo.findOne({
+        where: { transactionId },
+      });
 
-      return this.createSuccessResult(transactionId, 'Momo payment refund initiated');
+      if (!transaction) {
+        throw new NotFoundException(`Transaction ${transactionId} not found`);
+      }
+
+      // TODO: Call Momo refund API if payment was successful
+      // For now, just update status to cancelled
+
+      const previousStatus = transaction.status;
+      transaction.status = PaymentStatus.CANCELLED;
+      await this.transactionRepo.save(transaction);
+
+      // Log the cancellation
+      await this.logRepo.save(
+        this.logRepo.create({
+          paymentId: transaction.id,
+          action: PaymentActionType.CANCELLED,
+          previousStatus,
+          newStatus: PaymentStatus.CANCELLED,
+          message: 'Momo payment cancelled',
+        }),
+      );
+
+      return this.createSuccessResult(
+        transactionId,
+        'Momo payment cancelled. Refund will be processed if payment was completed.',
+      );
     } catch (error) {
       return this.handlePaymentError(error, 'cancellation');
     }

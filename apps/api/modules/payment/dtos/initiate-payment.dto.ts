@@ -54,6 +54,15 @@ export class InitiatePaymentDto {
   description?: string;
 
   @ApiPropertyOptional({
+    example: 'http://localhost:3000/payment/success',
+    description: 'URL to redirect after payment (required for Momo, Bank Transfer)',
+  })
+  @Expose()
+  @IsString()
+  @IsOptional()
+  redirectUrl?: string;
+
+  @ApiPropertyOptional({
     example: {
       name: 'Nguyen Van A',
       email: 'nguyen.a@example.com',

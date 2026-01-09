@@ -22,6 +22,7 @@ export interface PaymentRequest {
   amount: number;
   currency?: string;
   description?: string;
+  redirectUrl?: string; // URL to redirect after payment (required for Momo, Bank Transfer)
   customerInfo?: {
     name?: string;
     email?: string;
