@@ -4,10 +4,11 @@ import { Module } from '@nestjs/common';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MenuModule } from './modules/menu/menu.module';
+import { OrderModule } from './modules/order/order.module';
+import { PaymentModule } from './modules/payment';
+import { ReviewModule } from './modules/review/review.module';
 import { TableModule } from './modules/table/table.module';
 import { UserModule } from './modules/user/user.module';
-import { OrderModule } from './modules/order/order.module';
-import { ReviewModule } from './modules/review/review.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ReviewModule } from './modules/review/review.module';
     MenuModule,
     OrderModule,
     ReviewModule,
+    PaymentModule.forRoot(),
   ],
 })
 export class AppModule {}
