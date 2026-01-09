@@ -39,9 +39,14 @@ export const RegisterRequestSchema = z.object({
   fullName: z.string().min(1),
 });
 
+export const ExchangeOAuthCodeRequestSchema = z.object({
+  code: z.string(),
+});
+
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 export type RefreshTokenRequest = z.infer<typeof RefreshTokenRequestSchema>;
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
+export type ExchangeOAuthCodeRequest = z.infer<typeof ExchangeOAuthCodeRequestSchema>;
 export type TokenRole = z.infer<typeof TokenRoleSchema>;
 export type UserRole = z.infer<typeof UserRoleSchema>;

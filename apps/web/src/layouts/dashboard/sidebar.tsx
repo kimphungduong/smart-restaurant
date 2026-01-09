@@ -3,7 +3,8 @@ import { ChevronRight } from 'lucide-react';
 import { BiSolidCategory } from 'react-icons/bi';
 import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
-import { MdDashboard } from 'react-icons/md';
+import { MdDashboard, MdKitchen, MdRestaurantMenu } from 'react-icons/md';
+import { RiTeamFill } from 'react-icons/ri';
 import { SiModin } from 'react-icons/si';
 import { TbPicnicTable } from 'react-icons/tb';
 import { Link, useLocation } from 'react-router-dom';
@@ -19,6 +20,24 @@ const menuItems = [
     href: paths.dashboard.home,
     icon: MdDashboard,
     section: 'OVERVIEW',
+  },
+  {
+    title: 'Nhân viên',
+    icon: RiTeamFill,
+    section: 'OVERVIEW',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Waiter',
+        href: paths.staff.waiter,
+        icon: MdRestaurantMenu,
+      },
+      {
+        title: 'Kitchen',
+        href: paths.staff.kitchen,
+        icon: MdKitchen,
+      },
+    ],
   },
   {
     title: 'Users',
@@ -41,10 +60,6 @@ const menuItems = [
       {
         title: 'List',
         href: paths.dashboard.management.categories.list,
-      },
-      {
-        title: 'Add',
-        href: paths.dashboard.management.categories.add,
       },
     ],
   },
@@ -176,20 +191,24 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                         >
                           {item.children && (
                             <div className="ml-7 mt-1.5 space-y-1 border-l-2 pl-4">
-                              {item.children.map((child) => (
-                                <Link
-                                  key={child.href}
-                                  to={child.href}
-                                  className={cn(
-                                    'block rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                                    location.pathname === child.href
-                                      ? 'text-primary dark:text-primary'
-                                      : 'text-muted-foreground hover:text-foreground'
-                                  )}
-                                >
-                                  • {child.title}
-                                </Link>
-                              ))}
+                              {item.children.map((child) => {
+                                const ChildIcon = child.icon;
+                                return (
+                                  <Link
+                                    key={child.href}
+                                    to={child.href}
+                                    className={cn(
+                                      'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                                      location.pathname === child.href
+                                        ? 'text-primary dark:text-primary'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                    )}
+                                  >
+                                    {ChildIcon && <ChildIcon className="h-4 w-4" />}
+                                    {child.title}
+                                  </Link>
+                                );
+                              })}
                             </div>
                           )}
                         </div>

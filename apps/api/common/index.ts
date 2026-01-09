@@ -6,3 +6,4 @@ export * from './filters';
 export * from './pipes';
 export * from './enums';
 export * from './interfaces';
+export * from './gateways';

@@ -8,6 +8,15 @@ export const paths = {
     otp: '/auth/otp',
     terms: '/auth/terms',
     privacy: '/auth/privacy',
+    googleCallback: '/auth/google/callback',
+  },
+
+  staff: {
+    waiter: '/staff/waiter',
+    waiterOrders: '/staff/waiter/orders',
+    waiterTables: '/staff/waiter/tables',
+    waiterBills: '/staff/waiter/bills',
+    kitchen: '/staff/kitchen',
   },
 
   dashboard: {
@@ -24,7 +33,6 @@ export const paths = {
       categories: {
         root: '/dashboard/management/categories',
         list: '/dashboard/management/categories/list',
-        add: '/dashboard/management/categories/add',
       },
       tables: {
         root: '/dashboard/management/tables',

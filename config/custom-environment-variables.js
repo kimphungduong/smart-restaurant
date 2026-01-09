@@ -22,4 +22,22 @@ module.exports = {
     expiresIn: number('ACCOUNT_TOKEN_EXPIRES_IN'),
     refreshExpiresIn: number('ACCOUNT_TOKEN_REFRESH_EXPIRES_IN'),
   },
+  auth: {
+    google: {
+      clientId: 'AUTH_GOOGLE_CLIENT_ID',
+      clientSecret: 'AUTH_GOOGLE_CLIENT_SECRET',
+      callbackUrl: 'AUTH_GOOGLE_CALLBACK_URL',
+    },
+  },
+  payment: {
+    momo: {
+      partnerCode: 'PAYMENT_MOMO_PARTNER_CODE',
+      accessKey: 'PAYMENT_MOMO_ACCESS_KEY',
+      secretKey: 'PAYMENT_MOMO_SECRET_KEY',
+      apiEndpoint: 'PAYMENT_MOMO_API_ENDPOINT',
+      ipnUrl: 'PAYMENT_MOMO_IPN_URL',
+      partnerName: 'PAYMENT_MOMO_PARTNER_NAME',
+      storeId: 'PAYMENT_MOMO_STORE_ID',
+    },
+  },
 };

@@ -18,5 +18,25 @@ module.exports = {
     refreshExpiresIn: 3600 * 24 * 30, // 30 days
   },
 
+  auth: {
+    google: {
+      clientId: 'your-google-client-id',
+      clientSecret: 'your-google-client-secret',
+      callbackUrl: 'http://localhost:3000/api/auth/google/callback',
+    },
+  },
+
+  payment: {
+    momo: {
+      partnerCode: 'MOMO',
+      accessKey: 'your-momo-access-key',
+      secretKey: 'your-momo-secret-key',
+      apiEndpoint: 'https://test-payment.momo.vn',
+      ipnUrl: 'http://localhost:3000/api/payment/callback/momo',
+      partnerName: 'Smart Restaurant',
+      storeId: 'SmartRestaurantStore',
+    },
+  },
+
   common: {},
 };

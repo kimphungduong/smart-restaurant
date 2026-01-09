@@ -29,11 +29,35 @@ const router = createBrowserRouter([
         path: paths.auth.login,
         element: LazyPage(() => import('@/pages/auth/login')),
       },
+      {
+        path: paths.auth.googleCallback,
+        element: LazyPage(() => import('@/pages/auth/google-callback')),
+      },
       // {
       //   path: paths.auth.register,
       //   element: LazyPage(() => import('@/pages/auth/register')),
       // },
     ],
+  },
+  {
+    path: paths.staff.waiter,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter'))}</AuthGuard>,
+  },
+  {
+    path: paths.staff.waiterOrders,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/orders'))}</AuthGuard>,
+  },
+  {
+    path: paths.staff.waiterTables,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/tables'))}</AuthGuard>,
+  },
+  {
+    path: paths.staff.waiterBills,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/bills'))}</AuthGuard>,
+  },
+  {
+    path: paths.staff.kitchen,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/kitchen'))}</AuthGuard>,
   },
   {
     path: paths.account.root,
@@ -103,10 +127,6 @@ const router = createBrowserRouter([
               {
                 path: paths.dashboard.management.categories.list,
                 element: LazyPage(() => import('@/pages/dashboard/management/categories/list')),
-              },
-              {
-                path: paths.dashboard.management.categories.add,
-                element: LazyPage(() => import('@/pages/dashboard/management/categories/add')),
               },
             ],
           },

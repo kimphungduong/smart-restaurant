@@ -83,4 +83,17 @@ export class MenuItemController {
       message: 'Menu item deleted successfully',
     };
   }
+
+  @Patch(':id/featured')
+  async setFeaturedOrder(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body('featuredOrder') featuredOrder: number | null,
+  ) {
+    const item = await this.menuItemService.setFeaturedOrder(id, featuredOrder);
+    return {
+      statusCode: 200,
+      data: item,
+      message: featuredOrder ? 'Item added to carousel' : 'Item removed from carousel',
+    };
+  }
 }

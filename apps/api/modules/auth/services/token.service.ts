@@ -46,4 +46,8 @@ export class TokenService {
   getRefreshTokenExpiresIn(): number {
     return this.REFRESH_TOKEN_EXPIRES_IN;
   }
+
+  generateRandomToken(): string {
+    return uuidv4();
+  }
 }

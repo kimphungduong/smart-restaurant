@@ -1,53 +1,87 @@
 import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
+import { useCart } from '@/providers/cart-context';
+import { useTableSession } from '@/providers/table-session-context';
 
-interface MenuHeaderProps {
-  searchInput: string;
-  onSearchChange: (value: string) => void;
-  cartItemCount: number;
-  tableNumber?: string;
+export interface CustomerHeaderProps {
+  searchInput?: string;
+  onSearchChange?: (value: string) => void;
+  showSearch?: boolean;
+  showBack?: boolean;
+  title?: string;
 }
 
-export function MenuHeader({ searchInput, onSearchChange, cartItemCount, tableNumber }: MenuHeaderProps) {
+export function CustomerHeader({ 
+  searchInput = '', 
+  onSearchChange, 
+  showSearch = false,
+  showBack = false,
+  title,
+}: CustomerHeaderProps) {
   const navigate = useNavigate();
+  const { totalItems } = useCart();
+  const { session } = useTableSession();
+  const tableNumber = session?.tableNumber;
+
+  const handleBack = () => {
+    navigate(-1);
+  };
 
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-gray-800 dark:bg-[#2c2019]/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
-              <span className="material-symbols-outlined text-2xl">restaurant</span>
+          {/* Left Side: Back Button OR Logo */}
+          {showBack ? (
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                onClick={handleBack}
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                aria-label="Quay lại"
+              >
+                <span className="material-symbols-outlined">arrow_back</span>
+              </button>
+              <h2 className="text-lg font-bold leading-none text-gray-900 dark:text-white">
+                {title || 'Smart Restaurant'}
+              </h2>
             </div>
-            <div>
-              <h2 className="text-lg font-bold leading-none">Smart Restaurant</h2>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Mở cửa đến 10:00 PM
-              </span>
+          ) : (
+            <div className="flex min-w-0 items-center gap-3 cursor-pointer" onClick={() => navigate(paths.menu)}>
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
+                <span className="material-symbols-outlined text-2xl">restaurant</span>
+              </div>
+              <div>
+                <h2 className="text-lg font-bold leading-none text-gray-900 dark:text-white">Smart Restaurant</h2>
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                  Mở cửa đến 10:00 PM
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Desktop Search Bar */}
-          <div className="hidden max-w-md flex-1 md:block">
-            <label className="flex h-10 w-full items-center gap-2 rounded-full bg-gray-100 px-4 transition-all focus-within:ring-2 focus-within:ring-primary-orange dark:bg-[#382a22]">
-              <span className="material-symbols-outlined text-neutral-400">search</span>
-              <input
-                className="w-full border-none bg-transparent p-0 text-sm placeholder-neutral-400 focus:ring-0"
-                placeholder="Tìm món ăn..."
-                type="text"
-                value={searchInput}
-                onChange={(e) => onSearchChange(e.target.value)}
-              />
-              {searchInput && (
-                <button
-                  onClick={() => onSearchChange('')}
-                  className="text-neutral-400 hover:text-neutral-600"
-                >
-                  <span className="material-symbols-outlined text-sm">close</span>
-                </button>
-              )}
-            </label>
-          </div>
+          {showSearch && onSearchChange && (
+            <div className="hidden max-w-md flex-1 md:block">
+              <label className="flex h-10 w-full items-center gap-2 rounded-full bg-gray-100 px-4 transition-all focus-within:ring-2 focus-within:ring-primary-orange dark:bg-[#382a22]">
+                <span className="material-symbols-outlined text-neutral-400">search</span>
+                <input
+                  className="w-full border-none bg-transparent p-0 text-sm font-medium text-gray-900 placeholder-neutral-400 focus:ring-0 dark:text-white"
+                  placeholder="Tìm món ăn..."
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                />
+                {searchInput && (
+                  <button
+                    onClick={() => onSearchChange('')}
+                    className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                  >
+                    <span className="material-symbols-outlined text-sm">close</span>
+                  </button>
+                )}
+              </label>
+            </div>
+          )}
 
           <div className="flex shrink-0 items-center gap-3">
             {tableNumber && (
@@ -69,35 +103,42 @@ export function MenuHeader({ searchInput, onSearchChange, cartItemCount, tableNu
               onClick={() => navigate(paths.order.cart)}
             >
               <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
-              <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
-                {cartItemCount}
-              </span>
+              {totalItems > 0 && (
+                <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+                  {totalItems}
+                </span>
+              )}
             </button>
           </div>
         </div>
       </header>
 
       {/* Mobile Search Bar */}
-      <div className="bg-white px-4 py-3 md:hidden dark:bg-[#2c2019]">
-        <label className="flex h-10 w-full items-center gap-2 rounded-lg bg-gray-100 px-4 transition-all focus-within:ring-2 focus-within:ring-primary-orange dark:bg-[#382a22]">
-          <span className="material-symbols-outlined text-neutral-400">search</span>
-          <input
-            className="w-full border-none bg-transparent p-0 text-base placeholder-neutral-400 focus:ring-0"
-            placeholder="Tìm kiếm..."
-            type="text"
-            value={searchInput}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-          {searchInput && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="text-neutral-400 hover:text-neutral-600"
-            >
-              <span className="material-symbols-outlined text-sm">close</span>
-            </button>
-          )}
-        </label>
-      </div>
+      {showSearch && onSearchChange && (
+        <div className="bg-white px-4 py-3 md:hidden dark:bg-[#2c2019]">
+          <label className="flex h-10 w-full items-center gap-2 rounded-lg bg-gray-100 px-4 transition-all focus-within:ring-2 focus-within:ring-primary-orange dark:bg-[#382a22]">
+            <span className="material-symbols-outlined text-neutral-400">search</span>
+            <input
+              className="w-full border-none bg-transparent p-0 text-base font-medium text-gray-900 placeholder-neutral-400 focus:ring-0 dark:text-white"
+              placeholder="Tìm kiếm..."
+              type="text"
+              value={searchInput}
+              onChange={(e) => onSearchChange(e.target.value)}
+            />
+            {searchInput && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+              >
+                <span className="material-symbols-outlined text-sm">close</span>
+              </button>
+            )}
+          </label>
+        </div>
+      )}
     </>
   );
 }
+
+// Export specific alias for compatibility if needed, though we should update consumers
+export const MenuHeader = CustomerHeader;

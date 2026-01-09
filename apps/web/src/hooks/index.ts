@@ -4,3 +4,6 @@ export * from './use-theme';
 export * from './use-auth';
 export * from './use-debounced-value';
 export * from './use-entity-table';
+export * from './use-socket';
+export * from './use-waiter-orders';
+export * from './use-kitchen-orders';

@@ -11,6 +11,7 @@ interface AuthContextValues {
   isInitialized: boolean;
   user: User | null;
   setIsAuthenticated: (isAuthenticated: boolean) => void;
+  refreshUser: () => Promise<void>;
   logout: (options?: { onSuccess?: () => void; onError?: (err: any) => void }) => void;
 }
 
@@ -38,12 +39,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
       .finally(() => setIsInitialized(true));
   }, []);
 
+  const refreshUser = async () => {
+    try {
+      const userData = await getAccountInfo();
+      setUser(userData);
+    } catch (error) {
+      setUser(null);
+      throw error;
+    }
+  };
+
+  const handleSetIsAuthenticated = (value: boolean) => {
+    setIsAuthenticated(value);
+    if (value) {
+      // Automatically refresh user when authenticated
+      refreshUser().catch(() => {
+        // If refresh fails, set authenticated to false
+        setIsAuthenticated(false);
+      });
+    } else {
+      setUser(null);
+    }
+  };
+
   const value = useMemo(
     () => ({
       isAuthenticated,
       isInitialized,
       user,
-      setIsAuthenticated,
+      setIsAuthenticated: handleSetIsAuthenticated,
+      refreshUser,
       logout: (options?: { onSuccess?: () => void; onError?: (err: unknown) => void }) => {
         // Call server logout; the hook will remove tokens on success too.
         try {

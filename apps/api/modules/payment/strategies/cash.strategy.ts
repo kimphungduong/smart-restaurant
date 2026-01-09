@@ -1,0 +1,217 @@
+import { Repository } from 'typeorm';
+
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+
+import { PaymentLogEntity, PaymentTransactionEntity } from '../entities';
+import { PaymentActionType } from '../entities/payment-log.entity';
+import {
+  PaymentMethod,
+  PaymentRequest,
+  PaymentResult,
+  PaymentStatus,
+  PaymentVerification,
+} from '../interfaces';
+import { BasePaymentStrategy } from './base.strategy';
+
+/**
+ * Cash payment strategy
+ * Handles direct cash payments at the restaurant
+ */
+@Injectable()
+export class CashPaymentStrategy extends BasePaymentStrategy {
+  readonly method = PaymentMethod.CASH;
+
+  constructor(
+    @InjectRepository(PaymentTransactionEntity)
+    private readonly transactionRepo: Repository<PaymentTransactionEntity>,
+    @InjectRepository(PaymentLogEntity)
+    private readonly logRepo: Repository<PaymentLogEntity>,
+  ) {
+    super('CashPaymentStrategy');
+  }
+
+  async initiatePayment(request: PaymentRequest): Promise<PaymentResult> {
+    try {
+      this.validatePaymentRequest(request);
+
+      const transactionId = this.generateTransactionId('CASH');
+
+      this.logPaymentActivity('Initiate Cash Payment', {
+        orderId: request.orderId,
+        amount: request.amount,
+        transactionId,
+      });
+
+      // Create payment transaction in database
+      const transaction = this.transactionRepo.create({
+        orderId: request.orderId,
+        method: PaymentMethod.CASH,
+        amount: request.amount,
+        currency: request.currency || 'VND',
+        description: request.description,
+        status: PaymentStatus.PENDING,
+        transactionId,
+        customerInfo: request.customerInfo,
+        metadata: request.metadata,
+      });
+
+      await this.transactionRepo.save(transaction);
+
+      // Create log entry
+      await this.logRepo.save(
+        this.logRepo.create({
+          paymentId: transaction.id,
+          action: PaymentActionType.INITIATED,
+          previousStatus: null,
+          newStatus: PaymentStatus.PENDING,
+          data: {
+            orderId: request.orderId,
+            amount: request.amount,
+            method: PaymentMethod.CASH,
+          },
+          message: 'Cash payment initiated',
+        }),
+      );
+
+      return this.createPendingResult(
+        transactionId,
+        'Cash payment initiated, awaiting staff confirmation',
+        {
+          metadata: {
+            requiresStaffConfirmation: true,
+          },
+        },
+      );
+    } catch (error) {
+      return this.handlePaymentError(error, 'initiation');
+    }
+  }
+
+  async verifyPayment(transactionId: string): Promise<PaymentVerification> {
+    try {
+      this.logPaymentActivity('Verify Cash Payment', { transactionId });
+
+      // Find transaction in database
+      const transaction = await this.transactionRepo.findOne({
+        where: { transactionId },
+      });
+
+      if (!transaction) {
+        throw new NotFoundException(`Transaction ${transactionId} not found`);
+      }
+
+      // Return current status
+      return {
+        transactionId,
+        status: transaction.status,
+        verifiedAt: transaction.verifiedAt || new Date(),
+        metadata: {
+          method: PaymentMethod.CASH,
+          orderId: transaction.orderId,
+          amount: transaction.amount,
+        },
+      };
+    } catch (error) {
+      return this.handlePaymentError(error, 'verification');
+    }
+  }
+
+  async handleCallback(_data: any): Promise<PaymentVerification> {
+    // Cash payment doesn't have callbacks
+    throw new BadRequestException('Cash payment does not support callbacks');
+  }
+
+  async cancelPayment(transactionId: string): Promise<PaymentResult> {
+    try {
+      this.logPaymentActivity('Cancel Cash Payment', { transactionId });
+
+      // Find transaction
+      const transaction = await this.transactionRepo.findOne({
+        where: { transactionId },
+      });
+
+      if (!transaction) {
+        throw new NotFoundException(`Transaction ${transactionId} not found`);
+      }
+
+      // Update status to cancelled
+      const previousStatus = transaction.status;
+      transaction.status = PaymentStatus.CANCELLED;
+      await this.transactionRepo.save(transaction);
+
+      // Log the cancellation
+      await this.logRepo.save(
+        this.logRepo.create({
+          paymentId: transaction.id,
+          action: PaymentActionType.CANCELLED,
+          previousStatus,
+          newStatus: PaymentStatus.CANCELLED,
+          message: 'Cash payment cancelled',
+        }),
+      );
+
+      return this.createSuccessResult(transactionId, 'Cash payment cancelled successfully');
+    } catch (error) {
+      return this.handlePaymentError(error, 'cancellation');
+    }
+  }
+
+  /**
+   * Confirm cash payment (called by staff)
+   */
+  async confirmPayment(transactionId: string, staffId?: string): Promise<PaymentResult> {
+    try {
+      this.logPaymentActivity('Confirm Cash Payment', { transactionId, staffId });
+
+      // Find transaction
+      const transaction = await this.transactionRepo.findOne({
+        where: { transactionId },
+      });
+
+      if (!transaction) {
+        throw new NotFoundException(`Transaction ${transactionId} not found`);
+      }
+
+      if (transaction.status !== PaymentStatus.PENDING) {
+        throw new BadRequestException(
+          `Transaction ${transactionId} cannot be confirmed. Current status: ${transaction.status}`,
+        );
+      }
+
+      // Update status to success
+      const previousStatus = transaction.status;
+      transaction.status = PaymentStatus.SUCCESS;
+      transaction.verifiedAt = new Date();
+      if (staffId) {
+        transaction.metadata = {
+          ...transaction.metadata,
+          confirmedBy: staffId,
+          confirmedAt: new Date().toISOString(),
+        };
+      }
+      await this.transactionRepo.save(transaction);
+
+      // Log the confirmation
+      await this.logRepo.save(
+        this.logRepo.create({
+          paymentId: transaction.id,
+          action: PaymentActionType.VERIFIED,
+          previousStatus,
+          newStatus: PaymentStatus.SUCCESS,
+          data: { staffId },
+          message: 'Cash payment confirmed by staff',
+        }),
+      );
+
+      return this.createSuccessResult(transactionId, 'Cash payment confirmed successfully', {
+        metadata: {
+          confirmedBy: staffId,
+          confirmedAt: transaction.verifiedAt,
+        },
+      });
+    } catch (error) {
+      return this.handlePaymentError(error, 'confirmation');
+    }
+  }
+}

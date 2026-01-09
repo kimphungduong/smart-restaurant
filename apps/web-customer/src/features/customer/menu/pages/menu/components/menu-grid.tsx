@@ -36,7 +36,7 @@ export const MenuGrid = forwardRef<HTMLDivElement, MenuGridProps>(
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3 sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {items.map((item) => (
               <MenuItemCard
                 key={item.id}

@@ -3,6 +3,7 @@ export interface Category {
   name: string;
   description: string;
   displayOrder: number;
+  status?: 'active' | 'inactive';
 }
 
 export interface MenuItem {
@@ -41,4 +42,4 @@ export interface Pagination {
   totalPages: number;
 }
 
-export type SortOption = 'default' | 'popularity' | 'price_asc' | 'price_desc' | 'name';
+export type SortOption = 'default' | 'popularity' | 'price_asc' | 'price_desc' | 'name' | 'created_at';
