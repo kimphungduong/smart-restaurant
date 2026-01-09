@@ -13,6 +13,9 @@ export const paths = {
 
   staff: {
     waiter: '/staff/waiter',
+    waiterOrders: '/staff/waiter/orders',
+    waiterTables: '/staff/waiter/tables',
+    waiterBills: '/staff/waiter/bills',
     kitchen: '/staff/kitchen',
   },
 

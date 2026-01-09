@@ -6,12 +6,15 @@ import { useSocket } from './use-socket';
 
 export function useWaiterOrders() {
   const queryClient = useQueryClient();
-  const { on, joinRoom } = useSocket();
+  const { on, joinRoom, isConnected } = useSocket();
 
-  // Join waiters room on mount
+  // Join waiters room on mount and when reconnected
   useEffect(() => {
-    joinRoom('waiters');
-  }, [joinRoom]);
+    if (isConnected) {
+      console.log('[WaiterOrders] Socket connected, joining waiters room');
+      joinRoom('waiters');
+    }
+  }, [joinRoom, isConnected]);
 
   // Get pending orders
   const {
@@ -72,16 +75,21 @@ export function useWaiterOrders() {
   // Listen to WebSocket events
   useEffect(() => {
     const unsubscribeNew = on('order:new', (order: Order) => {
-      console.log('New order received:', order);
+      console.log('[WaiterOrders] New order received:', order);
       queryClient.invalidateQueries({ queryKey: ['waiter'] });
+      // Force refetch immediately
+      queryClient.refetchQueries({ queryKey: ['waiter', 'pending-orders'] });
+      queryClient.refetchQueries({ queryKey: ['waiter', 'active-orders'] });
     });
 
     const unsubscribeReady = on('order:ready', (order: Order) => {
-      console.log('Order ready:', order);
+      console.log('[WaiterOrders] Order ready:', order);
       queryClient.invalidateQueries({ queryKey: ['waiter'] });
+      queryClient.refetchQueries({ queryKey: ['waiter', 'ready-orders'] });
     });
 
     const unsubscribeUpdate = on('order:update', () => {
+      console.log('[WaiterOrders] Order update');
       queryClient.invalidateQueries({ queryKey: ['waiter'] });
     });
 
@@ -93,9 +101,11 @@ export function useWaiterOrders() {
   }, [on, queryClient]);
 
   return {
+    orders: activeOrders, // All active orders combined
     pendingOrders,
     activeOrders,
     readyOrders,
+    isPending: isPendingLoading || isActiveLoading || isReadyLoading,
     isPendingLoading,
     isActiveLoading,
     isReadyLoading,

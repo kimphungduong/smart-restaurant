@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Patch, Query, UseGuards } from '@nestjs/c
 
 import { UpdateOrderStatusDto } from '../dtos/update-order-status.dto';
 import { OrderStatus } from '../entities/order.entity';
-import { WaiterService } from '../services/waiter.service';
+import { TableWithOrders, WaiterService } from '../services/waiter.service';
 
 @Controller('api/waiter')
 export class WaiterController {
@@ -48,5 +48,11 @@ export class WaiterController {
   @Get('active-orders')
   async getActiveOrders() {
     return this.waiterService.getActiveOrders();
+  }
+
+  // Get all tables with active orders
+  @Get('assigned-tables')
+  async getAssignedTables(): Promise<TableWithOrders[]> {
+    return this.waiterService.getAssignedTables();
   }
 }

@@ -6,6 +6,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EventsGateway } from '../../../common/gateways/events.gateway';
 import { OrderEntity, OrderStatus } from '../entities/order.entity';
 
+export interface TableWithOrders {
+  tableId: string;
+  tableNumber: string;
+  activeOrders: OrderEntity[];
+  orderCount: number;
+  totalAmount: number;
+}
+
 @Injectable()
 export class WaiterService {
   constructor(
@@ -108,5 +116,44 @@ export class WaiterService {
     });
 
     return updatedOrder;
+  }
+
+  // Get all tables with active orders
+  async getAssignedTables(): Promise<TableWithOrders[]> {
+    const activeOrders = await this.orderRepository.find({
+      where: {
+        status: Not(In([OrderStatus.COMPLETED, OrderStatus.CANCELLED])),
+        tableId: Not(null),
+      },
+      relations: ['items', 'items.menuItem'],
+      order: { createdAt: 'ASC' },
+    });
+
+    // Group orders by table
+    const tableMap = new Map<string, OrderEntity[]>();
+    activeOrders.forEach(order => {
+      if (order.tableId) {
+        if (!tableMap.has(order.tableId)) {
+          tableMap.set(order.tableId, []);
+        }
+        tableMap.get(order.tableId)!.push(order);
+      }
+    });
+
+    // Convert to array with computed values
+    const tablesWithOrders: TableWithOrders[] = Array.from(tableMap.entries()).map(
+      ([tableId, orders]) => {
+        const totalAmount = orders.reduce((sum, order) => sum + Number(order.totalAmount), 0);
+        return {
+          tableId,
+          tableNumber: orders[0].tableId.split('-')[0] || tableId, // Extract table number from ID
+          activeOrders: orders,
+          orderCount: orders.length,
+          totalAmount,
+        };
+      },
+    );
+
+    return tablesWithOrders;
   }
 }
