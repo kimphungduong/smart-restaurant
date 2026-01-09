@@ -2,6 +2,13 @@ import { Column, Entity } from 'typeorm';
 
 import { BaseEntity, UserRole, UserStatus } from '@app/common';
 
+export interface UserPreferences {
+  dietary?: string;
+  allergies?: string[];
+  spicyLevel?: number;
+  notes?: string;
+}
+
 @Entity({
   name: 'users',
 })
@@ -16,6 +23,12 @@ export class UserEntity extends BaseEntity {
   fullName: string;
 
   @Column({ nullable: true })
+  phone?: string;
+
+  @Column({ nullable: true })
+  avatar?: string;
+
+  @Column({ nullable: true })
   password: string;
 
   @Column({ default: UserRole.BASIC, enum: UserRole, type: 'enum' })
@@ -23,4 +36,7 @@ export class UserEntity extends BaseEntity {
 
   @Column({ default: UserStatus.ACTIVE, enum: UserStatus, type: 'enum' })
   status: UserStatus;
+
+  @Column({ type: 'json', nullable: true })
+  preferences?: UserPreferences;
 }
