@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { PAYMENT_STRATEGIES } from './constants';
 import { PaymentController } from './controllers';
+import { PaymentCallbackEntity, PaymentLogEntity, PaymentTransactionEntity } from './entities';
 import { PaymentService } from './services';
 import type { BasePaymentStrategy } from './strategies';
 import { BankTransferPaymentStrategy } from './strategies/bank-transfer.strategy';
@@ -26,9 +27,9 @@ export class PaymentModule {
       module: PaymentModule,
       imports: [
         TypeOrmModule.forFeature([
-          // TODO: Add payment entities here
-          // PaymentTransactionEntity,
-          // PaymentMethodEntity,
+          PaymentTransactionEntity,
+          PaymentLogEntity,
+          PaymentCallbackEntity,
         ]),
       ],
       controllers: [PaymentController],
