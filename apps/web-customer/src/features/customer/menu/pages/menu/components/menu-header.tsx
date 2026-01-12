@@ -20,8 +20,14 @@ export function CustomerHeader({
 }: CustomerHeaderProps) {
   const navigate = useNavigate();
   const { totalItems } = useCart();
-  const { session } = useTableSession();
+  const { session, activeOrder } = useTableSession();
   const tableNumber = session?.tableNumber;
+  
+  // Debug: Log header state
+  console.log('🎯 MenuHeader - Session:', session);
+  console.log('🔢 MenuHeader - Table Number:', tableNumber);
+  console.log('📦 MenuHeader - Active Order:', activeOrder);
+  console.log('📊 MenuHeader - Full Session Data:', JSON.stringify(session, null, 2));
 
   const handleBack = () => {
     navigate(-1);
@@ -85,8 +91,15 @@ export function CustomerHeader({
 
           <div className="flex shrink-0 items-center gap-3">
             {tableNumber && (
-              <div className="hidden whitespace-nowrap rounded-full bg-primary-orange/10 px-3 py-1.5 text-xs font-bold text-primary-orange sm:block">
-                Bàn {tableNumber}
+              <div className="flex items-center gap-2">
+                <div className="whitespace-nowrap rounded-full bg-primary-orange/10 px-3 py-1.5 text-xs font-bold text-primary-orange">
+                  Bàn {tableNumber}
+                </div>
+                {activeOrder && (
+                  <div className="whitespace-nowrap rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                    Đang phục vụ
+                  </div>
+                )}
               </div>
             )}
 

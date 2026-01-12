@@ -1,4 +1,5 @@
 import { Repository } from 'typeorm';
+import { v4 as uuidv4 } from 'uuid';
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -6,7 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EventsGateway } from '../../../common/gateways/events.gateway';
 import { MenuItemEntity } from '../../menu/entities/menu-item.entity';
 import { CreateOrderDto } from '../dtos/create-order.dto';
-import { OrderItemEntity } from '../entities/order-item.entity';
+import { OrderItemEntity, OrderItemStatus } from '../entities/order-item.entity';
 import { OrderEntity, OrderStatus } from '../entities/order.entity';
 
 @Injectable()
@@ -22,25 +23,36 @@ export class OrderService {
   async create(createOrderDto: CreateOrderDto): Promise<OrderEntity> {
     const { tableId, items, notes } = createOrderDto;
 
-    // 1. Check if there's an existing active order for this table
+    let order: OrderEntity | null = null;
+    let isExistingOrder = false;
+
+    // 1. Check if there's an existing active order for this table (only if tableId is provided)
     // Only append to orders that are in early stages (PENDING, ACCEPTED, PREPARING)
-    let order = await this.orderRepository.findOne({
-      where: [
-        { tableId, status: OrderStatus.PENDING },
-        { tableId, status: OrderStatus.ACCEPTED },
-        { tableId, status: OrderStatus.PREPARING },
-      ],
-      relations: ['items'],
-    });
+    if (tableId) {
+      order = await this.orderRepository.findOne({
+        where: [
+          { tableId, status: OrderStatus.PENDING },
+          { tableId, status: OrderStatus.ACCEPTED },
+          { tableId, status: OrderStatus.PREPARING },
+        ],
+        relations: ['items', 'table'],
+      });
+      
+      if (order) {
+        isExistingOrder = true;
+        console.log(`📝 Appending items to existing order ${order.id} for table ${tableId}`);
+      }
+    }
 
     if (!order) {
       // Create new order if none exists
       order = new OrderEntity();
-      order.tableId = tableId;
+      order.tableId = tableId || null;
       order.notes = notes;
       order.status = OrderStatus.PENDING;
       order.items = [];
       order.totalAmount = 0;
+      console.log(`🆕 Creating new order for table ${tableId || 'no table'}`);
     } else {
       // If appending to existing order, append notes if provided
       if (notes) {
@@ -49,6 +61,8 @@ export class OrderService {
     }
 
     let additionalAmount = 0;
+    const batchId = uuidv4(); // Create unique batch ID for this order submission
+    const newItems: OrderItemEntity[] = [];
 
     for (const itemDto of items) {
       const menuItem = await this.menuItemRepository.findOneBy({ id: itemDto.itemId });
@@ -70,6 +84,8 @@ export class OrderService {
       orderItem.price = itemUnitPrice;
       orderItem.modifiers = itemDto.modifiers || [];
       orderItem.notes = itemDto.specialInstructions;
+      orderItem.status = OrderItemStatus.PENDING; // New items start as PENDING
+      orderItem.batchId = batchId; // Group items by batch
 
       // Calculate total for this item set
       additionalAmount += itemUnitPrice * itemDto.quantity;
@@ -79,7 +95,10 @@ export class OrderService {
         order.items = [];
       }
       order.items.push(orderItem);
+      newItems.push(orderItem);
     }
+
+    console.log(`📦 Created batch ${batchId} with ${newItems.length} items`);
 
     // Update total amount
     order.totalAmount = Number(order.totalAmount) + additionalAmount;
@@ -89,19 +108,104 @@ export class OrderService {
     // Load order with full relations before emitting event
     const orderWithRelations = await this.orderRepository.findOne({
       where: { id: savedOrder.id },
-      relations: ['items', 'items.menuItem'],
+      relations: ['items', 'items.menuItem', 'table'],
     });
 
-    // Notify waiters about new order
-    this.eventsGateway.notifyWaiters('order:new', orderWithRelations);
+    // Get pending items info for the notification
+    const pendingItems = orderWithRelations.items.filter(item => item.status === OrderItemStatus.PENDING);
+    
+    // Notify waiters - always send as new items to confirm
+    console.log(`🔔 Notifying waiters: order:items-pending for order ${orderWithRelations.id} with ${pendingItems.length} pending items`);
+    this.eventsGateway.notifyWaiters('order:items-pending', {
+      order: orderWithRelations,
+      batchId,
+      pendingItems,
+      isNewOrder: !isExistingOrder,
+    });
 
     return orderWithRelations;
+  }
+
+  /**
+   * Accept pending items in a batch
+   */
+  async acceptItemsBatch(orderId: string, batchId?: string): Promise<OrderEntity> {
+    const order = await this.orderRepository.findOne({
+      where: { id: orderId },
+      relations: ['items', 'items.menuItem', 'table'],
+    });
+
+    if (!order) {
+      throw new NotFoundException(`Order with ID ${orderId} not found`);
+    }
+
+    // Update items status to ACCEPTED
+    for (const item of order.items) {
+      if (item.status === OrderItemStatus.PENDING) {
+        if (!batchId || item.batchId === batchId) {
+          item.status = OrderItemStatus.ACCEPTED;
+        }
+      }
+    }
+
+    // Update order status if it was PENDING
+    if (order.status === OrderStatus.PENDING) {
+      order.status = OrderStatus.ACCEPTED;
+    }
+
+    const savedOrder = await this.orderRepository.save(order);
+
+    // Notify about accepted items
+    console.log(`✅ Items accepted for order ${orderId}`);
+    this.eventsGateway.notifyWaiters('order:items-accepted', savedOrder);
+
+    return savedOrder;
+  }
+
+  /**
+   * Find active order for a table (PENDING, ACCEPTED, PREPARING, READY, SERVED)
+   * Returns null if no active order exists
+   */
+  async findActiveByTableId(tableId: string): Promise<OrderEntity | null> {
+    const order = await this.orderRepository.findOne({
+      where: [
+        { tableId, status: OrderStatus.PENDING },
+        { tableId, status: OrderStatus.ACCEPTED },
+        { tableId, status: OrderStatus.PREPARING },
+        { tableId, status: OrderStatus.READY },
+        { tableId, status: OrderStatus.SERVED },
+      ],
+      relations: ['items', 'items.menuItem', 'table'],
+      order: { createdAt: 'DESC' },
+    });
+
+    return order;
+  }
+
+  /**
+   * Close/Complete an order for a table (when payment is done)
+   */
+  async completeOrder(orderId: string): Promise<OrderEntity> {
+    const order = await this.findOne(orderId);
+    order.status = OrderStatus.COMPLETED;
+    return this.orderRepository.save(order);
+  }
+
+  /**
+   * Get all orders for a table (history)
+   */
+  async findByTableId(tableId: string): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      where: { tableId },
+      relations: ['items', 'items.menuItem', 'table'],
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async findOne(id: string): Promise<OrderEntity> {
     const order = await this.orderRepository.findOne({
       where: { id },
-      relations: ['items', 'items.menuItem'],
+      relations: ['items', 'items.menuItem', 'table'],
     });
 
     if (!order) {

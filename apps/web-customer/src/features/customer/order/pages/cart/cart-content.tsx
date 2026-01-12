@@ -10,7 +10,7 @@ import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
 export function CartContent() {
   const navigate = useNavigate();
   const { items, updateQuantity, removeItem, clearCart, subtotal, getItemTotal } = useCart();
-  const { session } = useTableSession();
+  const { session, refreshActiveOrder } = useTableSession();
 
   const [orderNotes, setOrderNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,6 +39,9 @@ export function CartContent() {
       };
 
       const response = await apiClient.createOrder(orderData);
+
+      // Refresh active order in session context
+      await refreshActiveOrder();
 
       toast.success('Đơn hàng đã được gửi! Đang chờ nhân viên xác nhận...');
       clearCart();

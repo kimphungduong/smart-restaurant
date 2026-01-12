@@ -2,10 +2,13 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { TableEntity } from '../../table/entities/table.entity';
 import { OrderItemEntity } from './order-item.entity';
 
 export enum OrderStatus {
@@ -26,6 +29,10 @@ export class OrderEntity {
   @Column({ name: 'table_id', nullable: true })
   tableId: string;
 
+  @ManyToOne(() => TableEntity, { nullable: true, eager: false })
+  @JoinColumn({ name: 'table_id' })
+  table: TableEntity;
+
   @Column({
     type: 'enum',
     enum: OrderStatus,
@@ -45,9 +52,9 @@ export class OrderEntity {
   @Column({ name: 'guest_count', type: 'int', default: 1 })
   guestCount: number;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
 }

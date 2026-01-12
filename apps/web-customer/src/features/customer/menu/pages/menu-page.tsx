@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useTableSession } from '@/providers/table-session-context';
 
 interface TableInfo {
   id: string;
@@ -14,6 +15,7 @@ export default function MenuPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get('token');
+  const { verifyAndSetTableSession } = useTableSession();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,14 @@ export default function MenuPage() {
       setLoading(true);
       setError(null);
 
-      // Call backend API to verify token
+      // Use TableSessionContext to verify and save session
+      const success = await verifyAndSetTableSession(token!);
+      
+      if (!success) {
+        throw new Error('Không thể xác thực mã QR');
+      }
+
+      // Call backend API to get additional table info if needed
       const response = await fetch(`http://localhost:3008/api/menu?token=${token}`);
 
       if (!response.ok) {
