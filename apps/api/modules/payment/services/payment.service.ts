@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { PAYMENT_STRATEGIES } from '../constants';
 import { PaymentTransactionEntity } from '../entities';
-import { PaymentMethod, PaymentRequest, PaymentResult, PaymentVerification } from '../interfaces';
+import { PaymentMethod, PaymentRequest, PaymentResult, PaymentStatus, PaymentVerification } from '../interfaces';
 import type { BasePaymentStrategy } from '../strategies';
 import { CashPaymentStrategy } from '../strategies';
 
@@ -37,6 +37,44 @@ export class PaymentService {
    */
   getAvailableMethods(): PaymentMethod[] {
     return this.strategies.map(s => s.method);
+  }
+
+  /**
+   * Get user's transaction history
+   */
+  async getUserTransactions(
+    userId: string,
+    filters?: { status?: PaymentStatus; page?: number; limit?: number },
+  ) {
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 20;
+    const skip = (page - 1) * limit;
+
+    const queryBuilder = this.transactionRepo
+      .createQueryBuilder('transaction')
+      .where('transaction.userId = :userId', { userId })
+      .orderBy('transaction.createdAt', 'DESC');
+
+    if (filters?.status) {
+      queryBuilder.andWhere('transaction.status = :status', { status: filters.status });
+    }
+
+    const [data, total] = await queryBuilder.skip(skip).take(limit).getManyAndCount();
+
+    return {
+      data,
+      meta: {
+        total,
+        perPage: limit,
+        currentPage: page,
+        lastPage: Math.ceil(total / limit),
+        firstPage: 1,
+        firstPageUrl: `?page=1&limit=${limit}`,
+        lastPageUrl: `?page=${Math.ceil(total / limit)}&limit=${limit}`,
+        nextPageUrl: page < Math.ceil(total / limit) ? `?page=${page + 1}&limit=${limit}` : null,
+        previousPageUrl: page > 1 ? `?page=${page - 1}&limit=${limit}` : null,
+      },
+    };
   }
 
   /**

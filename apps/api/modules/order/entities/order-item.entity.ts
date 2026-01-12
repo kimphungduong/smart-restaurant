@@ -8,6 +8,13 @@ import {
 import { OrderEntity } from './order.entity';
 import { MenuItemEntity } from '../../menu/entities/menu-item.entity';
 
+export enum OrderItemStatus {
+  QUEUED = 'queued',
+  COOKING = 'cooking',
+  READY = 'ready',
+  SERVED = 'served',
+}
+
 @Entity('order_items')
 export class OrderItemEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -32,6 +39,13 @@ export class OrderItemEntity {
 
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   price: number;
+
+  @Column({
+    type: 'enum',
+    enum: OrderItemStatus,
+    default: OrderItemStatus.QUEUED,
+  })
+  status: OrderItemStatus;
 
   @Column({ type: 'jsonb', nullable: true, default: [] })
   modifiers: any[];

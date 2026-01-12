@@ -19,6 +19,7 @@ export const paths = {
     root: '/customer/account',
     orders: '/customer/account/orders',
     profile: '/customer/account/profile',
+    changePassword: '/customer/account/change-password',
     transactions: '/customer/account/transactions',
     language: '/customer/account/language',
   },
@@ -95,6 +96,10 @@ export const Routes = {
     {
       path: paths.account.profile,
       element: LazyPage(() => import('./account/pages/profile')),
+    },
+    {
+      path: paths.account.changePassword,
+      element: LazyPage(() => import('./account/pages/change-password')),
     },
     {
       path: paths.account.transactions,

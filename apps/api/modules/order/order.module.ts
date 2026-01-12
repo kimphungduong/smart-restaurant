@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventsGateway } from '../../common/gateways/events.gateway';
 import { MenuItemEntity } from '../menu/entities/menu-item.entity';
 import { BillController } from './controllers/bill.controller';
+import { CustomerOrderController } from './controllers/customer-order.controller';
 import { KitchenController } from './controllers/kitchen.controller';
 import { OrderController } from './controllers/order.controller';
 import { WaiterController } from './controllers/waiter.controller';
@@ -17,7 +18,7 @@ import { WaiterService } from './services/waiter.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([OrderEntity, OrderItemEntity, MenuItemEntity, BillEntity])],
-  controllers: [OrderController, WaiterController, KitchenController, BillController],
+  controllers: [OrderController, CustomerOrderController, WaiterController, KitchenController, BillController],
   providers: [OrderService, WaiterService, KitchenService, BillService, EventsGateway],
 })
 export class OrderModule {}

@@ -5,8 +5,11 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { OrderItemEntity } from './order-item.entity';
+import { UserEntity } from '../../user/entities/user.entity';
 
 export enum OrderStatus {
   PENDING = 'pending',
@@ -26,6 +29,13 @@ export class OrderEntity {
   @Column({ name: 'table_id', nullable: true })
   tableId: string;
 
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId: string;
+
+  @ManyToOne(() => UserEntity, { nullable: true })
+  @JoinColumn({ name: 'user_id' })
+  user: UserEntity;
+
   @Column({
     type: 'enum',
     enum: OrderStatus,
@@ -44,6 +54,9 @@ export class OrderEntity {
 
   @Column({ name: 'guest_count', type: 'int', default: 1 })
   guestCount: number;
+
+  @Column({ name: 'order_number', nullable: true })
+  orderNumber: string;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;
