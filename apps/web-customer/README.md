@@ -1423,7 +1423,40 @@ npx vite-bundle-visualizer
 
 ---
 
-## 🐛 Troubleshooting
+## 18. CHI TIẾT VỀ PWA (PROGRESSIVE WEB APP)
+
+### 18.1 Service Workers & Offline Mode
+
+Ứng dụng sử dụng `vite-plugin-pwa` để đăng ký Service Worker:
+*   **Cache First Strategy:** Áp dụng cho hình ảnh, font chữ và các tài nguyên tĩnh.
+*   **Network First Strategy:** Áp dụng cho API lấy dữ liệu menu để đảm bảo khách luôn thấy giá mới nhất.
+*   **Offline Fallback:** Hiển thị trang "Mất kết nối" thân thiện khi khách hàng bị rớt mạng.
+
+### 18.2 Installability (Cài đặt trên thiết bị)
+
+Khách hàng có thể đưa ứng dụng ra màn hình chính (Add to Home Screen) mà không cần tải từ App Store/CH Play.
+*   **Web App Manifest:** Cấu hình đầy đủ tên, icon, theme_color.
+*   **iOS Support:** Thêm các thẻ meta `apple-mobile-web-app-capable` để ẩn thanh địa chỉ Safari, tạo trải nghiệm như Native App.
+
+---
+
+## 19. CHIẾN LƯỢC TỐI ƯU TRẢI NGHIỆM MOBILE (MOBILE-FIRST UX)
+
+### 19.1 Touch Targets (Vùng chạm)
+
+Mọi nút bấm (Button, Icon) đều có kích thước tối thiểu **44x44px** để đảm bảo dễ dàng thao tác bằng ngón tay cái.
+
+### 19.2 Bottom Navigation
+
+Các thao tác chính (Menu, Giỏ hàng, Tài khoản) được đặt ở thanh điều hướng dưới cùng (Bottom Bar), giúp người dùng dễ dàng với tới khi cầm điện thoại bằng một tay.
+
+### 19.3 Haptic Feedback (Rung phản hồi)
+
+Sử dụng `navigator.vibrate()` (trên Android) để tạo rung nhẹ khi khách hàng thêm món vào giỏ hoặc thanh toán thành công, tăng cảm giác tương tác thực tế.
+
+---
+
+## 20. TROUBLESHOOTING
 
 ### Common Issues
 
@@ -1566,7 +1599,73 @@ SOFTWARE.
 
 ---
 
-## 👏 Acknowledgments
+
+---
+
+## 21. CHI TIẾT UX/UI MOBILE (MOBILE-FIRST DEEP DIVE)
+
+### 21.1 Thumb Zone Optimization
+Giao diện được thiết kế dựa trên nghiên cứu về vùng ngón tay cái:
+
+*   **Green Zone (Dễ với tới):** Nút "Thêm vào giỏ", "Thanh toán", Navigation Bar.
+*   **Yellow Zone (Vươn nhẹ):** Danh sách món ăn, Tab Categories.
+*   **Red Zone (Khó với):** Nút "Back" (Góc trên trái) - Chúng tôi hỗ trợ vuốt trái để back (Swipe to Back).
+
+### 21.2 Skeleton Loading & Perceived Performance
+Để tạo cảm giác ứng dụng phản hồi tức thì ngay cả khi mạng chậm (3G):
+*   Hiển thị Skeleton (khung xương) của thẻ món ăn ngay lập tức thay vì spinner xoay tròn.
+*   Header và Navigation Bar luôn hiển thị trước.
+
+### 21.3 Gestures (Cử chỉ)
+*   **Swipe to Delete:** Vuốt món ăn trong giỏ hàng sang trái để xóa.
+*   **Pull to Refresh:** Kéo xuống để cập nhật trạng thái đơn hàng.
+
+---
+
+## 22. CHIẾN LƯỢC SEO & OPEN GRAPH
+
+Dù là Web App, chúng tôi tối ưu hóa để chia sẻ trên mạng xã hội (Facebook/Zalo) trông hấp dẫn.
+
+### 22.1 Meta Tags động
+Mỗi trang chi tiết món ăn đều có meta tags riêng biệt:
+```html
+<meta property="og:title" content="Phở Bò Tái Chín - Smart Restaurant" />
+<meta property="og:description" content="Nước dùng đậm đà, bò tươi mỗi ngày. Chỉ 50k!" />
+<meta property="og:image" content="https://res.cloudinary.com/.../pho-bo.jpg" />
+```
+
+### 22.2 Structured Data (Schema.org)
+Nhúng JSON-LD để Google hiển thị Rich Snippets (Giá, Rating) trực tiếp trên kết quả tìm kiếm.
+
+```json
+{
+  "@context": "https://schema.org/",
+  "@type": "Menu",
+  "name": "Smart Restaurant Menu",
+  "hasMenuSection": [...]
+}
+```
+
+---
+
+## 23. CƠ CHẾ OFFLINE (OFFLINE INTERNALS)
+
+### 23.1 Sync Queue Pattern
+Khi khách hàng đặt món lúc mất mạng:
+1.  Request đặt món được lưu vào `IndexedDB` với trạng thái `PENDING_SYNC`.
+2.  Service Worker lắng nghe sự kiện `sync` (Background Sync API).
+3.  Khi có mạng lại, Service Worker tự động gửi request lên Server.
+4.  Cập nhật UI thông báo "Đã gửi đơn hàng".
+
+### 23.2 Cache Strategy Chi tiết
+*   **Stale-while-revalidate:** Cho file JS/CSS. Dùng bản cache cũ trong khi tải bản mới ngầm.
+*   **Cache-first:** Cho hình ảnh món ăn (Images). Hình ảnh ít thay đổi nên ưu tiên cache.
+*   **Network-only:** Cho API `/checkout` và `/payment` để đảm bảo không sai lệch tiền nong.
+
+---
+
+## 🙏 ACKNOWLEDGMENTS
+
 
 - [React](https://reactjs.org/) - UI Library
 - [Vite](https://vitejs.dev/) - Build Tool

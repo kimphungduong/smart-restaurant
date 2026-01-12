@@ -5,12 +5,7 @@ import { useCart, CartItem } from '@/providers/cart-context';
 import { reviewApi, CreateBulkReviewInput } from '@/api/review.api';
 import { toast } from 'sonner';
 
-interface ItemRating {
-  menuItemId: string;
-  rating: number;
-  comment?: string;
-  images: string[];
-}
+
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Rất không hài lòng',

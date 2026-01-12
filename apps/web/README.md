@@ -1198,7 +1198,60 @@ File `netlify.toml` đã được cấu hình sẵn:
 
 ---
 
-## 15. TROUBLESHOOTING
+## 15. TỐI ƯU HÓA HIỆU NĂNG (ADVANCED PERFORMANCE)
+
+### 15.1 Code Splitting & Lazy Loading
+
+Chúng tôi sử dụng `React.lazy()` và `Suspense` để chia nhỏ bundle size, giảm thời gian tải trang ban đầu.
+
+```tsx
+// Chỉ tải component Editor khi người dùng thực sự cần soạn thảo
+const RichTextEditor = lazy(() => import('@/components/editor/rich-text-editor'));
+
+function ProductForm() {
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <RichTextEditor />
+    </Suspense>
+  );
+}
+```
+
+### 15.2 Memoization Strategy
+
+Sử dụng `useMemo` và `useCallback` một cách chiến lược để tránh re-render không cần thiết, đặc biệt là trong các bảng dữ liệu lớn (`DataTable`).
+
+### 15.3 Virtualization
+
+Với danh sách đơn hàng lên tới hàng nghìn records, chúng tôi sử dụng `tanstack-virtual` để chỉ render các phần tử đang hiển thị trên màn hình.
+
+### 15.4 Image Optimization
+
+Tất cả hình ảnh được tự động convert sang định dạng WebP và resize phù hợp với kích thước màn hình thông qua Cloudinary.
+
+---
+
+## 16. BẢO MẬT FRONTEND (SECURITY BEST PRACTICES)
+
+### 16.1 Content Security Policy (CSP)
+
+Cấu hình Header CSP nghiêm ngặt để ngăn chặn XSS:
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://trusted.cdn.com;
+```
+
+### 16.2 Ngăn chặn tấn công CSRF
+
+Sử dụng `SameSite=Strict` cho cookies và Double Submit Cookie Pattern cho các request nhạy cảm.
+
+### 16.3 Xử lý dữ liệu nhạy cảm
+
+*   Không bao giờ lưu `Access Token` trong LocalStorage (Sử dụng HttpOnly Cookies hoặc Memory Variable).
+*   Tự động logout khi phát hiện tab không hoạt động quá 30 phút (Idle Timeout).
+
+---
+
+## 17. TROUBLESHOOTING
 
 ### 15.1 Lỗi thường gặp
 
@@ -1317,7 +1370,130 @@ Dự án này được phát hành dưới giấy phép **MIT License**.
 
 ---
 
+
+---
+
+## 21. CHI TIẾT KIẾN TRÚC COMPONENT (ADVANCED COMPONENT PATTERNS)
+
+Để đảm bảo khả năng bảo trì (Maintainability) và tái sử dụng (Reusability) cao, chúng tôi áp dụng chặt chẽ các pattern sau:
+
+### 21.1 Compound Components Pattern
+Thay vì truyền hàng tá props vào một component cha, chúng tôi sử dụng Compound Components để tăng tính linh hoạt.
+
+**Ví dụ với `DataTable`:**
+```tsx
+// Anti-pattern
+<DataTable data={users} columns={columns} pagination={true} search={true} filterStatus={true} />
+
+// Best Practice (Compound Component)
+<DataTable.Root data={users}>
+  <DataTable.ControlBar>
+    <SearchInput />
+    <FilterDropdown />
+  </DataTable.ControlBar>
+  
+  <DataTable.Content columns={columns} />
+  
+  <DataTable.Pagination />
+</DataTable.Root>
+```
+Pattern này cho phép developer tùy biến vị trí thanh search hoặc pagination mà không cần sửa logic cốt lõi.
+
+### 21.2 Render Props & Custom Hooks
+Tách biệt logic (headless) khỏi giao diện (UI).
+
+```tsx
+// useSortableTable.ts (Headless Logic)
+export function useSortableTable(data) {
+  const [sortConfig, setSortConfig] = useState(null);
+  
+  const sortedData = useMemo(() => {
+    // Sorting logic...
+  }, [data, sortConfig]);
+
+  return { sortedData, requestSort };
+}
+
+// UserTable.tsx (UI only)
+function UserTable({ users }) {
+  const { sortedData, requestSort } = useSortableTable(users);
+  return (
+    // ... Render UI
+  );
+}
+```
+
+---
+
+## 22. QUẢN LÝ FORMS VÀ VALIDATION NÂNG CAO
+
+Hệ thống form của Admin Dashboard cực kỳ phức tạp (Ví dụ: Form tạo món ăn với nhiều biến thể, topping, hình ảnh).
+
+### 22.1 Kiến trúc Form
+Sử dụng `react-hook-form` kết hợp với `zod` để tạo ra các form có hiệu năng cao (uncontrolled inputs) và type-safe.
+
+**Quy tắc:**
+1.  **Schema First:** Luôn định nghĩa Zod Schema trước khi code UI.
+2.  **Controller Pattern:** Sử dụng `Controller` hoặc `useController` cho các component phức tạp như `Select`, `DatePicker`, `RichTextEditor`.
+
+### 22.2 Xử lý Form Phụ thuộc (Dependent Fields)
+Trường hợp: Khi chọn danh mục "Đồ uống" -> Hiển thị thêm trường "Độ ngọt", "Đá".
+
+```tsx
+const category = useWatch({ control, name: "categoryId" });
+
+useEffect(() => {
+  if (category === BEVERAGE_ID) {
+    // Reset hoặc set default value cho các trường phụ thuộc
+    setValue("sugarLevel", "100%");
+  }
+}, [category]);
+```
+
+---
+
+## 23. ADVANCED STATE MANAGEMENT PATTERNS
+
+### 23.1 Server State vs Client State
+Chúng tôi phân biệt rạch ròi hai loại state này:
+
+*   **Server State (90%):** Dữ liệu từ API (Danh sách món, User). Dùng **TanStack Query**.
+    *   *Stale-while-revalidate:* Hiển thị data cũ ngay lập tức trong khi fetch data mới.
+    *   *Optimistic Updates:* Cập nhật UI ngay khi bấm nút (Like/Delete) trước khi server phản hồi, tạo cảm giác "zero latency".
+*   **Client State (10%):** Trạng thái UI thuần túy (Mở modal, Collapse sidebar). Dùng **Zustand** hoặc **Context**.
+
+### 23.2 Query Key Factory
+Để tránh việc phân tán string key khắp nơi (dễ gây lỗi typo khi invalidating queries), chúng tôi tập trung hóa quản lý Query Keys.
+
+```ts
+// query-keys.ts
+export const productKeys = {
+  all: ['products'] as const,
+  lists: () => [...productKeys.all, 'list'] as const,
+  list: (filters: string) => [...productKeys.lists(), { filters }] as const,
+  details: () => [...productKeys.all, 'detail'] as const,
+  detail: (id: number) => [...productKeys.details(), id] as const,
+};
+
+// Usage
+useQuery({ queryKey: productKeys.detail(id), queryFn: ... })
+queryClient.invalidateQueries({ queryKey: productKeys.lists() })
+```
+
+---
+
+## 24. INTERNATIONALIZATION (I18N) STRATEGY
+
+Dù hiện tại hệ thống tập trung vào thị trường Việt Nam, kiến trúc đã sẵn sàng cho đa ngôn ngữ (Tiếng Anh, Tiếng Trung, Tiếng Hàn) phục vụ khách du lịch.
+
+*   Sử dụng `i18next` và `react-i18next`.
+*   Tách biệt file ngôn ngữ theo namespace: `auth.json`, `product.json`, `common.json`.
+*   Tự động phát hiện ngôn ngữ trình duyệt hoặc lưu preference của user vào LocalStorage.
+
+---
+
 ## 🙏 CREDITS
+
 
 Dự án được xây dựng với sự hỗ trợ của:
 

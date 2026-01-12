@@ -41,11 +41,80 @@ Dự án **Smart Restaurant Management System** là một giải pháp chuyển 
 
 
 ## 4. KIẾN TRÚC HỆ THỐNG CHI TIẾT
-Hệ thống được thiết kế theo mô hình **Micro-services ready Monorepo**:
-* **Web Client (Frontend):** Xây dựng bằng Next.js giúp tối ưu SEO và tốc độ tải trang (Server-side Rendering).
-* **API Server (Backend):** Sử dụng Node.js/Express xử lý hàng ngàn request đồng thời nhờ cơ chế Non-blocking I/O.
-* **Real-time Engine:** Socket.io đảm bảo dữ liệu giữa Khách - Bếp - Quản lý được đồng bộ trong < 100ms.
-* **Cache Layer:** Redis được sử dụng để lưu trữ phiên đăng nhập và các món ăn "Hot" nhằm giảm tải cho Database.
+
+Hệ thống được thiết kế theo mô hình **Modular Monolith** hướng tới Microservices, đảm bảo tính mở rộng và dễ bảo trì.
+
+### 4.1 Sơ đồ kiến trúc tổng thể (High-level Architecture)
+
+```mermaid
+graph TB
+    subgraph Client Layer
+        Web[Web Client (Admin/Staff)]
+        Mobile[Customer Web App (PWA)]
+    end
+
+    subgraph Gateway Layer
+        Nginx[Nginx Load Balancer]
+    end
+
+    subgraph Application Layer
+        API[NestJS API Server]
+        Socket[Socket.io Server]
+    end
+
+    subgraph Data Layer
+        DB[(PostgreSQL Database)]
+        Redis[(Redis Cache & Queue)]
+    end
+
+    subgraph External Services
+        S3[Cloud Storage]
+        VNPay[VNPay Payment]
+        Email[Email Service]
+    end
+
+    Web -->|HTTPS| Nginx
+    Mobile -->|HTTPS| Nginx
+    Nginx --> API
+    Nginx --> Socket
+
+    API -->|ORM| DB
+    API -->|Cache| Redis
+    Socket -->|Pub/Sub| Redis
+
+    API --> S3
+    API --> VNPay
+    API --> Email
+```
+
+### 4.2 Chi tiết các thành phần
+
+*   **Web Client (Frontend):** Xây dựng bằng Next.js 14+ kết hợp React Query, mang lại hiệu năng cao và UX mượt mà.
+*   **API Server (Backend):** Sử dụng NestJS với kiến trúc Module, dễ dàng tách thành các service độc lập (Auth, Order, Payment) khi hệ thống lớn mạnh.
+*   **Real-time Engine:** Socket.io đảm bảo dữ liệu đơn hàng được đồng bộ tức thời (< 100ms) giữa 3 đối tượng: Khách - Bếp - Thu ngân.
+*   **Data Persistence:**
+    *   **PostgreSQL:** Lưu trữ dữ liệu quan hệ (đơn hàng, menu, users) với tính toàn vẹn cao (ACID).
+    *   **Redis:** Caching data (Menu, Session) và quản lý hàng đợi (Queue) cho các tác vụ nền.
+
+### 4.3 Luồng dữ liệu Real-time (Event Driven)
+
+```mermaid
+sequenceDiagram
+    participant Customer
+    participant Server
+    participant Kitchen
+    participant Staff
+
+    Customer->>Server: Đặt món (Place Order)
+    Server-->>Customer: Xác nhận đơn (Pending)
+    Server->>Kitchen: Emit 'order:new'
+    Kitchen->>Server: Bếp nhận đơn (Preparing)
+    Server-->>Customer: Update: Đang nấu
+    Kitchen->>Server: Món xong (Ready)
+    Server->>Staff: Emit 'order:ready'
+    Staff->>Server: Đã giao (Served)
+    Server-->>Customer: Update: Đã phục vụ
+```
 
 ## 5. TÍNH NĂNG CHI TIẾT THEO PHÂN HỆ
 
@@ -587,13 +656,65 @@ Trong môi trường thực tế, việc theo dõi hệ thống là bắt buộc
 
 ---
 
-## 34. DANH MỤC CÁC CÔNG CỤ ĐÃ SỬ DỤNG (TOOLCHAIN)
 
-- **Editor:** VS Code (Extensions: ESLint, Prettier, Prisma).
-- **Terminal:** PowerShell / Zsh.
-- **Database GUI:** TablePlus / DBeaver.
-- **API Testing:** Insomnia / Postman.
-- **Documentation:** Markdown Guide.
+---
+
+## 36. CẨM NANG VẬN HÀNH (OPERATIONAL PLAYBOOK)
+
+### 36.1 Quy trình xử lý sự cố (Incident Response)
+
+**Kịch bản 1: Database CPU High Load (CPU > 90%)**
+1.  Truy cập ngay AWS RDS Dashboard hoặc dùng `pg_activity` trên Server.
+2.  Chạy lệnh tìm query chậm:
+    ```sql
+    SELECT pid, now() - query_start as duration, query 
+    FROM pg_stat_activity 
+    WHERE state = 'active' ORDER BY duration DESC;
+    ```
+3.  Nếu phát hiện Query treo -> `SELECT pg_terminate_backend(pid)`.
+4.  Về lâu dài: Thêm Index hoặc Refactor query trong Code.
+
+**Kịch bản 2: Socket.io mất kết nối diện rộng**
+1.  Kiểm tra Redis (Adapter của Socket.io). Nếu Redis sập -> Restart Redis Service.
+2.  Kiểm tra Nginx Load Balancer xem có bị giới hạn số lượng connection (worker_connections) không.
+3.  Tăng số lượng Pods/Containers của API Service (Horizontal Scaling).
+
+### 36.2 Quy trình sao lưu & Phục hồi (Backup & Recovery)
+
+*   **Daily Backup:** Chạy Cronjob lúc 3:00 sáng.
+    ```bash
+    pg_dump -h $DB_HOST -U $DB_USER $DB_NAME > /backups/db_$(date +%F).sql
+    aws s3 cp /backups s3://smart-restaurant-backups --recursive
+    ```
+*   **Disaster Recovery (DR):** Diễn tập phục hồi dữ liệu mỗi quý 1 lần trên môi trường Staging.
+
+---
+
+## 37. DANH SÁCH LỖI & CÁCH KHẮC PHỤC (TROUBLESHOOTING GUIDE)
+
+### Lỗi Application
+| Mã lỗi | Mô tả | Nguyên nhân | Cách khắc phục |
+| :--- | :--- | :--- | :--- |
+| `E_ORDER_SYNC` | Đơn hàng không sang bếp | Redis Pub/Sub lỗi | Kiểm tra kết nối Redis, restart service |
+| `E_PAYMENT_VNPAY` | Checksum failed | Sai Secret Key | Đối chiếu lại Hash Secret trong .env |
+| `E_IMAGE_UPLOAD` | Upload ảnh thất bại | Quota Cloudinary | Nâng cấp gói Store hoặc xoá ảnh cũ |
+
+### Lỗi Infrastructure
+| Triệu chứng | Kiểm tra | Lệnh chuẩn đoán |
+| :--- | :--- | :--- |
+| API phản hồi chậm | Server Load | `htop`, `docker stats` |
+| Không connect được DB | Connection Pool | `select count(*) from pg_stat_activity` |
+| Ổ cứng đầy | Log files quá lớn | `du -sh /var/log/*` |
+
+---
+
+## 38. GLOSSARY (THUẬT NGỮ)
+
+*   **KDS (Kitchen Display System):** Màn hình hiển thị đơn hàng trong bếp.
+*   **POS (Point of Sale):** Máy bán hàng của thu ngân.
+*   **RBAC (Role-Based Access Control):** Kiểm soát truy cập dựa trên vai trò.
+*   **ACID:** 4 tính chất của transaction (Atomicity, Consistency, Isolation, Durability).
+*   **SSR (Server-Side Rendering):** Render trang web từ phía server để tối ưu SEO.
 
 ---
 
