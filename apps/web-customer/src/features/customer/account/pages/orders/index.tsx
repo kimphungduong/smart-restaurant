@@ -60,6 +60,7 @@ export default function CustomerOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -99,6 +100,10 @@ export default function CustomerOrdersPage() {
 
   const isActiveOrder = (status: string) => {
     return ['pending', 'accepted', 'preparing', 'ready'].includes(status);
+  };
+
+  const toggleExpand = (orderId: string) => {
+    setExpandedOrderId(prev => prev === orderId ? null : orderId);
   };
 
   const activeOrders = orders.filter((o) => isActiveOrder(o.status));
@@ -184,7 +189,14 @@ export default function CustomerOrdersPage() {
                 </h3>
                 <div className="space-y-4">
                   {activeOrders.map((order) => (
-                    <OrderCard key={order.id} order={order} formatDate={formatDate} formatPrice={formatPrice} />
+                    <OrderCard 
+                      key={order.id} 
+                      order={order} 
+                      formatDate={formatDate} 
+                      formatPrice={formatPrice}
+                      isExpanded={true}
+                      onToggle={() => {}}
+                    />
                   ))}
                 </div>
               </div>
@@ -199,7 +211,14 @@ export default function CustomerOrdersPage() {
                 </h3>
                 <div className="space-y-4">
                   {pastOrders.map((order) => (
-                    <OrderCard key={order.id} order={order} formatDate={formatDate} formatPrice={formatPrice} compact />
+                    <OrderCard 
+                      key={order.id} 
+                      order={order} 
+                      formatDate={formatDate} 
+                      formatPrice={formatPrice}
+                      isExpanded={expandedOrderId === order.id}
+                      onToggle={() => toggleExpand(order.id)}
+                    />
                   ))}
                 </div>
               </div>
@@ -215,24 +234,27 @@ function OrderCard({
   order,
   formatDate,
   formatPrice,
-  compact = false,
+  isExpanded,
+  onToggle,
 }: {
   order: Order;
   formatDate: (d: string) => string;
   formatPrice: (p: number) => string;
-  compact?: boolean;
+  isExpanded: boolean;
+  onToggle: () => void;
 }) {
   const statusInfo = ORDER_STATUS_MAP[order.status] || ORDER_STATUS_MAP.pending;
   const isActive = ['pending', 'accepted', 'preparing', 'ready'].includes(order.status);
+  const isPastOrder = !isActive;
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-5 shadow-sm transition-all dark:bg-gray-800 ${
+      className={`rounded-2xl border bg-white shadow-sm transition-all dark:bg-gray-800 ${
         isActive ? 'border-primary-orange/20' : 'border-gray-100 dark:border-gray-700'
       } ${order.status === 'cancelled' ? 'opacity-60' : ''}`}
     >
-      {/* Header */}
-      <div className="mb-4 flex items-start justify-between">
+      {/* Header - Not clickable anymore */}
+      <div className="flex items-start justify-between p-5">
         <div className="flex items-center gap-3">
           <div
             className={`flex size-12 items-center justify-center rounded-xl ${
@@ -256,22 +278,35 @@ function OrderCard({
         </span>
       </div>
 
-      {/* Items */}
-      {!compact && (
-        <>
-          <div className="my-4 border-t border-dashed border-gray-200 dark:border-gray-700" />
-          <ul className="space-y-3">
+      {/* Items - Always show for active, expandable for past */}
+      {isExpanded && (
+        <div className="border-t border-dashed border-gray-200 px-5 pb-5 dark:border-gray-700">
+          <ul className="mt-4 space-y-3">
             {order.items.map((item) => {
               const itemStatus = ITEM_STATUS_MAP[item.status] || ITEM_STATUS_MAP.queued;
               return (
                 <li key={item.id} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-6 items-center justify-center rounded-md bg-orange-50 text-xs font-bold text-primary-orange dark:bg-orange-500/10">
-                      {item.quantity}x
-                    </span>
-                    <span className="font-medium text-gray-800 dark:text-gray-200">
-                      {item.menuItem?.name || 'Món ăn'}
-                    </span>
+                    {item.menuItem?.imageUrl && (
+                      <img 
+                        src={item.menuItem.imageUrl} 
+                        alt={item.menuItem?.name}
+                        className="size-10 rounded-lg object-cover"
+                      />
+                    )}
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="flex size-6 items-center justify-center rounded-md bg-orange-50 text-xs font-bold text-primary-orange dark:bg-orange-500/10">
+                          {item.quantity}x
+                        </span>
+                        <span className="font-medium text-gray-800 dark:text-gray-200">
+                          {item.menuItem?.name || 'Món ăn'}
+                        </span>
+                      </div>
+                      {item.notes && (
+                        <p className="mt-0.5 text-xs text-gray-400 italic">"{item.notes}"</p>
+                      )}
+                    </div>
                     {isActive && (
                       <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${itemStatus.bgColor} ${itemStatus.color}`}>
                         {itemStatus.label}
@@ -285,25 +320,45 @@ function OrderCard({
               );
             })}
           </ul>
-        </>
-      )}
 
-      {/* Footer */}
-      <div className={`flex items-center justify-between border-t border-gray-100 pt-4 dark:border-gray-700 ${compact ? 'mt-0' : 'mt-4'}`}>
-        {compact ? (
-          <>
-            <span className="text-sm text-gray-500">{order.items.length} món</span>
-            <span className={`text-lg font-bold ${order.status === 'cancelled' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
+          {/* Total */}
+          <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-gray-700">
+            <span className="text-sm font-semibold text-gray-500">Tổng thanh toán</span>
+            <span className={`text-xl font-bold ${order.status === 'cancelled' ? 'text-gray-400 line-through' : 'text-primary-orange'}`}>
               {formatPrice(order.totalAmount)}
             </span>
-          </>
-        ) : (
-          <>
-            <span className="text-sm font-semibold text-gray-500">Tổng thanh toán</span>
-            <span className="text-xl font-bold text-primary-orange">{formatPrice(order.totalAmount)}</span>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
+
+      {/* Compact Footer - Only show when collapsed */}
+      {!isExpanded && isPastOrder && (
+        <div className="flex items-center justify-between border-t border-gray-100 px-5 py-4 dark:border-gray-700">
+          <button 
+            onClick={onToggle}
+            className="flex items-center gap-2 text-sm text-primary-orange hover:text-orange-600 font-medium transition-colors"
+          >
+            <span className="material-symbols-outlined text-base">visibility</span>
+            Xem chi tiết {order.items.length} món
+          </button>
+          <span className={`text-lg font-bold ${order.status === 'cancelled' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
+            {formatPrice(order.totalAmount)}
+          </span>
+        </div>
+      )}
+
+      {/* Collapse button when expanded */}
+      {isExpanded && isPastOrder && (
+        <div className="border-t border-gray-100 px-5 py-3 dark:border-gray-700">
+          <button 
+            onClick={onToggle}
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
+          >
+            <span className="material-symbols-outlined text-base">expand_less</span>
+            Thu gọn
+          </button>
+        </div>
+      )}
     </div>
   );
 }

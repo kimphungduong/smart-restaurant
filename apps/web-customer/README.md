@@ -1586,8 +1586,5 @@ SOFTWARE.
 
 ---
 
-<div align="center">
-
 **Made with ❤️ by Smart Restaurant Team**
 
-</div>

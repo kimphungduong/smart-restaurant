@@ -1,15 +1,36 @@
-import { ResponseBuilder } from '@app/common';
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ResponseBuilder, UserSession } from '@app/common';
+import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
-import { InitiatePaymentDto } from '../dtos';
+import { GetTransactionsDto, InitiatePaymentDto } from '../dtos';
 import { PaymentMethod } from '../interfaces';
 import { PaymentService } from '../services';
+import { JwtAuthGuard } from '../../auth/guards';
 
 @ApiTags('Payment')
 @Controller('/api/payments')
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
+
+  /**
+   * Get current user's transaction history
+   */
+  @ApiOperation({ summary: 'Get my transaction history' })
+  @ApiOkResponse({ description: 'List of user transactions' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('my-transactions')
+  async getMyTransactions(
+    @UserSession() user: { id: string },
+    @Query() query: GetTransactionsDto,
+  ) {
+    const result = await this.paymentService.getUserTransactions(user.id, {
+      status: query.status,
+      page: query.page,
+      limit: query.limit,
+    });
+    return ResponseBuilder.createResponse({ data: result });
+  }
 
   /**
    * Get available payment methods
