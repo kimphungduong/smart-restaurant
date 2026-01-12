@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { paths } from '@/features/customer';
 import { useCart } from '@/providers/cart-context';
 import { useTableSession } from '@/providers/table-session-context';
+import { useAuth } from '@/hooks/use-auth';
+import { app } from '@/config';
 import { apiClient } from '@/services/api-client';
 import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
 
 export function CartContent() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { items, updateQuantity, removeItem, clearCart, subtotal, getItemTotal } = useCart();
   const { session, refreshActiveOrder } = useTableSession();
+  const { isAuthenticated } = useAuth();
 
   const [orderNotes, setOrderNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -22,6 +26,13 @@ export function CartContent() {
 
   const handleCreateOrder = async () => {
     if (items.length === 0) return;
+
+    // Check authentication - redirect to login if not logged in
+    if (!isAuthenticated) {
+      toast.info('Vui lòng đăng nhập để gọi món');
+      navigate(`${paths.auth.login}?${app.redirectQueryParamName}=${pathname}`);
+      return;
+    }
 
     try {
       setIsSubmitting(true);

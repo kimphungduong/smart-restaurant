@@ -179,9 +179,15 @@ export class TableService {
         );
       }
 
-      // Check if table is active
-      if (table.status !== 'active') {
+      // Check if table is available or already occupied
+      if (table.status === 'inactive') {
         throw new BadRequestException('This table is currently inactive');
+      }
+
+      // Mark table as occupied when customer scans QR
+      if (table.status === 'available') {
+        table.status = 'occupied' as any;
+        await this.tableRepository.save(table);
       }
 
       return { tableId: table.id, table };
@@ -190,5 +196,19 @@ export class TableService {
         error.message || 'Invalid QR code. Please ask staff for assistance.',
       );
     }
+  }
+
+  /**
+   * Release table - set status back to AVAILABLE after customer leaves/pays
+   */
+  async releaseTable(tableId: string): Promise<TableEntity> {
+    const table = await this.findOne(tableId);
+    
+    if (table.status === 'occupied') {
+      table.status = 'available' as any;
+      return this.tableRepository.save(table);
+    }
+    
+    return table;
   }
 }

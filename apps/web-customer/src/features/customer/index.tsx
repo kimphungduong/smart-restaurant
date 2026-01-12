@@ -84,19 +84,11 @@ export const Routes = {
     },
     {
       path: paths.menu,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./menu/pages/menu'))}
-        </AuthGuard>
-      ),
+      element: LazyPage(() => import('./menu/pages/menu')),
     },
     {
       path: `${paths.menu}/:itemId`,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./menu/pages/item-detail'))}
-        </AuthGuard>
-      ),
+      element: LazyPage(() => import('./menu/pages/item-detail')),
     },
     {
       path: paths.account.root,
@@ -149,11 +141,7 @@ export const Routes = {
 
     {
       path: paths.order.cart,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./order/pages/cart'))}
-        </AuthGuard>
-      ),
+      element: LazyPage(() => import('./order/pages/cart')),
     },
     {
       path: paths.order.tracking,

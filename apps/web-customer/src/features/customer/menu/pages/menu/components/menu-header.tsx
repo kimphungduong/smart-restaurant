@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
 import { useCart } from '@/providers/cart-context';
 import { useTableSession } from '@/providers/table-session-context';
+import { useAuth } from '@/hooks/use-auth';
 
 export interface CustomerHeaderProps {
   searchInput?: string;
@@ -21,6 +22,7 @@ export function CustomerHeader({
   const navigate = useNavigate();
   const { totalItems } = useCart();
   const { session, activeOrder } = useTableSession();
+  const { isAuthenticated } = useAuth();
   const tableNumber = session?.tableNumber;
   
   // Debug: Log header state
@@ -103,13 +105,25 @@ export function CustomerHeader({
               </div>
             )}
 
-            <button
-              aria-label="Tài khoản"
-              onClick={() => navigate(paths.account.root)}
-              className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-neutral-600 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20"
-            >
-              <span className="material-symbols-outlined text-[20px]">person</span>
-            </button>
+            {/* Account/Login Button - different for authenticated vs guest */}
+            {isAuthenticated ? (
+              <button
+                aria-label="Tài khoản"
+                onClick={() => navigate(paths.account.root)}
+                className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-neutral-600 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20"
+              >
+                <span className="material-symbols-outlined text-[20px]">person</span>
+              </button>
+            ) : (
+              <button
+                aria-label="Đăng nhập"
+                onClick={() => navigate(paths.auth.login)}
+                className="whitespace-nowrap rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+              >
+                Đăng nhập
+              </button>
+            )}
+
             <button
               aria-label="Giỏ hàng"
               className="relative flex size-10 items-center justify-center rounded-full bg-primary-orange text-white shadow-lg shadow-orange-500/30 transition-transform active:scale-95"
