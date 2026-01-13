@@ -42,6 +42,21 @@ module.exports = {
     sse: {
       tokenSecret: 'default-token-secret',
     },
+    email: {
+      from: 'Smart Restaurant <noreply@smartrestaurant.com>',
+      service: 'development', // 'smtp', 'gmail', or 'development'
+      smtp: {
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false, // true for 465, false for other ports
+        user: 'your-email@gmail.com',
+        pass: 'your-app-password',
+      },
+      gmail: {
+        user: 'your-email@gmail.com',
+        pass: 'your-app-password',
+      },
+    },
   },
 
   common: {},

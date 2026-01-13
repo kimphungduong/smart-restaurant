@@ -1,0 +1,103 @@
+<html lang='vi'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Payment Receipt</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .header {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        border-radius: 10px 10px 0 0;
+      }
+      .content {
+        background: #f9f9f9;
+        padding: 30px;
+      }
+      .receipt {
+        background: white;
+        padding: 20px;
+        border-radius: 5px;
+        margin: 20px 0;
+        border: 1px solid #ddd;
+      }
+      .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .receipt-row:last-child {
+        border-bottom: none;
+      }
+      .amount {
+        font-size: 24px;
+        font-weight: bold;
+        color: #fa709a;
+        text-align: center;
+        padding: 20px;
+        background: #fff;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+      .footer {
+        text-align: center;
+        margin-top: 30px;
+        color: #888;
+        font-size: 12px;
+        border-radius: 0 0 10px 10px;
+        background: #f9f9f9;
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='header'>
+      <h1>💳 Biên lai thanh toán</h1>
+    </div>
+    <div class='content'>
+      <h2>Xin chào {{customerName}}!</h2>
+      <p>Cảm ơn bạn đã thanh toán. Dưới đây là thông tin biên lai của bạn:</p>
+
+      <div class='receipt'>
+        <div class='receipt-row'>
+          <span><strong>Mã giao dịch:</strong></span>
+          <span>{{transactionId}}</span>
+        </div>
+        <div class='receipt-row'>
+          <span><strong>Ngày thanh toán:</strong></span>
+          <span>{{formatDate paymentDate 'DD/MM/YYYY HH:mm'}}</span>
+        </div>
+        <div class='receipt-row'>
+          <span><strong>Phương thức:</strong></span>
+          <span>{{paymentMethod}}</span>
+        </div>
+      </div>
+
+      <div class='amount'>
+        Số tiền:
+        {{formatCurrency amount}}
+      </div>
+
+      <p>Biên lai này là xác nhận thanh toán thành công của bạn. Vui lòng lưu lại để tiện theo dõi.</p>
+
+      <p>Nếu có bất kỳ thắc mắc nào về giao dịch này, vui lòng liên hệ với chúng tôi kèm theo mã
+        giao dịch.</p>
+
+      <p><strong>Smart Restaurant Team</strong></p>
+    </div>
+    <div class='footer'>
+      <p>&copy; {{year}} Smart Restaurant. All rights reserved.</p>
+      <p>Email này được gửi tự động, vui lòng không trả lời.</p>
+    </div>
+  </body>
+</html>
