@@ -1,0 +1,73 @@
+<html lang='vi'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Email Verification</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        border-radius: 10px 10px 0 0;
+      }
+      .content {
+        background: #f9f9f9;
+        padding: 30px;
+        border-radius: 0 0 10px 10px;
+      }
+      .button {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #4facfe;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+      .footer {
+        text-align: center;
+        margin-top: 30px;
+        color: #888;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='header'>
+      <h1>📧 Xác thực địa chỉ email</h1>
+    </div>
+    <div class='content'>
+      <h2>Xin chào {{userName}}!</h2>
+      <p>Cảm ơn bạn đã đăng ký tài khoản tại Smart Restaurant.</p>
+
+      <p>Để hoàn tất quá trình đăng ký, vui lòng xác thực địa chỉ email của bạn bằng cách nhấp vào
+        nút bên dưới:</p>
+      <div style='text-align: center;'>
+        <a href='{{verificationLink}}' class='button'>Xác thực email</a>
+      </div>
+
+      <p>Nếu nút trên không hoạt động, vui lòng copy và paste link sau vào trình duyệt:</p>
+      <p style='word-break: break-all; color: #666;'>{{verificationLink}}</p>
+
+      <p>Sau khi xác thực thành công, bạn có thể đăng nhập và sử dụng đầy đủ các tính năng của Smart
+        Restaurant.</p>
+
+      <p>Nếu bạn không đăng ký tài khoản này, vui lòng bỏ qua email này.</p>
+
+      <p><strong>Smart Restaurant Team</strong></p>
+    </div>
+    <div class='footer'>
+      <p>&copy; {{year}} Smart Restaurant. All rights reserved.</p>
+      <p>Email này được gửi tự động, vui lòng không trả lời.</p>
+    </div>
+  </body>
+</html>

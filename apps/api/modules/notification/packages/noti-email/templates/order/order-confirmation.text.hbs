@@ -1,0 +1,23 @@
+Xác nhận đơn hàng - Smart Restaurant Xin chào
+{{customerName}}! Cảm ơn bạn đã đặt hàng tại Smart Restaurant. Đơn hàng của bạn đã được xác nhận và
+đang được xử lý. Thông tin đơn hàng: - Mã đơn hàng:
+{{orderNumber}}
+- Ngày đặt:
+{{formatDate orderDate 'DD/MM/YYYY HH:mm'}}
+
+Chi tiết đơn hàng:
+{{#each items}}
+  -
+  {{this.name}}
+  x
+  {{this.quantity}}:
+  {{formatCurrency this.price}}
+{{/each}}
+
+Tổng cộng:
+{{formatCurrency totalAmount}}
+
+Chúng tôi sẽ thông báo cho bạn khi đơn hàng được giao. Nếu có bất kỳ thắc mắc nào, vui lòng liên hệ
+với chúng tôi. Smart Restaurant Team --- ©
+{{year}}
+Smart Restaurant. All rights reserved.

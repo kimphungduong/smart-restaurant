@@ -38,5 +38,36 @@ module.exports = {
     },
   },
 
+  notification: {
+    sse: {
+      tokenSecret: 'default-token-secret',
+    },
+    email: {
+      from: 'Smart Restaurant <noreply@smartrestaurant.com>',
+      service: 'development', // 'smtp', 'gmail', or 'development'
+      smtp: {
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false, // true for 465, false for other ports
+        user: 'your-email@gmail.com',
+        pass: 'your-app-password',
+      },
+      gmail: {
+        user: 'your-email@gmail.com',
+        pass: 'your-app-password',
+      },
+    },
+    fcm: {
+      enabled: false, // Set to true to enable FCM
+      serviceAccountPath: '', // Path to service account JSON file
+      // Or provide service account object directly:
+      // serviceAccount: {
+      //   projectId: 'your-project-id',
+      //   clientEmail: 'firebase-adminsdk@your-project.iam.gserviceaccount.com',
+      //   privateKey: '-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n',
+      // },
+    },
+  },
+
   common: {},
 };

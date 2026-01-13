@@ -5,7 +5,12 @@
   "compilerOptions": {
     "deleteOutDir": true,
     "webpack": false,
-    "assets": [],
-    "watchAssets": false
+    "assets": [
+      {
+        "include": "modules/notification/packages/noti-email/templates/**/*.hbs",
+        "outDir": "dist/apps/api"
+      }
+    ],
+    "watchAssets": true
   }
 }

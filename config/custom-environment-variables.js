@@ -40,4 +40,25 @@ module.exports = {
       storeId: 'PAYMENT_MOMO_STORE_ID',
     },
   },
+
+  notification: {
+    sse: {
+      tokenSecret: 'NOTIFICATION_SSE_TOKEN_SECRET',
+    },
+    email: {
+      from: 'NOTIFICATION_EMAIL_FROM',
+      service: 'NOTIFICATION_EMAIL_SERVICE', // 'smtp', 'gmail', or 'development'
+      smtp: {
+        host: 'NOTIFICATION_EMAIL_SMTP_HOST',
+        port: number('NOTIFICATION_EMAIL_SMTP_PORT'),
+        secure: boolean('NOTIFICATION_EMAIL_SMTP_SECURE'), // true for 465, false for other ports
+        user: 'NOTIFICATION_EMAIL_SMTP_USER',
+        pass: 'NOTIFICATION_EMAIL_SMTP_PASS',
+      },
+      gmail: {
+        user: 'NOTIFICATION_EMAIL_GMAIL_USER',
+        pass: 'NOTIFICATION_EMAIL_GMAIL_PASS',
+      },
+    },
+  },
 };

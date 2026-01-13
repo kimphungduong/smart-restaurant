@@ -1,0 +1,19 @@
+# 🎉 Đơn hàng đã được tạo thành công **Mã đơn hàng:** `{{orderId}}`
+
+{{#if tableNumber}}
+  **Bàn số:**
+  {{tableNumber}}
+
+{{/if}}
+**Tổng tiền:**
+{{totalAmount}}
+
+{{#if items}}
+  ### Danh sách món ăn
+
+  {{#each items}}
+    - **{{name}}** x{{quantity}}{{#if price}} - {{itemTotal}}{{/if}}
+  {{/each}}
+
+{{/if}}
+Cảm ơn bạn đã đặt hàng! Chúng tôi sẽ xác nhận đơn hàng của bạn trong thời gian sớm nhất.
