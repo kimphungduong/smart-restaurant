@@ -10,6 +10,7 @@ import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment';
 import { ReviewModule } from './modules/review/review.module';
 import { TableModule } from './modules/table/table.module';
+import { UserSettingsModule } from './modules/user-settings/user-settings.module';
 import { UserModule } from './modules/user/user.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { UserModule } from './modules/user/user.module';
       jwtExpiresIn: getConfig('token.expiresIn'),
     }),
     UserModule,
+    UserSettingsModule,
     TableModule,
     MenuModule,
     OrderModule,
