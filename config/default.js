@@ -57,6 +57,16 @@ module.exports = {
         pass: 'your-app-password',
       },
     },
+    fcm: {
+      enabled: false, // Set to true to enable FCM
+      serviceAccountPath: '', // Path to service account JSON file
+      // Or provide service account object directly:
+      // serviceAccount: {
+      //   projectId: 'your-project-id',
+      //   clientEmail: 'firebase-adminsdk@your-project.iam.gserviceaccount.com',
+      //   privateKey: '-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n',
+      // },
+    },
   },
 
   common: {},
