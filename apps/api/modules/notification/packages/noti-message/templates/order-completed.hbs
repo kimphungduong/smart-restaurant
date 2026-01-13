@@ -1,0 +1,11 @@
+# 🎉 Đơn hàng hoàn thành **Mã đơn hàng:** `{{orderId}}` **Tổng tiền:**
+{{totalAmount}}
+
+--- Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi! 🙏
+
+{{#unless rating}}
+  ### 📝 Đánh giá của bạn rất quan trọng! Hãy dành vài giây để đánh giá trải nghiệm của bạn. Điều
+  này giúp chúng tôi cải thiện chất lượng phục vụ. [Đánh giá ngay](/orders/{{orderId}}/review)
+{{else}}
+  Cảm ơn bạn đã đánh giá! ⭐️
+{{/unless}}

@@ -1,0 +1,17 @@
+# ✅ Món ăn đã sẵn sàng **Mã đơn hàng:** `{{orderId}}`
+
+{{#if tableNumber}}
+  **Bàn số:**
+  {{tableNumber}}
+
+{{/if}}
+--- ### 🍽️ Món ăn của bạn đã hoàn thành!
+
+{{#if tableNumber}}
+  Nhân viên sẽ mang món ăn đến bàn **{{tableNumber}}** ngay bây giờ.
+
+{{else}}
+  Vui lòng đến quầy để nhận món ăn của bạn.
+
+{{/if}}
+Chúc bạn ngon miệng! 😋
