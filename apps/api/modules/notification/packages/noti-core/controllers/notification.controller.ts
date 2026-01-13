@@ -59,27 +59,20 @@ export class NotificationController {
     description: 'Notifications retrieved successfully',
   })
   async list(@UserSession() userSession: TokenPayload, @Query() query: NotificationListQueryDto) {
-    const result = await this.notificationService.list(userSession.sub, {
+    const { items, total } = await this.notificationService.list(userSession.sub, {
       page: query.page,
       limit: query.limit,
       isRead: query.isRead,
       type: query.type,
     });
 
-    return ResponseBuilder.createResponse({
-      data: {
-        items: result.items.map(item =>
-          plainToInstance(NotificationResponseDto, item, {
-            excludeExtraneousValues: true,
-          }),
-        ),
-        pagination: {
-          total: result.total,
-          page: result.page,
-          limit: result.limit,
-          totalPages: result.totalPages,
-        },
-      },
+    return ResponseBuilder.createPaginatedResponse({
+      data: plainToInstance(NotificationResponseDto, items, {
+        excludeExtraneousValues: true,
+      }),
+      currentPage: query.page || 1,
+      itemsPerPage: query.limit || 20,
+      totalItems: total,
     });
   }
 

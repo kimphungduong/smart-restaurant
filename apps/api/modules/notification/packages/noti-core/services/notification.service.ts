@@ -1,11 +1,15 @@
 import { Repository } from 'typeorm';
 
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { NotificationSettingsService } from '../../../../user-settings/services/notification-settings.service';
+import { UserService } from '../../../../user/services/user.service';
+import { NotiEmailService } from '../../noti-email';
+import { NotiFcmService } from '../../noti-fcm';
 import type { NotificationMessageData, NotificationMessageType } from '../../noti-message';
 import { NotiMessageService } from '../../noti-message';
+import { NotiSseService } from '../../noti-sse';
 import { NotificationChannel, NotificationEntity } from '../entities/notification.entity';
 
 export interface SendNotificationOptions {
@@ -31,6 +35,14 @@ export class NotificationService {
     private readonly notificationRepository: Repository<NotificationEntity>,
     private readonly notiMessageService: NotiMessageService,
     private readonly notificationSettingsService: NotificationSettingsService,
+    @Inject(NotiSseService)
+    private readonly notiSseService: NotiSseService,
+    @Inject(NotiFcmService)
+    private readonly notiFcmService: NotiFcmService,
+    @Inject(NotiEmailService)
+    private readonly notiEmailService: NotiEmailService,
+    @Inject(UserService)
+    private readonly userService: UserService,
   ) {}
 
   /**
@@ -68,10 +80,15 @@ export class NotificationService {
 
     await this.notificationRepository.save(notification);
 
-    // TODO: Send through enabled channels (SSE, FCM, Email)
-    // This will be implemented when integrating with channel services
+    // Send through enabled channels
+    const sentChannels = await this.sendThroughChannels(notification, targetChannels);
+
+    // Update sent channels
+    notification.sentChannels = sentChannels;
+    await this.notificationRepository.save(notification);
+
     this.logger.log(
-      `Created notification ${notification.id} for user ${userId} with channels: ${targetChannels.join(', ')}`,
+      `Notification ${notification.id} sent to user ${userId} via channels: ${sentChannels.join(', ')}`,
     );
 
     return notification;
@@ -115,9 +132,134 @@ export class NotificationService {
   }
 
   /**
+   * Send notification through specified channels
+   */
+  private async sendThroughChannels(
+    notification: NotificationEntity,
+    channels: NotificationChannel[],
+  ): Promise<NotificationChannel[]> {
+    const sentChannels: NotificationChannel[] = [];
+
+    for (const channel of channels) {
+      try {
+        switch (channel) {
+          case NotificationChannel.SSE:
+            await this.sendViaSSE(notification);
+            sentChannels.push(NotificationChannel.SSE);
+            break;
+
+          case NotificationChannel.FCM:
+            await this.sendViaFCM(notification);
+            sentChannels.push(NotificationChannel.FCM);
+            break;
+
+          case NotificationChannel.EMAIL:
+            await this.sendViaEmail(notification);
+            sentChannels.push(NotificationChannel.EMAIL);
+            break;
+
+          default:
+            this.logger.warn(`Unknown channel: ${channel}`);
+        }
+      } catch (error) {
+        this.logger.error(
+          `Failed to send notification via ${channel}: ${error.message}`,
+          error.stack,
+        );
+      }
+    }
+
+    return sentChannels;
+  }
+
+  /**
+   * Send notification via SSE
+   */
+  private async sendViaSSE(notification: NotificationEntity): Promise<void> {
+    this.notiSseService.emitToChannel(`user:${notification.userId}`, {
+      id: notification.id,
+      type: notification.type,
+      title: notification.title,
+      body: notification.body,
+      icon: notification.icon,
+      image: notification.image,
+      actionUrl: notification.actionUrl,
+      data: notification.data,
+      createdAt: notification.createdAt,
+    });
+    this.logger.log(`Notification ${notification.id} sent via SSE`);
+  }
+
+  /**
+   * Send notification via FCM
+   */
+  private async sendViaFCM(notification: NotificationEntity): Promise<void> {
+    // Get user's FCM tokens
+    const tokens = await this.notiFcmService.getActiveTokensForUser(notification.userId);
+
+    if (tokens.length === 0) {
+      this.logger.warn(`No FCM tokens found for user ${notification.userId}`);
+      return;
+    }
+
+    // Send to all user's devices
+    const result = await this.notiFcmService.sendToDevices(tokens, {
+      notification: {
+        title: notification.title,
+        body: notification.body,
+        imageUrl: notification.image,
+      },
+      data: {
+        notificationId: notification.id,
+        type: notification.type,
+        actionUrl: notification.actionUrl || '',
+        ...notification.data,
+      },
+    });
+
+    if (result.success) {
+      this.logger.log(
+        `Notification ${notification.id} sent via FCM to ${tokens.length} devices (${result.successCount} success, ${result.failureCount} failed)`,
+      );
+    } else {
+      throw new Error(result.error || 'FCM send failed');
+    }
+  }
+
+  /**
+   * Send notification via Email
+   */
+  private async sendViaEmail(notification: NotificationEntity): Promise<void> {
+    // Get user email
+    const user = await this.userService.findById(notification.userId);
+
+    if (!user.email) {
+      this.logger.warn(`No email found for user ${notification.userId}`);
+      return;
+    }
+
+    // Send email with markdown content
+    const result = await this.notiEmailService.sendEmail({
+      to: user.email,
+      subject: notification.title,
+      html: notification.markdown || notification.body,
+      text: notification.body,
+    });
+
+    if (result.success) {
+      this.logger.log(`Notification ${notification.id} sent via Email to ${user.email}`);
+    } else {
+      throw new Error(result.error || 'Email send failed');
+    }
+  }
+
+  /**
    * List notifications for user
    */
-  async list(userId: string, options: NotificationListOptions = {}) {
+  async list(
+    userId: string,
+    options: NotificationListOptions = {},
+  ): Promise<{ items: NotificationEntity[]; total: number }> {
     const { page = 1, limit = 20, isRead, type } = options;
 
     const query = this.notificationRepository
@@ -143,9 +285,6 @@ export class NotificationService {
     return {
       items,
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
     };
   }
 
