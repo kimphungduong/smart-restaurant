@@ -40,4 +40,10 @@ module.exports = {
       storeId: 'PAYMENT_MOMO_STORE_ID',
     },
   },
+
+  notification: {
+    sse: {
+      tokenSecret: 'NOTIFICATION_SSE_TOKEN_SECRET',
+    },
+  },
 };

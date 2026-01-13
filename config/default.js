@@ -38,5 +38,11 @@ module.exports = {
     },
   },
 
+  notification: {
+    sse: {
+      tokenSecret: 'default-token-secret',
+    },
+  },
+
   common: {},
 };
