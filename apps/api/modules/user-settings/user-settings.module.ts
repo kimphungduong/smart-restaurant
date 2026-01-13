@@ -3,12 +3,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { UserSettingsController } from './controllers';
 import { UserSettingsEntity } from './entities';
-import { UserSettingsService } from './services';
+import { NotificationSettingsService, UserSettingsService } from './services';
 
 @Module({
   imports: [TypeOrmModule.forFeature([UserSettingsEntity])],
   controllers: [UserSettingsController],
-  providers: [UserSettingsService],
-  exports: [UserSettingsService, TypeOrmModule],
+  providers: [NotificationSettingsService, UserSettingsService],
+  exports: [NotificationSettingsService, UserSettingsService, TypeOrmModule],
 })
 export class UserSettingsModule {}
