@@ -1,8 +1,13 @@
 import * as admin from 'firebase-admin';
 
+import { Repository } from 'typeorm';
+
 import { getConfig } from '@app/common';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 
+import type { RegisterDeviceTokenDto } from '../dtos';
+import { FcmTokenEntity } from '../entities';
 import type { FcmOptions, FcmTopicManagementResult, SendFcmResult } from '../interfaces';
 
 @Injectable()
@@ -10,6 +15,11 @@ export class NotiFcmService implements OnModuleInit {
   private readonly logger = new Logger(NotiFcmService.name);
   private messaging: admin.messaging.Messaging;
   private isInitialized = false;
+
+  constructor(
+    @InjectRepository(FcmTokenEntity)
+    private readonly fcmTokenRepository: Repository<FcmTokenEntity>,
+  ) {}
 
   async onModuleInit() {
     this.initializeFirebase();
@@ -346,5 +356,77 @@ export class NotiFcmService implements OnModuleInit {
         error: 'No target specified (token, tokens, topic, or condition)',
       };
     }
+  }
+
+  /**
+   * Register or update device token
+   */
+  async registerDeviceToken(
+    userId: string,
+    registerDto: RegisterDeviceTokenDto,
+  ): Promise<FcmTokenEntity> {
+    // Check if token already exists for this user + device
+    let tokenEntity = await this.fcmTokenRepository.findOne({
+      where: {
+        userId,
+        deviceId: registerDto.deviceId,
+      },
+    });
+
+    if (tokenEntity) {
+      // Update existing token
+      tokenEntity.fcmToken = registerDto.fcmToken;
+      tokenEntity.platform = registerDto.platform;
+      tokenEntity.deviceName = registerDto.deviceName;
+      tokenEntity.isActive = true;
+      tokenEntity.lastUsedAt = new Date();
+    } else {
+      // Create new token
+      tokenEntity = this.fcmTokenRepository.create({
+        userId,
+        fcmToken: registerDto.fcmToken,
+        deviceId: registerDto.deviceId,
+        platform: registerDto.platform,
+        deviceName: registerDto.deviceName,
+        isActive: true,
+        lastUsedAt: new Date(),
+      });
+    }
+
+    await this.fcmTokenRepository.save(tokenEntity);
+    this.logger.log(`Registered device token for user ${userId}, device ${registerDto.deviceId}`);
+
+    return tokenEntity;
+  }
+
+  /**
+   * Get active tokens for user
+   */
+  async getActiveTokensForUser(userId: string): Promise<string[]> {
+    const tokens = await this.fcmTokenRepository.find({
+      where: {
+        userId,
+        isActive: true,
+      },
+    });
+
+    return tokens.map(token => token.fcmToken);
+  }
+
+  /**
+   * Deactivate device token
+   */
+  async deactivateDeviceToken(userId: string, deviceId: string): Promise<void> {
+    await this.fcmTokenRepository.update(
+      {
+        userId,
+        deviceId,
+      },
+      {
+        isActive: false,
+      },
+    );
+
+    this.logger.log(`Deactivated device token for user ${userId}, device ${deviceId}`);
   }
 }

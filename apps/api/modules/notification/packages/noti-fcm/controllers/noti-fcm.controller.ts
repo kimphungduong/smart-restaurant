@@ -1,4 +1,6 @@
-import { ApiResponseDto } from '@app/common';
+import { plainToInstance } from 'class-transformer';
+
+import { ApiResponseDto, ResponseBuilder } from '@app/common';
 import { UserSession } from '@app/common/decorators';
 import type { TokenPayload } from '@app/common/interfaces';
 import { JwtAuthGuard } from '@app/module/auth/guards';
@@ -6,6 +8,8 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import {
+  RegisterDeviceTokenDto,
+  RegisterDeviceTokenResponseDto,
   SendFcmDto,
   SendFcmResponseDto,
   SubscribeToTopicDto,
@@ -18,6 +22,32 @@ import { NotiFcmService } from '../services/noti-fcm.service';
 @Controller({ path: '/api/notification/fcm', version: '1' })
 export class NotiFcmController {
   constructor(private readonly notiFcmService: NotiFcmService) {}
+
+  @Post('register')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Register Device Token',
+    description: 'Register or update FCM device token for the authenticated user.',
+  })
+  @ApiBody({ type: RegisterDeviceTokenDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Device token registered successfully',
+    type: ApiResponseDto(RegisterDeviceTokenResponseDto),
+  })
+  async registerDeviceToken(
+    @Body() registerDto: RegisterDeviceTokenDto,
+    @UserSession() userSession: TokenPayload,
+  ) {
+    const tokenEntity = await this.notiFcmService.registerDeviceToken(userSession.sub, registerDto);
+
+    return ResponseBuilder.createResponse({
+      data: plainToInstance(RegisterDeviceTokenResponseDto, tokenEntity, {
+        excludeExtraneousValues: true,
+      }),
+    });
+  }
 
   @Post('send')
   @UseGuards(JwtAuthGuard)
