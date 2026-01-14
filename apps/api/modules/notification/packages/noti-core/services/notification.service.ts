@@ -10,6 +10,7 @@ import { NotiFcmService } from '../../noti-fcm';
 import type { NotificationMessageData, NotificationMessageType } from '../../noti-message';
 import { NotiMessageService } from '../../noti-message';
 import { NotiSseService } from '../../noti-sse';
+import { getForcedChannels, shouldPersistNotification } from '../constants';
 import { NotificationChannel, NotificationEntity } from '../entities/notification.entity';
 
 export interface SendNotificationOptions {
@@ -49,21 +50,100 @@ export class NotificationService {
    * Send notification to user
    * This is the main method that other modules should call
    */
-  async send(options: SendNotificationOptions): Promise<NotificationEntity> {
+  async send(options: SendNotificationOptions): Promise<NotificationEntity | null> {
     const { userId, type, data, channels } = options;
 
     // Generate notification message from template
     const message = this.notiMessageService.createNotification(type, data);
 
+    // Check if this notification should be persisted to database
+    const shouldPersist = shouldPersistNotification(type);
+
     // Determine which channels to use
-    let targetChannels = channels;
-    if (!targetChannels) {
-      // Get channels from user settings
-      targetChannels = await this.getEnabledChannels(userId, type);
+    const targetChannels = await this.determineTargetChannels(userId, type, channels);
+
+    if (targetChannels.length === 0) {
+      this.logger.warn(`No channels available for notification type ${type} to user ${userId}`);
+      return null;
     }
 
-    // Create notification record
-    const notification = this.notificationRepository.create({
+    // Create notification entity (persisted or transient)
+    const notification = await this.createNotificationEntity(
+      userId,
+      message,
+      targetChannels,
+      shouldPersist,
+    );
+
+    // Send through channels
+    const sentChannels = await this.sendThroughChannels(notification, targetChannels);
+
+    // Update sent channels if persisted
+    await this.updateSentChannels(notification, sentChannels, shouldPersist);
+
+    return shouldPersist ? notification : null;
+  }
+
+  /**
+   * Determine which channels to use for notification
+   */
+  private async determineTargetChannels(
+    userId: string,
+    type: NotificationMessageType,
+    explicitChannels?: NotificationChannel[],
+  ): Promise<NotificationChannel[]> {
+    // Check if this notification type forces specific channels
+    const forcedChannels = getForcedChannels(type);
+
+    if (forcedChannels) {
+      this.logger.log(`Using forced channels for ${type}: ${forcedChannels.join(', ')}`);
+      return forcedChannels;
+    }
+
+    if (explicitChannels) {
+      return explicitChannels;
+    }
+
+    // Get channels from user settings
+    return this.getEnabledChannels(userId, type);
+  }
+
+  /**
+   * Create notification entity (persisted or transient)
+   */
+  private async createNotificationEntity(
+    userId: string,
+    message: any,
+    targetChannels: NotificationChannel[],
+    shouldPersist: boolean,
+  ): Promise<NotificationEntity> {
+    if (shouldPersist) {
+      const notification = this.notificationRepository.create({
+        userId,
+        type: message.type,
+        title: message.title,
+        body: message.body,
+        markdown: message.markdown,
+        data: message.data,
+        icon: message.icon,
+        image: message.image,
+        actionUrl: message.actionUrl,
+        channels: targetChannels,
+        sentChannels: [],
+        isRead: false,
+      });
+
+      await this.notificationRepository.save(notification);
+      this.logger.log(`Notification ${notification.id} created and persisted for user ${userId}`);
+      return notification;
+    }
+
+    // For transient notifications, create temporary entity
+    this.logger.log(
+      `Transient notification ${message.type} created for user ${userId} - not persisting to database`,
+    );
+
+    return {
       userId,
       type: message.type,
       title: message.title,
@@ -73,25 +153,29 @@ export class NotificationService {
       icon: message.icon,
       image: message.image,
       actionUrl: message.actionUrl,
-      channels: targetChannels,
-      sentChannels: [],
-      isRead: false,
-    });
+    } as NotificationEntity;
+  }
 
-    await this.notificationRepository.save(notification);
+  /**
+   * Update sent channels after sending
+   */
+  private async updateSentChannels(
+    notification: NotificationEntity,
+    sentChannels: NotificationChannel[],
+    shouldPersist: boolean,
+  ): Promise<void> {
+    if (shouldPersist && notification.id) {
+      notification.sentChannels = sentChannels;
+      await this.notificationRepository.save(notification);
 
-    // Send through enabled channels
-    const sentChannels = await this.sendThroughChannels(notification, targetChannels);
-
-    // Update sent channels
-    notification.sentChannels = sentChannels;
-    await this.notificationRepository.save(notification);
-
-    this.logger.log(
-      `Notification ${notification.id} sent to user ${userId} via channels: ${sentChannels.join(', ')}`,
-    );
-
-    return notification;
+      this.logger.log(
+        `Notification ${notification.id} sent to user ${notification.userId} via channels: ${sentChannels.join(', ')}`,
+      );
+    } else {
+      this.logger.log(
+        `Transient notification ${notification.type} sent to user ${notification.userId} via channels: ${sentChannels.join(', ')}`,
+      );
+    }
   }
 
   /**
