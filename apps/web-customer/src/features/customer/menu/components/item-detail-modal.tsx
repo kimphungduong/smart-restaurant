@@ -1,7 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 import { apiClient } from '@/services/api-client';
 import { useCart } from '@/providers/cart-context';
+import { useAuth } from '@/hooks/use-auth';
+import { app } from '@/config';
+import { paths } from '@/features/customer';
 
 interface ModifierOption {
   id: string;
@@ -48,7 +53,10 @@ interface SelectedModifiers {
 
 export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { addItem } = useCart();
+  const { isAuthenticated } = useAuth();
 
   const [item, setItem] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(false);
@@ -190,6 +198,7 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
       specialInstructions
     });
     
+    toast.success(`Đã thêm ${quantity}x ${item.name} vào giỏ hàng`);
     // Close modal after adding
     onClose();
   };

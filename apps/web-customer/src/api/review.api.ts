@@ -37,27 +37,27 @@ export interface ReviewStats {
 
 export const reviewApi = {
   submitBulkReview: async (data: CreateBulkReviewInput): Promise<Review[]> => {
-    const response = await client.post('/api/reviews/bulk', data);
+    const response = await client.post('/reviews/bulk', data);
     return response.data;
   },
 
   submitReview: async (data: ReviewItemInput & { orderId: string }): Promise<Review> => {
-    const response = await client.post('/api/reviews', data);
+    const response = await client.post('/reviews', data);
     return response.data;
   },
 
   getReviewsByOrder: async (orderId: string): Promise<Review[]> => {
-    const response = await client.get(`/api/reviews/order/${orderId}`);
+    const response = await client.get(`/reviews/order/${orderId}`);
     return response.data;
   },
 
   getReviewsByMenuItem: async (menuItemId: string): Promise<{ reviews: Review[]; stats: ReviewStats }> => {
-    const response = await client.get(`/api/reviews/menu-item/${menuItemId}`);
+    const response = await client.get(`/reviews/menu-item/${menuItemId}`);
     return response.data;
   },
 
   getMenuItemStats: async (menuItemId: string): Promise<ReviewStats> => {
-    const response = await client.get(`/api/reviews/menu-item/${menuItemId}/stats`);
+    const response = await client.get(`/reviews/menu-item/${menuItemId}/stats`);
     return response.data;
   },
 };

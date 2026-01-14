@@ -72,6 +72,15 @@ export function useWaiterOrders() {
     },
   });
 
+  // Accept pending items mutation
+  const acceptOrderItems = useMutation({
+    mutationFn: ({ orderId, batchId }: { orderId: string; batchId?: string }) =>
+      waiterApi.acceptOrderItems(orderId, batchId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['waiter'] });
+    },
+  });
+
   // Listen to WebSocket events
   useEffect(() => {
     const unsubscribeNew = on('order:new', (order: Order) => {
@@ -80,6 +89,30 @@ export function useWaiterOrders() {
       // Force refetch immediately
       queryClient.refetchQueries({ queryKey: ['waiter', 'pending-orders'] });
       queryClient.refetchQueries({ queryKey: ['waiter', 'active-orders'] });
+    });
+
+    const unsubscribeItemsPending = on('order:items-pending', (data: { order: Order; batchId: string; pendingItems: any[]; isNewOrder: boolean }) => {
+      console.log('[WaiterOrders] Items pending notification:', data);
+      queryClient.invalidateQueries({ queryKey: ['waiter'] });
+      // Always refetch pending orders when new items come in
+      queryClient.refetchQueries({ queryKey: ['waiter', 'pending-orders'] });
+      queryClient.refetchQueries({ queryKey: ['waiter', 'active-orders'] });
+    });
+
+    const unsubscribeItemsAccepted = on('order:items-accepted', (order: Order) => {
+      console.log('[WaiterOrders] Items accepted:', order);
+      queryClient.invalidateQueries({ queryKey: ['waiter'] });
+    });
+
+    const unsubscribeUpdated = on('order:updated', (order: Order) => {
+      console.log('[WaiterOrders] Order updated (items added):', order);
+      queryClient.invalidateQueries({ queryKey: ['waiter'] });
+      // Refetch based on order status
+      if (order.status === 'pending') {
+        queryClient.refetchQueries({ queryKey: ['waiter', 'pending-orders'] });
+      } else if (order.status === 'accepted' || order.status === 'preparing') {
+        queryClient.refetchQueries({ queryKey: ['waiter', 'active-orders'] });
+      }
     });
 
     const unsubscribeReady = on('order:ready', (order: Order) => {
@@ -95,6 +128,9 @@ export function useWaiterOrders() {
 
     return () => {
       unsubscribeNew();
+      unsubscribeItemsPending();
+      unsubscribeItemsAccepted();
+      unsubscribeUpdated();
       unsubscribeReady();
       unsubscribeUpdate();
     };
@@ -110,6 +146,7 @@ export function useWaiterOrders() {
     isActiveLoading,
     isReadyLoading,
     acceptOrder,
+    acceptOrderItems,
     rejectOrder,
     markAsServed,
     refetchPending,

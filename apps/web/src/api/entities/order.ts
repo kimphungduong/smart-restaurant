@@ -1,9 +1,23 @@
+export const OrderItemStatus = {
+  PENDING: 'pending',
+  ACCEPTED: 'accepted',
+  PREPARING: 'preparing',
+  READY: 'ready',
+  SERVED: 'served',
+  CANCELLED: 'cancelled',
+} as const;
+
+export type OrderItemStatusType = (typeof OrderItemStatus)[keyof typeof OrderItemStatus];
+
 export interface OrderItem {
   id: string;
   menuItemId: string;
   quantity: number;
   price: number;
   notes?: string;
+  status?: OrderItemStatusType;
+  batchId?: string;
+  createdAt?: string;
   modifiers?: Array<{
     id: string;
     name: string;
@@ -33,6 +47,12 @@ export type OrderStatusType = (typeof OrderStatus)[keyof typeof OrderStatus];
 export interface Order {
   id: string;
   tableId: string;
+  table?: {
+    id: string;
+    tableNumber: string;
+    location?: string;
+    capacity?: number;
+  };
   status: OrderStatusType;
   totalAmount: number;
   notes?: string;

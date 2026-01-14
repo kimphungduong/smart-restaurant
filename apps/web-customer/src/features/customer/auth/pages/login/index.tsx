@@ -38,6 +38,8 @@ export default function CustomerLoginPage() {
       {
         onSuccess: () => {
           setIsAuthenticated(true);
+          // After login, redirect to QR scanner to scan table QR
+          window.location.href = paths.qrScanner;
         },
       }
     );

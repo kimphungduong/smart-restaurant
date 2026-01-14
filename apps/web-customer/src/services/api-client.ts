@@ -342,6 +342,53 @@ class ApiClient {
     return data;
   }
 
+  /**
+   * Get active order for a table (order that hasn't been completed/cancelled)
+   */
+  async getActiveOrder(tableId: string): Promise<{
+    id: string;
+    tableId: string;
+    status: string;
+    totalAmount: number;
+    items: Array<{
+      id: string;
+      menuItemId: string;
+      quantity: number;
+      price: number;
+      modifiers: any[];
+      notes?: string;
+      menuItem: {
+        id: string;
+        name: string;
+        price: number;
+        imageUrl?: string;
+      };
+    }>;
+    createdAt: string;
+    updatedAt: string;
+  } | null> {
+    const { data } = await this.client.get('/order/active', {
+      params: { tableId },
+    });
+    return data.data || null;
+  }
+
+  /**
+   * Get order history for a table
+   */
+  async getOrdersByTable(tableId: string) {
+    const { data } = await this.client.get(`/order/table/${tableId}`);
+    return data.data || [];
+  }
+
+  /**
+   * Complete an order (payment done)
+   */
+  async completeOrder(orderId: string) {
+    const { data } = await this.client.post(`/order/${orderId}/complete`);
+    return data.data || data;
+  }
+
   async getOrder(id: string) {
     const { data } = await this.client.get(`/order/${id}`);
     return data;
@@ -354,14 +401,22 @@ class ApiClient {
     tableCapacity: number;
     tableLocation?: string;
   }> {
-    const { data } = await this.client.get('/api/menu/qr-verify', {
+    const { data } = await this.client.get('/menu/qr-verify', {
       params: { token },
     });
+    
+    console.log('🔍 API verifyQrToken raw response:', data);
+    
+    // API có thể trả về data.data hoặc data trực tiếp
+    const responseData = data.data || data;
+    
+    console.log('📦 Parsed response data:', responseData);
+    
     return {
-      tableId: data.tableId,
-      tableNumber: data.tableNumber,
-      tableCapacity: data.tableCapacity,
-      tableLocation: data.tableLocation,
+      tableId: responseData.tableId,
+      tableNumber: responseData.tableNumber,
+      tableCapacity: responseData.tableCapacity,
+      tableLocation: responseData.tableLocation,
     };
   }
 }

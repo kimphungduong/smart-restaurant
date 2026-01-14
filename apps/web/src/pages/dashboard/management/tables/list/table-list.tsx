@@ -69,10 +69,11 @@ export function TablesList() {
   };
 
   const handleToggleStatus = async (table: Table) => {
-    const newStatus = table.status === 'active' ? 'inactive' : 'active';
+    // Toggle between available and inactive
+    const newStatus = table.status === 'inactive' ? 'available' : 'inactive';
     const confirmMsg =
       newStatus === 'inactive'
-        ? `Bạn có chắc muốn vô hiệu hóa bàn ${table.tableNumber}?`
+        ? `Bạn có chắc muốn ngừng hoạt động bàn ${table.tableNumber}?`
         : `Bạn có chắc muốn kích hoạt bàn ${table.tableNumber}?`;
 
     if (!confirm(confirmMsg)) return;
@@ -178,8 +179,10 @@ export function TablesList() {
                       className="h-11 rounded-xl bg-[#f5f2f0] dark:bg-[#2c2520] px-4 text-sm font-medium text-text-main dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50"
                     >
                       <option value="all">Tất cả trạng thái</option>
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
+                      <option value="available">Trống</option>
+                      <option value="occupied">Đang phục vụ</option>
+                      <option value="reserved">Đã đặt trước</option>
+                      <option value="inactive">Ngừng hoạt động</option>
                     </select>
                     <select
                       value={`${filters.sortBy}-${filters.sortOrder}`}
@@ -311,31 +314,55 @@ function TableCard({
   onToggleStatus: (table: Table) => void;
 }) {
   const navigate = useNavigate();
-  const isActive = table.status === 'active';
   const hasQr = !!table.qrToken;
+  
+  // Status display config
+  const statusConfig: Record<string, { label: string; bgClass: string; textClass: string; dotClass: string }> = {
+    available: {
+      label: 'Trống',
+      bgClass: 'bg-[#f0fdf4] dark:bg-[#14532d]/20',
+      textClass: 'text-[#166534] dark:text-[#4ade80]',
+      dotClass: 'bg-[#166534] dark:bg-[#4ade80]',
+    },
+    occupied: {
+      label: 'Đang phục vụ',
+      bgClass: 'bg-orange-100 dark:bg-orange-900/20',
+      textClass: 'text-orange-600 dark:text-orange-400',
+      dotClass: 'bg-orange-500',
+    },
+    reserved: {
+      label: 'Đã đặt trước',
+      bgClass: 'bg-blue-100 dark:bg-blue-900/20',
+      textClass: 'text-blue-600 dark:text-blue-400',
+      dotClass: 'bg-blue-500',
+    },
+    inactive: {
+      label: 'Ngừng hoạt động',
+      bgClass: 'bg-gray-200 dark:bg-gray-700',
+      textClass: 'text-gray-600 dark:text-gray-300',
+      dotClass: 'bg-gray-500',
+    },
+  };
+  
+  const currentStatus = statusConfig[table.status] || statusConfig.available;
+  const isInactive = table.status === 'inactive';
 
   return (
     <div
       className={`group relative flex flex-col justify-between gap-3 rounded-2xl p-4 shadow-sm border transition-all cursor-pointer h-full ${
-        isActive
+        !isInactive
           ? 'bg-white dark:bg-[#1a1613] border-transparent hover:border-primary/50 hover:shadow-md'
           : 'bg-[#f8f7f5] dark:bg-[#231e1a] border-dashed border-gray-300 dark:border-gray-700'
       }`}
     >
-      <div className={isActive ? '' : 'opacity-70'}>
+      <div className={isInactive ? 'opacity-70' : ''}>
         <div className="flex justify-between items-start mb-2">
           <h3 className="text-xl font-bold text-text-main dark:text-white">{table.tableNumber}</h3>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-              isActive
-                ? 'bg-[#f0fdf4] dark:bg-[#14532d]/20 text-[#166534] dark:text-[#4ade80]'
-                : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${currentStatus.bgClass} ${currentStatus.textClass}`}
           >
-            <span
-              className={`size-2 rounded-full ${isActive ? 'bg-[#166534] dark:bg-[#4ade80]' : 'bg-gray-500'}`}
-            ></span>
-            {isActive ? 'Active' : 'Inactive'}
+            <span className={`size-2 rounded-full ${currentStatus.dotClass}`}></span>
+            {currentStatus.label}
           </span>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -350,7 +377,7 @@ function TableCard({
         </div>
       </div>
       <div
-        className={`pt-3 border-t mt-1 ${isActive ? 'border-[#f5f2f0] dark:border-[#332d29]' : 'border-gray-200 dark:border-gray-700 opacity-70'}`}
+        className={`pt-3 border-t mt-1 ${!isInactive ? 'border-[#f5f2f0] dark:border-[#332d29]' : 'border-gray-200 dark:border-gray-700 opacity-70'}`}
       >
         <div className="flex items-center justify-between">
           <div
@@ -371,7 +398,7 @@ function TableCard({
 
       {/* Hover Actions */}
       <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 rounded-2xl bg-white/30 dark:bg-[#1a1613]/30 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-200">
-        {isActive && (
+        {!isInactive && (
           <button
             onClick={() => navigate(paths.dashboard.management.tables.qrDetail(table.id))}
             title="Chi tiết QR"
@@ -389,15 +416,15 @@ function TableCard({
         </button>
         <button
           onClick={() => onToggleStatus(table)}
-          title={isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
+          title={!isInactive ? 'Vô hiệu hóa' : 'Kích hoạt'}
           className={`flex items-center justify-center size-10 rounded-xl border transition-colors ${
-            isActive
+            !isInactive
               ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-600 hover:bg-red-100'
               : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-600 hover:bg-green-100'
           }`}
         >
           <span className="material-symbols-outlined text-[20px]">
-            {isActive ? 'block' : 'power_settings_new'}
+            {!isInactive ? 'block' : 'power_settings_new'}
           </span>
         </button>
       </div>

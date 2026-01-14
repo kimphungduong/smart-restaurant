@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { GuestGuard } from '@/guards/guest-guard';
+import { AuthGuard } from '@/guards/auth-guard';
 import { NullLayout } from '@/layouts/null-layout';
 import { LazyPage } from '@/routes/lazy-page';
 import { AuthLayout } from './auth/layout/auth-layout';
@@ -7,6 +8,7 @@ import { AuthLayout } from './auth/layout/auth-layout';
 export const paths = {
   root: '/customer',
   language: '/customer/language',
+  qrScanner: '/customer/qr-scanner',
   auth: {
     root: '/customer/auth',
     welcome: '/customer/auth/welcome',
@@ -45,6 +47,10 @@ export const Routes = {
     {
       path: paths.language,
       element: LazyPage(() => import('./language/pages/language-selection')),
+    },
+    {
+      path: paths.qrScanner,
+      element: LazyPage(() => import('./qr/pages/qr-scanner')),
     },
     {
       path: paths.auth.root,
@@ -87,15 +93,27 @@ export const Routes = {
     },
     {
       path: paths.account.root,
-      element: LazyPage(() => import('./account/pages/overview')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./account/pages/overview'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.account.orders,
-      element: LazyPage(() => import('./account/pages/orders')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./account/pages/orders'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.account.profile,
-      element: LazyPage(() => import('./account/pages/profile')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./account/pages/profile'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.account.changePassword,
@@ -103,15 +121,27 @@ export const Routes = {
     },
     {
       path: paths.account.transactions,
-      element: LazyPage(() => import('./account/pages/transactions')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./account/pages/transactions'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.account.language,
-      element: LazyPage(() => import('./account/pages/language')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./account/pages/language'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.reviews,
-      element: LazyPage(() => import('./menu/pages/item-reviews')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./menu/pages/item-reviews'))}
+        </AuthGuard>
+      ),
     },
 
     {
@@ -120,19 +150,35 @@ export const Routes = {
     },
     {
       path: paths.order.tracking,
-      element: LazyPage(() => import('./order/pages/tracking')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./order/pages/tracking'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.order.checkout,
-      element: LazyPage(() => import('./order/pages/checkout')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./order/pages/checkout'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.order.paymentProcessing,
-      element: LazyPage(() => import('./order/pages/payment-processing')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./order/pages/payment-processing'))}
+        </AuthGuard>
+      ),
     },
     {
       path: paths.order.rating,
-      element: LazyPage(() => import('./order/pages/rating')),
+      element: (
+        <AuthGuard>
+          {LazyPage(() => import('./order/pages/rating'))}
+        </AuthGuard>
+      ),
     },
   ],
 };

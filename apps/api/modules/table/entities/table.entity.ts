@@ -7,8 +7,10 @@ import {
 } from 'typeorm';
 
 export enum TableStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
+  AVAILABLE = 'available',   // Trống, sẵn sàng phục vụ
+  OCCUPIED = 'occupied',      // Đang có khách
+  RESERVED = 'reserved',      // Đã đặt trước
+  INACTIVE = 'inactive',      // Ngừng hoạt động (bảo trì, không sử dụng)
 }
 
 @Entity('tables')
@@ -31,7 +33,7 @@ export class TableEntity {
   @Column({
     type: 'varchar',
     length: 20,
-    default: TableStatus.ACTIVE,
+    default: TableStatus.AVAILABLE,
   })
   status: TableStatus;
 

@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 import { apiClient } from '@/services/api-client';
 import { useCart } from '@/providers/cart-context';
+import { useAuth } from '@/hooks/use-auth';
+import { app } from '@/config';
 import { paths } from '@/features/customer';
 import { reviewApi, Review, ReviewStats } from '@/api/review.api';
 import { MenuHeader } from '../menu/components/menu-header';
@@ -17,7 +20,9 @@ import {
 export function ItemDetailContent() {
   const { itemId } = useParams<{ itemId: string }>();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { addItem } = useCart();
+  const { isAuthenticated } = useAuth();
 
   const [item, setItem] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -200,7 +205,7 @@ export function ItemDetailContent() {
       specialInstructions,
     });
 
-    navigate(paths.order.cart);
+    toast.success(`Đã thêm ${quantity}x ${item.name} vào giỏ hàng`);
   };
 
   // Loading state

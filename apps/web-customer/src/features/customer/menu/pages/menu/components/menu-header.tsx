@@ -22,8 +22,8 @@ export function CustomerHeader({
 }: CustomerHeaderProps) {
   const navigate = useNavigate();
   const { totalItems } = useCart();
-  const { session } = useTableSession();
-  const { user, logout } = useAuth();
+  const { session, activeOrder } = useTableSession();
+  const { user, logout, isAuthenticated } = useAuth();
   const tableNumber = session?.tableNumber;
   
   const [showAccountMenu, setShowAccountMenu] = useState(false);
@@ -118,84 +118,101 @@ export function CustomerHeader({
 
           <div className="flex shrink-0 items-center gap-3">
             {tableNumber && (
-              <div className="hidden whitespace-nowrap rounded-full bg-primary-orange/10 px-3 py-1.5 text-xs font-bold text-primary-orange sm:block">
-                Bàn {tableNumber}
+              <div className="flex items-center gap-2">
+                <div className="whitespace-nowrap rounded-full bg-primary-orange/10 px-3 py-1.5 text-xs font-bold text-primary-orange">
+                  Bàn {tableNumber}
+                </div>
+                {activeOrder && (
+                  <div className="whitespace-nowrap rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                    Đang phục vụ
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Account Button with Dropdown */}
-            <div className="relative" ref={menuRef}>
-              <button
-                aria-label="Tài khoản"
-                onClick={() => setShowAccountMenu(!showAccountMenu)}
-                className={`flex size-10 items-center justify-center rounded-full transition-colors ${
-                  showAccountMenu 
-                    ? 'bg-primary-orange text-white' 
-                    : 'bg-gray-100 text-neutral-600 hover:bg-gray-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[20px]">person</span>
-              </button>
+            {/* Account/Login Button - Dropdown for authenticated, Login button for guests */}
+            {isAuthenticated ? (
+              <div className="relative" ref={menuRef}>
+                <button
+                  aria-label="Tài khoản"
+                  onClick={() => setShowAccountMenu(!showAccountMenu)}
+                  className={`flex size-10 items-center justify-center rounded-full transition-colors ${
+                    showAccountMenu 
+                      ? 'bg-primary-orange text-white' 
+                      : 'bg-gray-100 text-neutral-600 hover:bg-gray-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]">person</span>
+                </button>
 
-              {/* Dropdown Menu */}
-              {showAccountMenu && (
-                <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
-                  {/* User Info Header */}
-                  {user && (
-                    <div className="border-b border-gray-100 p-4 dark:border-gray-700">
-                      <div className="flex items-center gap-3">
-                        <img 
-                          src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=f97316&color=fff`}
-                          alt="Avatar"
-                          className="size-10 rounded-full object-cover"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate font-bold text-gray-900 dark:text-white">
-                            {user.fullName || 'Khách'}
-                          </div>
-                          <div className="truncate text-xs text-gray-500 dark:text-gray-400">
-                            {user.email}
+                {/* Dropdown Menu */}
+                {showAccountMenu && (
+                  <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+                    {/* User Info Header */}
+                    {user && (
+                      <div className="border-b border-gray-100 p-4 dark:border-gray-700">
+                        <div className="flex items-center gap-3">
+                          <img 
+                            src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=f97316&color=fff`}
+                            alt="Avatar"
+                            className="size-10 rounded-full object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate font-bold text-gray-900 dark:text-white">
+                              {user.fullName || 'Khách'}
+                            </div>
+                            <div className="truncate text-xs text-gray-500 dark:text-gray-400">
+                              {user.email}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Menu Items */}
-                  <div className="py-2">
-                    {menuItems.map((item) => (
+                    {/* Menu Items */}
+                    <div className="py-2">
+                      {menuItems.map((item) => (
+                        <button
+                          key={item.path}
+                          onClick={() => {
+                            setShowAccountMenu(false);
+                            navigate(item.path);
+                          }}
+                          className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700/50"
+                        >
+                          <span className={`material-symbols-outlined text-lg ${item.color}`}>
+                            {item.icon}
+                          </span>
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Logout */}
+                    <div className="border-t border-gray-100 py-2 dark:border-gray-700">
                       <button
-                        key={item.path}
                         onClick={() => {
                           setShowAccountMenu(false);
-                          navigate(item.path);
+                          handleLogout();
                         }}
-                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700/50"
+                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-900/20"
                       >
-                        <span className={`material-symbols-outlined text-lg ${item.color}`}>
-                          {item.icon}
-                        </span>
-                        {item.label}
+                        <span className="material-symbols-outlined text-lg">logout</span>
+                        Đăng xuất
                       </button>
-                    ))}
+                    </div>
                   </div>
-
-                  {/* Logout */}
-                  <div className="border-t border-gray-100 py-2 dark:border-gray-700">
-                    <button
-                      onClick={() => {
-                        setShowAccountMenu(false);
-                        handleLogout();
-                      }}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-900/20"
-                    >
-                      <span className="material-symbols-outlined text-lg">logout</span>
-                      Đăng xuất
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            ) : (
+              <button
+                aria-label="Đăng nhập"
+                onClick={() => navigate(paths.auth.login)}
+                className="whitespace-nowrap rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+              >
+                Đăng nhập
+              </button>
+            )}
 
             <button
               aria-label="Giỏ hàng"
