@@ -4,6 +4,7 @@ import * as path from 'path';
 
 import { Injectable, Logger } from '@nestjs/common';
 
+import { EMAIL_TEMPLATES } from '../constants';
 import type { EmailTemplate } from '../interfaces';
 
 @Injectable()
@@ -66,31 +67,31 @@ export class EmailTemplateService {
   getAvailableTemplates(): EmailTemplate[] {
     return [
       {
-        name: 'welcome',
+        name: EMAIL_TEMPLATES.WELCOME,
         subject: 'Welcome to Smart Restaurant',
         htmlPath: 'welcome/welcome.html.hbs',
         textPath: 'welcome/welcome.text.hbs',
       },
       {
-        name: 'order-confirmation',
+        name: EMAIL_TEMPLATES.ORDER_CONFIRMATION,
         subject: 'Order Confirmation - {{orderNumber}}',
         htmlPath: 'order/order-confirmation.html.hbs',
         textPath: 'order/order-confirmation.text.hbs',
       },
       {
-        name: 'password-reset',
+        name: EMAIL_TEMPLATES.PASSWORD_RESET,
         subject: 'Password Reset Request',
         htmlPath: 'auth/password-reset.html.hbs',
         textPath: 'auth/password-reset.text.hbs',
       },
       {
-        name: 'email-verification',
+        name: EMAIL_TEMPLATES.EMAIL_VERIFICATION,
         subject: 'Verify Your Email Address',
         htmlPath: 'auth/email-verification.html.hbs',
         textPath: 'auth/email-verification.text.hbs',
       },
       {
-        name: 'payment-receipt',
+        name: EMAIL_TEMPLATES.PAYMENT_RECEIPT,
         subject: 'Payment Receipt - {{transactionId}}',
         htmlPath: 'payment/payment-receipt.html.hbs',
         textPath: 'payment/payment-receipt.text.hbs',

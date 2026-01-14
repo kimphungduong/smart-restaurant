@@ -4,6 +4,7 @@ import type { Transporter } from 'nodemailer';
 import { getConfig } from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 
+import { EMAIL_TEMPLATES } from '../constants';
 import type { EmailOptions, SendEmailResult } from '../interfaces';
 import { EmailTemplateService } from './email-template.service';
 
@@ -149,7 +150,7 @@ export class NotiEmailService {
     userName: string,
     activationLink?: string,
   ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, 'welcome', {
+    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.WELCOME, {
       userName,
       activationLink,
       year: new Date().getFullYear(),
@@ -169,7 +170,7 @@ export class NotiEmailService {
       orderDate: Date;
     },
   ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, 'order-confirmation', {
+    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.ORDER_CONFIRMATION, {
       ...orderData,
       year: new Date().getFullYear(),
     });
@@ -183,7 +184,7 @@ export class NotiEmailService {
     userName: string,
     resetLink: string,
   ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, 'password-reset', {
+    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.PASSWORD_RESET, {
       userName,
       resetLink,
       expiryHours: 1,
@@ -199,7 +200,7 @@ export class NotiEmailService {
     userName: string,
     verificationLink: string,
   ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, 'email-verification', {
+    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.EMAIL_VERIFICATION, {
       userName,
       verificationLink,
       year: new Date().getFullYear(),
@@ -219,7 +220,7 @@ export class NotiEmailService {
       paymentDate: Date;
     },
   ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, 'payment-receipt', {
+    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.PAYMENT_RECEIPT, {
       ...receiptData,
       year: new Date().getFullYear(),
     });
