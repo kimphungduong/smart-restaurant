@@ -13,7 +13,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { NotificationListQueryDto, NotificationResponseDto, SendNotificationDto } from '../dtos';
 import { NotificationService } from '../services/notification.service';
@@ -21,6 +21,7 @@ import { NotificationService } from '../services/notification.service';
 @ApiTags('Notifications')
 @Controller({ path: '/api/notifications', version: '1' })
 @UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class NotificationController {
   constructor(private readonly notificationService: NotificationService) {}
 
