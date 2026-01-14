@@ -1,0 +1,80 @@
+<html lang='vi'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Welcome to Smart Restaurant</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        border-radius: 10px 10px 0 0;
+      }
+      .content {
+        background: #f9f9f9;
+        padding: 30px;
+        border-radius: 0 0 10px 10px;
+      }
+      .button {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+      .footer {
+        text-align: center;
+        margin-top: 30px;
+        color: #888;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='header'>
+      <h1>🍽️ Chào mừng đến với Smart Restaurant!</h1>
+    </div>
+    <div class='content'>
+      <h2>Xin chào {{userName}}!</h2>
+      <p>Chúng tôi rất vui mừng chào đón bạn đến với Smart Restaurant - nơi công nghệ gặp gỡ ẩm
+        thực.</p>
+
+      <p>Với tài khoản của mình, bạn có thể:</p>
+      <ul>
+        <li>🍕 Đặt món ăn trực tuyến một cách dễ dàng</li>
+        <li>📱 Theo dõi đơn hàng realtime</li>
+        <li>💳 Thanh toán an toàn và nhanh chóng</li>
+        <li>⭐ Đánh giá và chia sẻ trải nghiệm</li>
+        <li>🎁 Nhận ưu đãi và khuyến mãi đặc biệt</li>
+      </ul>
+
+      {{#if activationLink}}
+        <p>Vui lòng kích hoạt tài khoản của bạn bằng cách nhấp vào nút bên dưới:</p>
+        <div style='text-align: center;'>
+          <a href='{{activationLink}}' class='button'>Kích hoạt tài khoản</a>
+        </div>
+      {{/if}}
+
+      <p>Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi qua email hoặc hotline.</p>
+
+      <p>Chúc bạn có những trải nghiệm tuyệt vời!</p>
+
+      <p><strong>Smart Restaurant Team</strong></p>
+    </div>
+    <div class='footer'>
+      <p>&copy; {{year}} Smart Restaurant. All rights reserved.</p>
+      <p>Email này được gửi tự động, vui lòng không trả lời.</p>
+    </div>
+  </body>
+</html>

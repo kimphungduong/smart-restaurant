@@ -16,6 +16,8 @@ export enum OrderItemStatus {
   READY = 'ready',           // Đã xong, chờ phục vụ
   SERVED = 'served',         // Đã phục vụ
   CANCELLED = 'cancelled',   // Đã hủy
+  QUEUED = 'queued',
+  COOKING = 'cooking',
 }
 
 @Entity('order_items')
@@ -43,6 +45,13 @@ export class OrderItemEntity {
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   price: number;
 
+  @Column({
+    type: 'enum',
+    enum: OrderItemStatus,
+    default: OrderItemStatus.QUEUED,
+  })
+  status: OrderItemStatus;
+
   @Column({ type: 'jsonb', nullable: true, default: [] })
   modifiers: any[];
 
@@ -54,7 +63,6 @@ export class OrderItemEntity {
     enum: OrderItemStatus,
     default: OrderItemStatus.PENDING,
   })
-  status: OrderItemStatus;
 
   @Column({ name: 'batch_id', type: 'uuid', nullable: true })
   batchId: string;

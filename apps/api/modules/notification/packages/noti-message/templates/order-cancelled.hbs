@@ -1,0 +1,20 @@
+# ❌ Đơn hàng đã bị hủy **Mã đơn hàng:** `{{orderId}}` **Lý do:**
+{{reason}}
+
+{{#if cancelledBy}}
+  **Hủy bởi:**
+  {{cancelledBy}}
+
+{{/if}}
+{{#if refundAmount}}
+  **Số tiền hoàn trả:**
+  {{refundAmount}}
+
+{{/if}}
+--- Chúng tôi rất tiếc vì sự bất tiện này. 😔
+
+{{#if refundAmount}}
+  Số tiền sẽ được hoàn trả vào tài khoản của bạn trong vòng 3-5 ngày làm việc.
+
+{{/if}}
+Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi.

@@ -7,7 +7,11 @@ import { PaymentMethod, PaymentStatus } from '../interfaces';
 @Entity('payment_transactions')
 @Index(['orderId'])
 @Index(['transactionId'], { unique: true })
+@Index(['userId'])
 export class PaymentTransactionEntity extends BaseEntity {
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId?: string;
+
   @Column({ name: 'order_id' })
   orderId: string;
 

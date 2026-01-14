@@ -5,10 +5,12 @@ import { AxiosModule } from './axios/axios.module';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MenuModule } from './modules/menu/menu.module';
+import { NotificationModule } from './modules/notification/notification.module';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment';
 import { ReviewModule } from './modules/review/review.module';
 import { TableModule } from './modules/table/table.module';
+import { UserSettingsModule } from './modules/user-settings/user-settings.module';
 import { UserModule } from './modules/user/user.module';
 
 @Module({
@@ -20,11 +22,13 @@ import { UserModule } from './modules/user/user.module';
       jwtExpiresIn: getConfig('token.expiresIn'),
     }),
     UserModule,
+    UserSettingsModule,
     TableModule,
     MenuModule,
     OrderModule,
     ReviewModule,
     PaymentModule.forRoot(),
+    NotificationModule,
   ],
 })
 export class AppModule {}

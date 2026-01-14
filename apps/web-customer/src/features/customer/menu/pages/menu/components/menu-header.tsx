@@ -1,8 +1,9 @@
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
 import { useCart } from '@/providers/cart-context';
 import { useTableSession } from '@/providers/table-session-context';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks';
 
 export interface CustomerHeaderProps {
   searchInput?: string;
@@ -22,18 +23,42 @@ export function CustomerHeader({
   const navigate = useNavigate();
   const { totalItems } = useCart();
   const { session, activeOrder } = useTableSession();
-  const { isAuthenticated } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
   const tableNumber = session?.tableNumber;
   
-  // Debug: Log header state
-  console.log('🎯 MenuHeader - Session:', session);
-  console.log('🔢 MenuHeader - Table Number:', tableNumber);
-  console.log('📦 MenuHeader - Active Order:', activeOrder);
-  console.log('📊 MenuHeader - Full Session Data:', JSON.stringify(session, null, 2));
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowAccountMenu(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleBack = () => {
     navigate(-1);
   };
+
+  const handleLogout = () => {
+    logout({
+      onSuccess: () => {
+        navigate(paths.auth.login);
+      },
+    });
+  };
+
+  const menuItems = [
+    { icon: 'person', label: 'Thông tin cá nhân', path: paths.account.profile, color: 'text-purple-500' },
+    { icon: 'receipt_long', label: 'Đơn hàng của tôi', path: paths.account.orders, color: 'text-orange-500' },
+    { icon: 'history', label: 'Lịch sử giao dịch', path: paths.account.transactions, color: 'text-blue-500' },
+    { icon: 'lock', label: 'Đổi mật khẩu', path: paths.account.changePassword, color: 'text-green-500' },
+    { icon: 'language', label: 'Ngôn ngữ', path: paths.account.language, color: 'text-teal-500' },
+  ];
 
   return (
     <>
@@ -105,15 +130,80 @@ export function CustomerHeader({
               </div>
             )}
 
-            {/* Account/Login Button - different for authenticated vs guest */}
+            {/* Account/Login Button - Dropdown for authenticated, Login button for guests */}
             {isAuthenticated ? (
-              <button
-                aria-label="Tài khoản"
-                onClick={() => navigate(paths.account.root)}
-                className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-neutral-600 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20"
-              >
-                <span className="material-symbols-outlined text-[20px]">person</span>
-              </button>
+              <div className="relative" ref={menuRef}>
+                <button
+                  aria-label="Tài khoản"
+                  onClick={() => setShowAccountMenu(!showAccountMenu)}
+                  className={`flex size-10 items-center justify-center rounded-full transition-colors ${
+                    showAccountMenu 
+                      ? 'bg-primary-orange text-white' 
+                      : 'bg-gray-100 text-neutral-600 hover:bg-gray-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]">person</span>
+                </button>
+
+                {/* Dropdown Menu */}
+                {showAccountMenu && (
+                  <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+                    {/* User Info Header */}
+                    {user && (
+                      <div className="border-b border-gray-100 p-4 dark:border-gray-700">
+                        <div className="flex items-center gap-3">
+                          <img 
+                            src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=f97316&color=fff`}
+                            alt="Avatar"
+                            className="size-10 rounded-full object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate font-bold text-gray-900 dark:text-white">
+                              {user.fullName || 'Khách'}
+                            </div>
+                            <div className="truncate text-xs text-gray-500 dark:text-gray-400">
+                              {user.email}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Menu Items */}
+                    <div className="py-2">
+                      {menuItems.map((item) => (
+                        <button
+                          key={item.path}
+                          onClick={() => {
+                            setShowAccountMenu(false);
+                            navigate(item.path);
+                          }}
+                          className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700/50"
+                        >
+                          <span className={`material-symbols-outlined text-lg ${item.color}`}>
+                            {item.icon}
+                          </span>
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Logout */}
+                    <div className="border-t border-gray-100 py-2 dark:border-gray-700">
+                      <button
+                        onClick={() => {
+                          setShowAccountMenu(false);
+                          handleLogout();
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-900/20"
+                      >
+                        <span className="material-symbols-outlined text-lg">logout</span>
+                        Đăng xuất
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
               <button
                 aria-label="Đăng nhập"

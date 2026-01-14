@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { TableEntity } from '../../table/entities/table.entity';
 import { OrderItemEntity } from './order-item.entity';
+import { UserEntity } from '../../user/entities/user.entity';
 
 export enum OrderStatus {
   PENDING = 'pending',
@@ -33,6 +34,13 @@ export class OrderEntity {
   @JoinColumn({ name: 'table_id' })
   table: TableEntity;
 
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId: string;
+
+  @ManyToOne(() => UserEntity, { nullable: true })
+  @JoinColumn({ name: 'user_id' })
+  user: UserEntity;
+
   @Column({
     type: 'enum',
     enum: OrderStatus,
@@ -51,6 +59,9 @@ export class OrderEntity {
 
   @Column({ name: 'guest_count', type: 'int', default: 1 })
   guestCount: number;
+
+  @Column({ name: 'order_number', nullable: true })
+  orderNumber: string;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
