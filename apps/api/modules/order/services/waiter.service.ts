@@ -26,7 +26,7 @@ export class WaiterService {
   async getPendingOrders(): Promise<OrderEntity[]> {
     return this.orderRepository.find({
       where: { status: OrderStatus.PENDING },
-      relations: ['items', 'items.menuItem'],
+      relations: ['items', 'items.menuItem', 'table'],
       order: { createdAt: 'ASC' },
     });
   }
@@ -35,7 +35,7 @@ export class WaiterService {
   async getOrdersByTable(tableId: string): Promise<OrderEntity[]> {
     return this.orderRepository.find({
       where: { tableId },
-      relations: ['items', 'items.menuItem'],
+      relations: ['items', 'items.menuItem', 'table'],
       order: { createdAt: 'DESC' },
     });
   }
@@ -44,7 +44,7 @@ export class WaiterService {
   async getOrdersByStatus(status: OrderStatus): Promise<OrderEntity[]> {
     return this.orderRepository.find({
       where: { status },
-      relations: ['items', 'items.menuItem'],
+      relations: ['items', 'items.menuItem', 'table'],
       order: { createdAt: 'ASC' },
     });
   }
@@ -55,7 +55,7 @@ export class WaiterService {
       where: {
         status: Not(In([OrderStatus.COMPLETED, OrderStatus.CANCELLED])),
       },
-      relations: ['items', 'items.menuItem'],
+      relations: ['items', 'items.menuItem', 'table'],
       order: { createdAt: 'ASC' },
     });
   }

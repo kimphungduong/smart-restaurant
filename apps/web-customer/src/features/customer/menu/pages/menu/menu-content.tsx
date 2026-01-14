@@ -34,11 +34,22 @@ export function MenuContent() {
   const navigate = useNavigate();
   const { session, verifyAndSetTableSession } = useTableSession();
 
+  // Debug: Log session state
+  useEffect(() => {
+    console.log('🔍 MenuContent - Table Session:', session);
+  }, [session]);
+
   // QR Token verification on mount
   useEffect(() => {
     const token = searchParams.get('token');
-    if (token && !session) {
+    console.log('🎫 Token from URL:', token);
+    console.log('🎪 Current session:', session);
+    
+    // Check if we have a token and no valid session (no tableId)
+    if (token && !session?.tableId) {
+      console.log('⚡ Verifying token...');
       verifyAndSetTableSession(token).then((success) => {
+        console.log('✅ Verification result:', success);
         if (success) {
           // Remove token from URL after successful verification
           const newParams = new URLSearchParams(searchParams);

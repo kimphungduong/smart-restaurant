@@ -65,7 +65,44 @@ export function CartProvider({ children, tableId }: CartProviderProps) {
   // Reset cart when tableId changes
   useEffect(() => {
     if (tableId !== currentTableId) {
+      // Save old tableId before updating
+      const oldTableId = currentTableId;
       setCurrentTableId(tableId);
+      
+      // Merge cart from guest session (no tableId) into new table session
+      if (!oldTableId && tableId) {
+        try {
+          const guestCartKey = getCartStorageKey(undefined);
+          const guestCart = localStorage.getItem(guestCartKey);
+          
+          if (guestCart) {
+            const parsedGuestCart = JSON.parse(guestCart);
+            if (Array.isArray(parsedGuestCart) && parsedGuestCart.length > 0) {
+              // Load existing table cart (if any)
+              const tableCartKey = getCartStorageKey(tableId);
+              const tableCart = localStorage.getItem(tableCartKey);
+              const parsedTableCart = tableCart ? JSON.parse(tableCart) : [];
+              
+              // Merge: keep both carts
+              const mergedCart = [...parsedTableCart, ...parsedGuestCart];
+              setItems(mergedCart);
+              
+              // Save merged cart to table storage
+              localStorage.setItem(tableCartKey, JSON.stringify(mergedCart));
+              
+              // Clear guest cart
+              localStorage.removeItem(guestCartKey);
+              
+              console.log('✅ Merged guest cart into table cart');
+              return;
+            }
+          }
+        } catch (error) {
+          console.error('Failed to merge guest cart:', error);
+        }
+      }
+      
+      // If no merge needed, reset cart
       setItems([]);
       setIsInitialized(false);
     }

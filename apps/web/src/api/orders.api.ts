@@ -22,6 +22,12 @@ export const waiterApi = {
       .patch<ApiResponse<Order>>(`/waiter/orders/${orderId}/accept`)
       .then((res) => res.data.data),
 
+  // Accept pending items in an order (optionally by batch)
+  acceptOrderItems: (orderId: string, batchId?: string) =>
+    client
+      .post<ApiResponse<Order>>(`/order/${orderId}/accept-items`, { batchId })
+      .then((res) => res.data.data),
+
   rejectOrder: (orderId: string, reason?: string) =>
     client
       .patch<ApiResponse<Order>>(`/waiter/orders/${orderId}/reject`, { reason })

@@ -9,7 +9,7 @@ export default function LanguageSelectionPage() {
     // TODO: Save language preference to context/storage
     console.log('Selected language:', language);
 
-    // Navigate to welcome page
+    // Navigate to welcome page with options: Login or Continue as Guest
     navigate(paths.auth.welcome);
   };
 

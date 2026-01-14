@@ -96,6 +96,9 @@ async function refreshTokens(): Promise<string | null> {
     })
     .catch(() => {
       removeAllTokens();
+      // Redirect to login when refresh token expires
+      console.warn('🔐 Phiên đăng nhập hết hạn, chuyển về trang login...');
+      window.location.href = '/customer/auth/login';
       return null;
     })
     .finally(() => {
@@ -126,6 +129,10 @@ client.interceptors.response.use(
         originalRequest.headers = originalRequest.headers || {};
         originalRequest.headers.authorization = `Bearer ${newAccess}`;
         return client(originalRequest);
+      } else {
+        // If refresh failed, redirect to login
+        console.warn('🔐 Không thể refresh token, chuyển về trang login...');
+        window.location.href = '/customer/auth/login';
       }
     }
 

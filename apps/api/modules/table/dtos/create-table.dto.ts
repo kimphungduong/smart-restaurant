@@ -50,7 +50,7 @@ export class CreateTableDto {
   @ApiProperty({
     description: 'Table status',
     enum: TableStatus,
-    default: TableStatus.ACTIVE,
+    default: TableStatus.AVAILABLE,
     required: false,
   })
   @IsEnum(TableStatus)

@@ -2,12 +2,13 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
 } from 'typeorm';
+import { TableEntity } from '../../table/entities/table.entity';
 import { OrderItemEntity } from './order-item.entity';
 import { UserEntity } from '../../user/entities/user.entity';
 
@@ -28,6 +29,10 @@ export class OrderEntity {
 
   @Column({ name: 'table_id', nullable: true })
   tableId: string;
+
+  @ManyToOne(() => TableEntity, { nullable: true, eager: false })
+  @JoinColumn({ name: 'table_id' })
+  table: TableEntity;
 
   @Column({ name: 'user_id', type: 'uuid', nullable: true })
   userId: string;
@@ -58,9 +63,9 @@ export class OrderEntity {
   @Column({ name: 'order_number', nullable: true })
   orderNumber: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
 }

@@ -3,6 +3,7 @@ import { Repository } from 'typeorm';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { TableService } from '../../table/services/table.service';
 import { ApplyDiscountDto } from '../dtos/apply-discount.dto';
 import { CreateBillDto } from '../dtos/create-bill.dto';
 import { BillEntity, BillStatus, PaymentMethod } from '../entities/bill.entity';
@@ -15,6 +16,7 @@ export class BillService {
     private readonly billRepository: Repository<BillEntity>,
     @InjectRepository(OrderEntity)
     private readonly orderRepository: Repository<OrderEntity>,
+    private readonly tableService: TableService,
   ) {}
 
   async createBill(createBillDto: CreateBillDto): Promise<BillEntity> {
@@ -152,6 +154,17 @@ export class BillService {
 
     // Update order status to completed
     await this.orderRepository.update(bill.orderId, { status: OrderStatus.COMPLETED });
+
+    // Release table - set status back to AVAILABLE
+    if (bill.order?.tableId) {
+      try {
+        await this.tableService.releaseTable(bill.order.tableId);
+        console.log(`✅ Released table ${bill.order.tableId} after payment`);
+      } catch (error) {
+        console.error(`Failed to release table ${bill.order.tableId}:`, error.message);
+        // Don't fail the payment if table release fails
+      }
+    }
 
     return this.billRepository.save(bill);
   }
