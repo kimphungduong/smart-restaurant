@@ -52,6 +52,7 @@ export default function ChangePasswordPage() {
       await client.post('me/change-password', {
         currentPassword,
         newPassword,
+        confirmNewPassword: confirmPassword,
       });
       
       toast.success('Đổi mật khẩu thành công!');

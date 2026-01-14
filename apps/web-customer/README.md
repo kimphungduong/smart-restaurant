@@ -1664,7 +1664,7 @@ Khi khách hàng đặt món lúc mất mạng:
 
 ---
 
-## 🙏 ACKNOWLEDGMENTS
+## ACKNOWLEDGMENTS
 
 
 - [React](https://reactjs.org/) - UI Library
@@ -1676,7 +1676,7 @@ Khi khách hàng đặt món lúc mất mạng:
 
 ---
 
-## 📧 Contact
+## Contact
 
 - **Author**: Smart Restaurant Team
 - **Email**: support@smart-restaurant.com

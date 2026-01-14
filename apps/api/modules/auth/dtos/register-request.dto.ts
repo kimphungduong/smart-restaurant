@@ -1,7 +1,7 @@
 import { Expose } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterRequestDto {
   @ApiProperty({ example: 'user@example.com' })
@@ -22,4 +22,10 @@ export class RegisterRequestDto {
   @IsNotEmpty()
   @Expose()
   fullName: string;
+
+  @ApiPropertyOptional({ example: '0912345678' })
+  @IsString()
+  @IsOptional()
+  @Expose()
+  phoneNumber?: string;
 }

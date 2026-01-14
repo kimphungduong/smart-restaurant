@@ -137,20 +137,20 @@ export function CustomerHeader({
                 <span className="material-symbols-outlined text-[20px]">person</span>
               </button>
 
-              {/* Dropdown Menu */}
+              {/* Dropdown Menu - Optimized for Mobile */}
               {showAccountMenu && (
-                <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+                <div className="fixed right-4 top-16 z-50 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl sm:w-64 dark:border-gray-700 dark:bg-gray-800">
                   {/* User Info Header */}
                   {user && (
-                    <div className="border-b border-gray-100 p-4 dark:border-gray-700">
-                      <div className="flex items-center gap-3">
+                    <div className="border-b border-gray-100 p-3 sm:p-4 dark:border-gray-700">
+                      <div className="flex items-center gap-2.5 sm:gap-3">
                         <img 
                           src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=f97316&color=fff`}
                           alt="Avatar"
-                          className="size-10 rounded-full object-cover"
+                          className="size-9 rounded-full object-cover sm:size-10"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-bold text-gray-900 dark:text-white">
+                          <div className="truncate text-sm font-bold text-gray-900 dark:text-white">
                             {user.fullName || 'Khách'}
                           </div>
                           <div className="truncate text-xs text-gray-500 dark:text-gray-400">
@@ -162,7 +162,7 @@ export function CustomerHeader({
                   )}
 
                   {/* Menu Items */}
-                  <div className="py-2">
+                  <div className="py-1.5 sm:py-2">
                     {menuItems.map((item) => (
                       <button
                         key={item.path}
@@ -170,7 +170,7 @@ export function CustomerHeader({
                           setShowAccountMenu(false);
                           navigate(item.path);
                         }}
-                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700/50"
+                        className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-gray-700 transition-colors active:bg-gray-100 sm:gap-3 sm:px-4 sm:hover:bg-gray-50 dark:text-gray-300 dark:active:bg-gray-700/50 sm:dark:hover:bg-gray-700/50"
                       >
                         <span className={`material-symbols-outlined text-lg ${item.color}`}>
                           {item.icon}
@@ -181,13 +181,13 @@ export function CustomerHeader({
                   </div>
 
                   {/* Logout */}
-                  <div className="border-t border-gray-100 py-2 dark:border-gray-700">
+                  <div className="border-t border-gray-100 py-1.5 sm:py-2 dark:border-gray-700">
                     <button
                       onClick={() => {
                         setShowAccountMenu(false);
                         handleLogout();
                       }}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-900/20"
+                      className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-red-500 transition-colors active:bg-red-50 sm:gap-3 sm:px-4 sm:hover:bg-red-50 dark:active:bg-red-900/20 sm:dark:hover:bg-red-900/20"
                     >
                       <span className="material-symbols-outlined text-lg">logout</span>
                       Đăng xuất
