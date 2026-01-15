@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
-import { GuestGuard } from '@/guards/guest-guard';
 import { AuthGuard } from '@/guards/auth-guard';
+import { GuestGuard } from '@/guards/guest-guard';
 import { NullLayout } from '@/layouts/null-layout';
 import { LazyPage } from '@/routes/lazy-page';
 import { AuthLayout } from './auth/layout/auth-layout';
@@ -15,6 +15,7 @@ export const paths = {
     login: '/customer/auth/login',
     register: '/customer/auth/register',
     googleCallback: '/customer/auth/google/callback',
+    otp: '/customer/auth/otp',
   },
   menu: '/customer/menu',
   account: {
@@ -81,6 +82,10 @@ export const Routes = {
           path: paths.auth.googleCallback,
           element: LazyPage(() => import('./auth/pages/google-callback')),
         },
+        {
+          path: paths.auth.otp,
+          element: LazyPage(() => import('./auth/pages/otp')),
+        },
       ],
     },
     {
@@ -93,27 +98,15 @@ export const Routes = {
     },
     {
       path: paths.account.root,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./account/pages/overview'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./account/pages/overview'))}</AuthGuard>,
     },
     {
       path: paths.account.orders,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./account/pages/orders'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./account/pages/orders'))}</AuthGuard>,
     },
     {
       path: paths.account.profile,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./account/pages/profile'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./account/pages/profile'))}</AuthGuard>,
     },
     {
       path: paths.account.changePassword,
@@ -121,27 +114,15 @@ export const Routes = {
     },
     {
       path: paths.account.transactions,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./account/pages/transactions'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./account/pages/transactions'))}</AuthGuard>,
     },
     {
       path: paths.account.language,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./account/pages/language'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./account/pages/language'))}</AuthGuard>,
     },
     {
       path: paths.reviews,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./menu/pages/item-reviews'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./menu/pages/item-reviews'))}</AuthGuard>,
     },
 
     {
@@ -150,35 +131,19 @@ export const Routes = {
     },
     {
       path: paths.order.tracking,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./order/pages/tracking'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./order/pages/tracking'))}</AuthGuard>,
     },
     {
       path: paths.order.checkout,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./order/pages/checkout'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./order/pages/checkout'))}</AuthGuard>,
     },
     {
       path: paths.order.paymentProcessing,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./order/pages/payment-processing'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./order/pages/payment-processing'))}</AuthGuard>,
     },
     {
       path: paths.order.rating,
-      element: (
-        <AuthGuard>
-          {LazyPage(() => import('./order/pages/rating'))}
-        </AuthGuard>
-      ),
+      element: <AuthGuard>{LazyPage(() => import('./order/pages/rating'))}</AuthGuard>,
     },
   ],
 };

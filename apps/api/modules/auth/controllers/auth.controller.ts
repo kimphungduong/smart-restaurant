@@ -40,7 +40,6 @@ export class AuthController {
     description: 'Register new user and send verification email',
   })
   @ApiBody({ type: RegisterRequestDto })
-  @ApiOkResponse({ type: ApiResponseDto(LoginResponseDto) })
   async register(@Body() registerDto: RegisterRequestDto) {
     await this.authService.register(registerDto);
 
