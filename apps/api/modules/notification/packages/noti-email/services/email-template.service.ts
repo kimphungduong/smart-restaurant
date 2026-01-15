@@ -2,10 +2,10 @@ import * as fs from 'fs/promises';
 import Handlebars from 'handlebars';
 import * as path from 'path';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { EMAIL_TEMPLATES } from '../constants';
-import type { EmailTemplate } from '../interfaces';
+import { EMAIL_STRATEGIES } from '../constants';
+import type { IEmailStrategy } from '../interfaces';
 
 @Injectable()
 export class EmailTemplateService {
@@ -13,7 +13,7 @@ export class EmailTemplateService {
   private readonly templateCache = new Map<string, Handlebars.TemplateDelegate>();
   private readonly templatesPath: string;
 
-  constructor() {
+  constructor(@Inject(EMAIL_STRATEGIES) private readonly strategies: IEmailStrategy<any>[]) {
     this.templatesPath = path.join(__dirname, '..', 'templates');
     this.registerHelpers();
   }
@@ -62,44 +62,6 @@ export class EmailTemplateService {
   }
 
   /**
-   * Get available email templates
-   */
-  getAvailableTemplates(): EmailTemplate[] {
-    return [
-      {
-        name: EMAIL_TEMPLATES.WELCOME,
-        subject: 'Welcome to Smart Restaurant',
-        htmlPath: 'welcome/welcome.html.hbs',
-        textPath: 'welcome/welcome.text.hbs',
-      },
-      {
-        name: EMAIL_TEMPLATES.ORDER_CONFIRMATION,
-        subject: 'Order Confirmation - {{orderNumber}}',
-        htmlPath: 'order/order-confirmation.html.hbs',
-        textPath: 'order/order-confirmation.text.hbs',
-      },
-      {
-        name: EMAIL_TEMPLATES.PASSWORD_RESET,
-        subject: 'Password Reset Request',
-        htmlPath: 'auth/password-reset.html.hbs',
-        textPath: 'auth/password-reset.text.hbs',
-      },
-      {
-        name: EMAIL_TEMPLATES.EMAIL_VERIFICATION,
-        subject: 'Verify Your Email Address',
-        htmlPath: 'auth/email-verification.html.hbs',
-        textPath: 'auth/email-verification.text.hbs',
-      },
-      {
-        name: EMAIL_TEMPLATES.PAYMENT_RECEIPT,
-        subject: 'Payment Receipt - {{transactionId}}',
-        htmlPath: 'payment/payment-receipt.html.hbs',
-        textPath: 'payment/payment-receipt.text.hbs',
-      },
-    ];
-  }
-
-  /**
    * Compile and cache a template
    */
   private async compileTemplate(templatePath: string): Promise<Handlebars.TemplateDelegate> {
@@ -127,12 +89,13 @@ export class EmailTemplateService {
    * Render HTML template with context
    */
   async renderHtml(templateName: string, context: Record<string, any>): Promise<string> {
-    const template = this.getAvailableTemplates().find(t => t.name === templateName);
-    if (!template) {
-      throw new Error(`Template not found: ${templateName}`);
+    const strategy = this.strategies.find(s => s.getTemplateName() === templateName);
+    if (!strategy) {
+      throw new Error(`Strategy not found for template: ${templateName}`);
     }
 
-    const compiled = await this.compileTemplate(template.htmlPath);
+    const { htmlPath } = strategy.getTemplate();
+    const compiled = await this.compileTemplate(htmlPath);
     return compiled(context);
   }
 
@@ -140,13 +103,18 @@ export class EmailTemplateService {
    * Render text template with context
    */
   async renderText(templateName: string, context: Record<string, any>): Promise<string | null> {
-    const template = this.getAvailableTemplates().find(t => t.name === templateName);
-    if (!template || !template.textPath) {
+    const strategy = this.strategies.find(s => s.getTemplateName() === templateName);
+    if (!strategy) {
+      return null;
+    }
+
+    const { textPath } = strategy.getTemplate();
+    if (!textPath) {
       return null;
     }
 
     try {
-      const compiled = await this.compileTemplate(template.textPath);
+      const compiled = await this.compileTemplate(textPath);
       return compiled(context);
     } catch (_error) {
       this.logger.warn(`Text template not found for ${templateName}, skipping`);
@@ -158,13 +126,12 @@ export class EmailTemplateService {
    * Render subject with context
    */
   renderSubject(templateName: string, context: Record<string, any>): string {
-    const template = this.getAvailableTemplates().find(t => t.name === templateName);
-    if (!template) {
-      throw new Error(`Template not found: ${templateName}`);
+    const strategy = this.strategies.find(s => s.getTemplateName() === templateName);
+    if (!strategy) {
+      throw new Error(`Strategy not found for template: ${templateName}`);
     }
 
-    const compiled = Handlebars.compile(template.subject);
-    return compiled(context);
+    return strategy.getSubject(context);
   }
 
   /**

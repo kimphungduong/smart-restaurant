@@ -2,10 +2,11 @@ import * as nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
 
 import { getConfig } from '@app/common';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { EMAIL_TEMPLATES } from '../constants';
+import { EMAIL_STRATEGIES, EmailTemplateName } from '../constants';
 import type { EmailOptions, SendEmailResult } from '../interfaces';
+import { IEmailStrategy } from '../interfaces/email-strategy.interface';
 import { EmailTemplateService } from './email-template.service';
 
 @Injectable()
@@ -14,7 +15,11 @@ export class NotiEmailService {
   private transporter: Transporter;
   private readonly defaultFrom: string;
 
-  constructor(private readonly emailTemplateService: EmailTemplateService) {
+  constructor(
+    private readonly emailTemplateService: EmailTemplateService,
+    @Inject(EMAIL_STRATEGIES)
+    private readonly strategies: IEmailStrategy[],
+  ) {
     this.defaultFrom = getConfig('notification.email.from') || 'noreply@smartrestaurant.com';
     this.initializeTransporter();
   }
@@ -125,104 +130,37 @@ export class NotiEmailService {
   }
 
   /**
-   * Send templated email
+   * Send templated email using strategy pattern
    */
   async sendTemplateEmail(
     to: string | string[],
-    templateName: string,
-    context: Record<string, any>,
+    templateName: EmailTemplateName,
+    data: Record<string, any>,
     options?: Partial<EmailOptions>,
   ): Promise<SendEmailResult> {
+    // Find strategy for the template
+    const strategy = this.strategies.find(s => s.getTemplateName() === templateName);
+
+    if (!strategy) {
+      this.logger.error(`No email strategy found for template: ${templateName}`);
+      return {
+        success: false,
+        error: `No email strategy found for template: ${templateName}`,
+      };
+    }
+
+    // Prepare data using strategy
+    const preparedData = strategy.prepareData ? strategy.prepareData(data) : data;
+
+    // Get subject from strategy
+    const subject = strategy.getSubject(data);
+
     return this.sendEmail({
       to,
-      subject: '', // Will be overridden by template
+      subject,
       template: templateName,
-      context,
+      context: preparedData,
       ...options,
-    });
-  }
-
-  /**
-   * Send welcome email
-   */
-  async sendWelcomeEmail(
-    to: string,
-    userName: string,
-    activationLink?: string,
-  ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.WELCOME, {
-      userName,
-      activationLink,
-      year: new Date().getFullYear(),
-    });
-  }
-
-  /**
-   * Send order confirmation email
-   */
-  async sendOrderConfirmationEmail(
-    to: string,
-    orderData: {
-      orderNumber: string;
-      customerName: string;
-      items: Array<{ name: string; quantity: number; price: number }>;
-      totalAmount: number;
-      orderDate: Date;
-    },
-  ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.ORDER_CONFIRMATION, {
-      ...orderData,
-      year: new Date().getFullYear(),
-    });
-  }
-
-  /**
-   * Send password reset email
-   */
-  async sendPasswordResetEmail(
-    to: string,
-    userName: string,
-    resetLink: string,
-  ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.PASSWORD_RESET, {
-      userName,
-      resetLink,
-      expiryHours: 1,
-      year: new Date().getFullYear(),
-    });
-  }
-
-  /**
-   * Send email verification
-   */
-  async sendEmailVerification(
-    to: string,
-    userName: string,
-    verificationLink: string,
-  ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.EMAIL_VERIFICATION, {
-      userName,
-      verificationLink,
-      year: new Date().getFullYear(),
-    });
-  }
-
-  /**
-   * Send payment receipt
-   */
-  async sendPaymentReceipt(
-    to: string,
-    receiptData: {
-      transactionId: string;
-      customerName: string;
-      amount: number;
-      paymentMethod: string;
-      paymentDate: Date;
-    },
-  ): Promise<SendEmailResult> {
-    return this.sendTemplateEmail(to, EMAIL_TEMPLATES.PAYMENT_RECEIPT, {
-      ...receiptData,
-      year: new Date().getFullYear(),
     });
   }
 }

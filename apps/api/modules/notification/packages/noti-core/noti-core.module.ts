@@ -19,7 +19,7 @@ import { NotificationQueryService, NotificationSenderService } from './services'
     UserSettingsModule,
     NotiSseModule,
     NotiFcmModule,
-    NotiEmailModule,
+    NotiEmailModule.forRoot(),
     UserModule,
   ],
   controllers: [NotificationController],
