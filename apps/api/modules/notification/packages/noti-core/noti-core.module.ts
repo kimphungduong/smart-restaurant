@@ -9,6 +9,7 @@ import { NotiMessageModule } from '../noti-message/noti-message.module';
 import { NotiSseModule } from '../noti-sse/noti-sse.module';
 import { NotificationController } from './controllers';
 import { NotificationEntity } from './entities';
+import { NotificationToEmailMapper, NotificationToMessageMapper } from './mappers';
 import { NotificationService } from './services';
 
 @Module({
@@ -22,7 +23,7 @@ import { NotificationService } from './services';
     UserModule,
   ],
   controllers: [NotificationController],
-  providers: [NotificationService],
+  providers: [NotificationService, NotificationToEmailMapper, NotificationToMessageMapper],
   exports: [NotificationService],
 })
 export class NotiCoreModule {}

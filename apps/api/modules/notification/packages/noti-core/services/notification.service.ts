@@ -7,16 +7,18 @@ import { NotificationSettingsService } from '../../../../user-settings/services/
 import { UserService } from '../../../../user/services/user.service';
 import { NotiEmailService } from '../../noti-email';
 import { NotiFcmService } from '../../noti-fcm';
-import type { NotificationMessageData, NotificationMessageType } from '../../noti-message';
+import type { NotificationMessage, NotificationMessageType } from '../../noti-message';
 import { NotiMessageService } from '../../noti-message';
 import { NotiSseService } from '../../noti-sse';
-import { getForcedChannels, shouldPersistNotification } from '../constants';
+import { NotificationTypeValue, getForcedChannels } from '../constants';
 import { NotificationChannel, NotificationEntity } from '../entities/notification.entity';
+import { NotificationData } from '../interfaces';
+import { NotificationToEmailMapper, NotificationToMessageMapper } from '../mappers';
 
 export interface SendNotificationOptions {
   userId: string;
-  type: NotificationMessageType;
-  data: NotificationMessageData;
+  type: NotificationTypeValue;
+  data: NotificationData;
   channels?: NotificationChannel[]; // If not specified, use user's settings
 }
 
@@ -44,6 +46,8 @@ export class NotificationService {
     private readonly notiEmailService: NotiEmailService,
     @Inject(UserService)
     private readonly userService: UserService,
+    private readonly notificationToEmailMapper: NotificationToEmailMapper,
+    private readonly notificationToMessageMapper: NotificationToMessageMapper,
   ) {}
 
   /**
@@ -53,13 +57,6 @@ export class NotificationService {
   async send(options: SendNotificationOptions): Promise<NotificationEntity | null> {
     const { userId, type, data, channels } = options;
 
-    // Generate notification message from template
-    const message = this.notiMessageService.createNotification(type, data);
-
-    // Check if this notification should be persisted to database
-    const shouldPersist = shouldPersistNotification(type);
-
-    // Determine which channels to use
     const targetChannels = await this.determineTargetChannels(userId, type, channels);
 
     if (targetChannels.length === 0) {
@@ -67,7 +64,47 @@ export class NotificationService {
       return null;
     }
 
-    // Create notification entity (persisted or transient)
+    if (this.shouldSendEmailOnly(targetChannels)) {
+      return this.handleEmailOnlyNotification(userId, type, data);
+    }
+
+    return this.processFullNotification(userId, type, data, targetChannels);
+  }
+
+  /**
+   * Check if notification should be sent via email only
+   */
+  private shouldSendEmailOnly(channels: NotificationChannel[]): boolean {
+    return channels.length === 1 && channels[0] === NotificationChannel.EMAIL;
+  }
+
+  /**
+   * Handle email-only notification flow
+   */
+  private async handleEmailOnlyNotification(
+    userId: string,
+    type: NotificationTypeValue,
+    data: NotificationData,
+  ): Promise<null> {
+    await this.sendViaEmail(userId, type, data);
+    this.logger.log(
+      `Email-only notification ${type} sent to user ${userId} - no persistence needed`,
+    );
+    return null;
+  }
+
+  /**
+   * Process full notification with inApp channels
+   */
+  private async processFullNotification(
+    userId: string,
+    type: NotificationTypeValue,
+    data: NotificationData,
+    targetChannels: NotificationChannel[],
+  ): Promise<NotificationEntity | null> {
+    const shouldPersist = this.shouldPersistNotification(targetChannels);
+    const message = this.createNotificationMessage(type, data);
+
     const notification = await this.createNotificationEntity(
       userId,
       message,
@@ -75,13 +112,66 @@ export class NotificationService {
       shouldPersist,
     );
 
-    // Send through channels
-    const sentChannels = await this.sendThroughChannels(notification, targetChannels);
-
-    // Update sent channels if persisted
+    const sentChannels = await this.sendThroughChannels(notification, targetChannels, type, data);
     await this.updateSentChannels(notification, sentChannels, shouldPersist);
 
     return shouldPersist ? notification : null;
+  }
+
+  /**
+   * Check if notification should be persisted to database
+   * Only persist if notification is sent to inApp channels (SSE/FCM)
+   */
+  private shouldPersistNotification(channels: NotificationChannel[]): boolean {
+    return channels.some(ch => ch === NotificationChannel.SSE || ch === NotificationChannel.FCM);
+  }
+
+  /**
+   * Create notification message from template
+   */
+  private createNotificationMessage(
+    type: NotificationTypeValue,
+    data: NotificationData,
+  ): NotificationMessage {
+    const messageType = this.notificationToMessageMapper.map(type);
+    if (!messageType) {
+      throw new Error(`No notification message strategy found for type: ${type}`);
+    }
+    return this.notiMessageService.createNotification(messageType, data);
+  }
+
+  /**
+   * Send email using template
+   * Maps notification type to email template and sends with provided data
+   */
+  async sendViaEmail(
+    userId: string,
+    type: NotificationTypeValue,
+    data: NotificationData,
+  ): Promise<void> {
+    const user = await this.userService.findById(userId);
+
+    if (!user.email) {
+      this.logger.warn(`No email found for user ${userId}`);
+      return;
+    }
+
+    // Map notification type to email template
+    const templateName = this.notificationToEmailMapper.map(type);
+
+    if (!templateName) {
+      this.logger.error(`No email template found for notification type ${type}`);
+      throw new Error(`No email template mapped for notification type: ${type}`);
+    }
+
+    // Send using email template
+    const result = await this.notiEmailService.sendTemplateEmail(user.email, templateName, data);
+
+    if (!result.success) {
+      throw new Error(result.error || 'Email send failed');
+    }
+
+    this.logger.log(`Email sent to ${user.email} using template ${templateName}`);
   }
 
   /**
@@ -89,7 +179,7 @@ export class NotificationService {
    */
   private async determineTargetChannels(
     userId: string,
-    type: NotificationMessageType,
+    type: NotificationTypeValue,
     explicitChannels?: NotificationChannel[],
   ): Promise<NotificationChannel[]> {
     // Check if this notification type forces specific channels
@@ -183,13 +273,16 @@ export class NotificationService {
    */
   private async getEnabledChannels(
     userId: string,
-    type: NotificationMessageType,
+    type: NotificationTypeValue,
   ): Promise<NotificationChannel[]> {
     const channels: NotificationChannel[] = [];
 
     try {
       // Check if notification type is enabled
-      const isEnabled = await this.notificationSettingsService.isNotificationEnabled(userId, type);
+      const isEnabled = await this.notificationSettingsService.isNotificationEnabled(
+        userId,
+        type as any,
+      );
 
       if (!isEnabled) {
         return channels;
@@ -221,6 +314,8 @@ export class NotificationService {
   private async sendThroughChannels(
     notification: NotificationEntity,
     channels: NotificationChannel[],
+    type: NotificationTypeValue,
+    data: NotificationData,
   ): Promise<NotificationChannel[]> {
     const sentChannels: NotificationChannel[] = [];
 
@@ -238,7 +333,7 @@ export class NotificationService {
             break;
 
           case NotificationChannel.EMAIL:
-            await this.sendViaEmail(notification);
+            await this.sendViaEmail(notification.userId, type, data);
             sentChannels.push(NotificationChannel.EMAIL);
             break;
 
@@ -307,33 +402,6 @@ export class NotificationService {
       );
     } else {
       throw new Error(result.error || 'FCM send failed');
-    }
-  }
-
-  /**
-   * Send notification via Email
-   */
-  private async sendViaEmail(notification: NotificationEntity): Promise<void> {
-    // Get user email
-    const user = await this.userService.findById(notification.userId);
-
-    if (!user.email) {
-      this.logger.warn(`No email found for user ${notification.userId}`);
-      return;
-    }
-
-    // Send email with markdown content
-    const result = await this.notiEmailService.sendEmail({
-      to: user.email,
-      subject: notification.title,
-      html: notification.markdown || notification.body,
-      text: notification.body,
-    });
-
-    if (result.success) {
-      this.logger.log(`Notification ${notification.id} sent via Email to ${user.email}`);
-    } else {
-      throw new Error(result.error || 'Email send failed');
     }
   }
 

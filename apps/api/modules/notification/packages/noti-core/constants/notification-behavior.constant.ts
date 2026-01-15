@@ -1,17 +1,11 @@
-import { NotificationMessageType } from '../../noti-message';
 import { NotificationChannel } from '../entities/notification.entity';
+import { NotificationTypeValue } from './notification-types.constant';
 
 /**
  * Notification behavior configuration
  * Defines how each notification type should be handled
  */
 export interface NotificationBehavior {
-  /**
-   * Whether to persist this notification to database
-   * False for transient notifications like password reset, email verification
-   */
-  persistToDatabase: boolean;
-
   /**
    * Force specific channels (override user settings)
    * Used for critical notifications that must be sent via specific channels
@@ -29,95 +23,76 @@ export interface NotificationBehavior {
  * Notification behavior map for each notification type
  * This defines the core behavior of notifications in the system
  */
-export const NOTIFICATION_BEHAVIORS: Record<NotificationMessageType, NotificationBehavior> = {
+export const NOTIFICATION_BEHAVIORS: Record<string, NotificationBehavior> = {
   // Authentication & User Management
-  [NotificationMessageType.WELCOME]: {
-    persistToDatabase: true,
-    description: 'Welcome notification for new users - saved to history',
+  WELCOME: {
+    description: 'Welcome notification for new users',
   },
-  [NotificationMessageType.PASSWORD_RESET]: {
-    persistToDatabase: false,
+  PASSWORD_RESET: {
     forceChannels: [NotificationChannel.EMAIL],
-    description: 'Password reset notification - transient, email only, not saved to history',
+    description: 'Password reset - email only',
   },
-  [NotificationMessageType.ADMIN_CUSTOM]: {
-    persistToDatabase: true,
+  ADMIN_CUSTOM: {
     description: 'Custom admin notification',
   },
 
   // Order notifications
-  [NotificationMessageType.ORDER_CREATED]: {
-    persistToDatabase: true,
+  ORDER_CREATED: {
     description: 'Order creation notification',
   },
-  [NotificationMessageType.ORDER_CONFIRMED]: {
-    persistToDatabase: true,
+  ORDER_CONFIRMED: {
     description: 'Order confirmation',
   },
-  [NotificationMessageType.ORDER_PREPARING]: {
-    persistToDatabase: true,
+  ORDER_PREPARING: {
     description: 'Order preparation status',
   },
-  [NotificationMessageType.ORDER_READY]: {
-    persistToDatabase: true,
+  ORDER_READY: {
     description: 'Order ready for pickup/serving',
   },
-  [NotificationMessageType.ORDER_COMPLETED]: {
-    persistToDatabase: true,
+  ORDER_COMPLETED: {
     description: 'Order completed',
   },
-  [NotificationMessageType.ORDER_CANCELLED]: {
-    persistToDatabase: true,
+  ORDER_CANCELLED: {
     description: 'Order cancellation',
   },
 
   // Payment notifications
-  [NotificationMessageType.PAYMENT_SUCCESS]: {
-    persistToDatabase: true,
+  PAYMENT_SUCCESS: {
     description: 'Payment success confirmation',
   },
-  [NotificationMessageType.PAYMENT_FAILED]: {
-    persistToDatabase: true,
+  PAYMENT_FAILED: {
     description: 'Payment failure alert',
   },
-  [NotificationMessageType.PAYMENT_REFUNDED]: {
-    persistToDatabase: true,
+  PAYMENT_REFUNDED: {
     description: 'Payment refund notification',
   },
 
   // Promotion notifications
-  [NotificationMessageType.PROMOTION_NEW]: {
-    persistToDatabase: true,
+  PROMOTION_NEW: {
     description: 'New promotion announcement',
   },
-  [NotificationMessageType.PROMOTION_EXPIRING]: {
-    persistToDatabase: true,
+  PROMOTION_EXPIRING: {
     description: 'Promotion expiring reminder',
   },
 
   // Message notifications
-  [NotificationMessageType.MESSAGE_NEW]: {
-    persistToDatabase: true,
+  MESSAGE_NEW: {
     description: 'New message received',
   },
-  [NotificationMessageType.MESSAGE_REPLY]: {
-    persistToDatabase: true,
+  MESSAGE_REPLY: {
     description: 'Message reply received',
   },
 
   // Reminder notifications
-  [NotificationMessageType.REMINDER_BOOKING]: {
-    persistToDatabase: true,
+  REMINDER_BOOKING: {
     description: 'Booking reminder',
   },
-  [NotificationMessageType.REMINDER_FEEDBACK]: {
-    persistToDatabase: true,
+  REMINDER_FEEDBACK: {
     description: 'Feedback reminder',
   },
 
   // Newsletter
-  [NotificationMessageType.NEWSLETTER_GENERAL]: {
-    persistToDatabase: true,
+  NEWSLETTER_GENERAL: {
     description: 'General newsletter',
   },
 };
@@ -125,21 +100,14 @@ export const NOTIFICATION_BEHAVIORS: Record<NotificationMessageType, Notificatio
 /**
  * Get notification behavior for a specific type
  */
-export function getNotificationBehavior(type: NotificationMessageType): NotificationBehavior {
+export function getNotificationBehavior(type: NotificationTypeValue): NotificationBehavior {
   return NOTIFICATION_BEHAVIORS[type];
-}
-
-/**
- * Check if notification should be persisted to database
- */
-export function shouldPersistNotification(type: NotificationMessageType): boolean {
-  return NOTIFICATION_BEHAVIORS[type]?.persistToDatabase ?? true;
 }
 
 /**
  * Get forced channels for notification type (if any)
  * Returns null if should use user settings
  */
-export function getForcedChannels(type: NotificationMessageType): NotificationChannel[] | null {
+export function getForcedChannels(type: NotificationTypeValue): NotificationChannel[] | null {
   return NOTIFICATION_BEHAVIORS[type]?.forceChannels ?? null;
 }
