@@ -1,10 +1,9 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class EnsureMenuItems1777400000000 implements MigrationInterface {
-    name = 'EnsureMenuItems1777400000000'
+export class EnsureMenuItems1768465817108 implements MigrationInterface {
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        console.log('Ensuring menu items exist...');
+      console.log('Ensuring menu items exist...');
 
         const categories = [
             { name: 'Khai vị', description: 'Các món khai vị nhẹ nhàng', displayOrder: 1 },
@@ -102,12 +101,13 @@ export class EnsureMenuItems1777400000000 implements MigrationInterface {
         console.log('✅ Verified menu items.');
     }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        // We generally don't want to auto-delete in down() for an "Ensure" script 
+    public async down(_queryRunner: QueryRunner): Promise<void> {
+      // We generally don't want to auto-delete in down() for an "Ensure" script
         // as it might delete user-created data if we are not careful.
         // But for strict reversibility of this specific migration:
-        // We could delete these specific items by name. 
+        // We could delete these specific items by name.
         // For now, leaving empty to avoid accidental data loss during development toggling.
         console.log('Down migration for EnsureMenuItems is a no-op to protect data.');
     }
+
 }

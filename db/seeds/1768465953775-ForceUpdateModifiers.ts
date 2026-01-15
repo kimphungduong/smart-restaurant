@@ -1,10 +1,9 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class ForceUpdateModifiers1777700000000 implements MigrationInterface {
-    name = 'ForceUpdateModifiers1777700000000'
+export class ForceUpdateModifiers1768465953775 implements MigrationInterface {
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        // ALWAYS Clear old data first
+      // ALWAYS Clear old data first
         console.log('Clearing old modifier data...');
         await queryRunner.query(`DELETE FROM menu_item_modifier_groups`);
         await queryRunner.query(`DELETE FROM modifier_options`);
@@ -22,7 +21,7 @@ export class ForceUpdateModifiers1777700000000 implements MigrationInterface {
         const sizeGroupId = sizeResult[0].id;
 
         await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES 
+            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES
              ($1, 'Size S (Nhỏ)', 0, 'percentage', 1, 'active'),
              ($1, 'Size M (Vừa)', 10, 'percentage', 2, 'active'),
              ($1, 'Size L (Lớn)', 20, 'percentage', 3, 'active')`,
@@ -39,7 +38,7 @@ export class ForceUpdateModifiers1777700000000 implements MigrationInterface {
         const foodToppingGroupId = foodToppingResult[0].id;
 
         await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES 
+            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES
              ($1, 'Thêm thịt', 20000, 'fixed', 1, 'active'),
              ($1, 'Thêm trứng', 5000, 'fixed', 2, 'active'),
              ($1, 'Thêm bún/mì/cơm', 5000, 'fixed', 3, 'active')`,
@@ -56,7 +55,7 @@ export class ForceUpdateModifiers1777700000000 implements MigrationInterface {
         const drinkToppingGroupId = drinkToppingResult[0].id;
 
         await queryRunner.query(
-            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES 
+            `INSERT INTO modifier_options (group_id, name, price_adjustment, price_adjustment_type, display_order, status) VALUES
              ($1, 'Trân châu đen', 10000, 'fixed', 1, 'active'),
              ($1, 'Trân châu trắng', 10000, 'fixed', 2, 'active'),
              ($1, 'Thạch dừa', 8000, 'fixed', 3, 'active'),
@@ -66,20 +65,20 @@ export class ForceUpdateModifiers1777700000000 implements MigrationInterface {
         );
 
         console.log('✅ Seeded modifier groups successfully!');
-        
+
         // === Link modifier groups to menu items ===
         console.log('Linking modifier groups to menu items...');
 
         // Get all menu items
         const menuItems = await queryRunner.query(`SELECT id, name FROM menu_items WHERE is_deleted = false`);
-        
+
         if (menuItems.length > 0) {
             // No need to delete again, we did it at start
 
             // Link all items to Size and Protein modifiers (common for most dishes)
             for (const item of menuItems) {
                 const itemName = item.name.toLowerCase();
-                
+
                 // All items get Size modifier
                 await queryRunner.query(
                     `INSERT INTO menu_item_modifier_groups (menu_item_id, group_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
@@ -87,7 +86,7 @@ export class ForceUpdateModifiers1777700000000 implements MigrationInterface {
                 );
 
                 // Food items get Food Topping
-                const isDrink = itemName.includes('trà') || itemName.includes('cà phê') || 
+                const isDrink = itemName.includes('trà') || itemName.includes('cà phê') ||
                                itemName.includes('nước') || itemName.includes('sinh tố') ||
                                itemName.includes('soda') || itemName.includes('coffee');
 
@@ -114,4 +113,5 @@ export class ForceUpdateModifiers1777700000000 implements MigrationInterface {
         await queryRunner.query(`DELETE FROM modifier_groups`);
         console.log('Removed all modifier data');
     }
+
 }

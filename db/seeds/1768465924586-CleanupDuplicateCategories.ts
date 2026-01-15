@@ -1,15 +1,14 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CleanupDuplicateCategories1777600000000 implements MigrationInterface {
-    name = 'CleanupDuplicateCategories1777600000000'
+export class CleanupDuplicateCategories1768465924586 implements MigrationInterface {
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        console.log('Cleaning up duplicate categories...');
+       console.log('Cleaning up duplicate categories...');
 
         // IDs of categories to delete (Legacy/Duplicate ones that are causing confusion)
         // These are the ones observed in debug_final.json that have casing differences or are duplicates of the seeded ones.
         // Keeping the "seeded" ones (IDs starting with 521d, 4d74, 7a8a, b47d, 1439 - from EnsureMenuItems seed logic or observed as correct targets)
-        
+
         // Target IDs to remove:
         // "Khai Vị" (ec27ccbf-0664-4845-b60b-7a5f603a4437) -> Duplicate of "Khai vị" (521d...)
         // "Món Chính" (a3f49398-7e3e-41c7-b4a2-3a4e52d47783) -> Duplicate of "Món chính" (4d74...)
@@ -27,7 +26,7 @@ export class CleanupDuplicateCategories1777600000000 implements MigrationInterfa
             '02b00512-8b6a-4aac-b49f-b72a5d034b8b', // Món gỏi Việt Nam (Inactive)
         ];
 
-        // Before deleting, we should re-assign items from these categories to the "correct" ones if possible, 
+        // Before deleting, we should re-assign items from these categories to the "correct" ones if possible,
         // to preserve any admin-added data.
         // Mapping: Old ID -> New ID
         const remapping = {
@@ -56,11 +55,11 @@ export class CleanupDuplicateCategories1777600000000 implements MigrationInterfa
                  console.warn(`Skipping deletion of category ${id} because it still has ${items[0].count} items.`);
              }
         }
-        
+
         console.log(`✅ Cleanup complete.`);
     }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        // No-op
+    public async down(_queryRunner: QueryRunner): Promise<void> {
     }
+
 }
