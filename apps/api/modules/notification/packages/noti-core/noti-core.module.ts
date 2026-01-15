@@ -10,7 +10,7 @@ import { NotiSseModule } from '../noti-sse/noti-sse.module';
 import { NotificationController } from './controllers';
 import { NotificationEntity } from './entities';
 import { NotificationToEmailMapper, NotificationToMessageMapper } from './mappers';
-import { NotificationService } from './services';
+import { NotificationQueryService, NotificationSenderService } from './services';
 
 @Module({
   imports: [
@@ -23,7 +23,12 @@ import { NotificationService } from './services';
     UserModule,
   ],
   controllers: [NotificationController],
-  providers: [NotificationService, NotificationToEmailMapper, NotificationToMessageMapper],
-  exports: [NotificationService],
+  providers: [
+    NotificationSenderService,
+    NotificationQueryService,
+    NotificationToEmailMapper,
+    NotificationToMessageMapper,
+  ],
+  exports: [NotificationSenderService, NotificationQueryService],
 })
 export class NotiCoreModule {}

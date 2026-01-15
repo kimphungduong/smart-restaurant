@@ -16,14 +16,18 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { NotificationListQueryDto, NotificationResponseDto, SendNotificationDto } from '../dtos';
-import { NotificationService } from '../services/notification.service';
+import { NotificationQueryService } from '../services/notification-query.service';
+import { NotificationSenderService } from '../services/notification-sender.service';
 
 @ApiTags('Notifications')
 @Controller({ path: '/api/notifications', version: '1' })
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class NotificationController {
-  constructor(private readonly notificationService: NotificationService) {}
+  constructor(
+    private readonly notificationSenderService: NotificationSenderService,
+    private readonly notificationQueryService: NotificationQueryService,
+  ) {}
 
   @Post('send')
   @ApiOperation({
@@ -36,7 +40,7 @@ export class NotificationController {
     type: ApiResponseDto(NotificationResponseDto),
   })
   async send(@Body() dto: SendNotificationDto) {
-    const notification = await this.notificationService.send({
+    const notification = await this.notificationSenderService.send({
       userId: dto.userId,
       type: dto.type,
       data: dto.data,
@@ -60,7 +64,7 @@ export class NotificationController {
     description: 'Notifications retrieved successfully',
   })
   async list(@UserSession() userSession: TokenPayload, @Query() query: NotificationListQueryDto) {
-    const { items, total } = await this.notificationService.list(userSession.sub, {
+    const { items, total } = await this.notificationQueryService.list(userSession.sub, {
       page: query.page,
       limit: query.limit,
       isRead: query.isRead,
@@ -87,7 +91,7 @@ export class NotificationController {
     description: 'Unread count retrieved successfully',
   })
   async getUnreadCount(@UserSession() userSession: TokenPayload) {
-    const count = await this.notificationService.getUnreadCount(userSession.sub);
+    const count = await this.notificationQueryService.getUnreadCount(userSession.sub);
 
     return ResponseBuilder.createResponse({
       data: { count },
@@ -105,7 +109,10 @@ export class NotificationController {
     type: ApiResponseDto(NotificationResponseDto),
   })
   async markAsRead(@UserSession() userSession: TokenPayload, @Param('id') notificationId: string) {
-    const notification = await this.notificationService.markAsRead(userSession.sub, notificationId);
+    const notification = await this.notificationQueryService.markAsRead(
+      userSession.sub,
+      notificationId,
+    );
 
     return ResponseBuilder.createResponse({
       data: plainToInstance(NotificationResponseDto, notification, {
@@ -124,7 +131,7 @@ export class NotificationController {
     description: 'All notifications marked as read',
   })
   async markAllAsRead(@UserSession() userSession: TokenPayload) {
-    await this.notificationService.markAllAsRead(userSession.sub);
+    await this.notificationQueryService.markAllAsRead(userSession.sub);
 
     return ResponseBuilder.createResponse({
       message: 'All notifications marked as read',
@@ -142,7 +149,7 @@ export class NotificationController {
     description: 'Notification deleted successfully',
   })
   async delete(@UserSession() userSession: TokenPayload, @Param('id') notificationId: string) {
-    await this.notificationService.delete(userSession.sub, notificationId);
+    await this.notificationQueryService.delete(userSession.sub, notificationId);
 
     return ResponseBuilder.createResponse({
       message: 'Notification deleted successfully',
@@ -160,7 +167,7 @@ export class NotificationController {
     description: 'All notifications deleted successfully',
   })
   async deleteAll(@UserSession() userSession: TokenPayload) {
-    await this.notificationService.deleteAll(userSession.sub);
+    await this.notificationQueryService.deleteAll(userSession.sub);
 
     return ResponseBuilder.createResponse({
       message: 'All notifications deleted successfully',
