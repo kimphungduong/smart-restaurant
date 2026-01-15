@@ -16,6 +16,7 @@ export const paths = {
     register: '/customer/auth/register',
     googleCallback: '/customer/auth/google/callback',
     otp: '/customer/auth/otp',
+    forgotPassword: '/customer/auth/forgot-password',
   },
   menu: '/customer/menu',
   account: {
@@ -85,6 +86,10 @@ export const Routes = {
         {
           path: paths.auth.otp,
           element: LazyPage(() => import('./auth/pages/otp')),
+        },
+        {
+          path: paths.auth.forgotPassword,
+          element: LazyPage(() => import('./auth/pages/forgot-password')),
         },
       ],
     },
