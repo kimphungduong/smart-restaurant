@@ -24,6 +24,9 @@ module.exports = {
       clientSecret: 'your-google-client-secret',
       callbackUrl: 'http://localhost:3000/api/auth/google/callback',
     },
+    emailVerification: {
+      otpExpirationMinutes: 15, // OTP code expires in 15 minutes
+    },
   },
 
   payment: {

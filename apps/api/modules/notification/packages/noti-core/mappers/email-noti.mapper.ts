@@ -24,6 +24,8 @@ export class NotificationToEmailMapper extends Mapper<
         return EMAIL_TEMPLATES.ORDER_CONFIRMATION;
       case NOTIFICATION_TYPE.PAYMENT_SUCCESS:
         return EMAIL_TEMPLATES.PAYMENT_RECEIPT;
+      case NOTIFICATION_TYPE.EMAIL_VERIFICATION:
+        return EMAIL_TEMPLATES.EMAIL_VERIFICATION;
       default:
         return null;
     }

@@ -36,6 +36,8 @@ export const NOTIFICATION_TYPE = {
 
   // Newsletter
   NEWSLETTER_GENERAL: 'NEWSLETTER_GENERAL',
+
+  EMAIL_VERIFICATION: 'EMAIL_VERIFICATION',
 } as const;
 
 export type NotificationTypeValue = (typeof NOTIFICATION_TYPE)[keyof typeof NOTIFICATION_TYPE];

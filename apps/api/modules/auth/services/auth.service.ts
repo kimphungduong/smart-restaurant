@@ -11,6 +11,7 @@ import { RefreshTokenDto } from '../dtos/refresh-token.dto';
 import { RegisterRequestDto } from '../dtos/register-request.dto';
 import { RefreshTokenEntity } from '../entities/refresh-token.entity';
 import { UserRoleToTokenRoleMapper } from '../mapper/token-role.mapper';
+import { EmailVerificationService } from './email-verification.service';
 import { TokenService } from './token.service';
 
 @Injectable()
@@ -21,6 +22,7 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly mapper: UserRoleToTokenRoleMapper,
     private readonly userService: UserService,
+    private readonly emailVerificationService: EmailVerificationService,
   ) {}
 
   async login(user: { id: string; role: UserRole }): Promise<LoginResponseDto> {
@@ -92,7 +94,11 @@ export class AuthService {
       fullName: dto.fullName,
       role: UserRole.BASIC,
       password: dto.password ? PasswordHash.hashPassword(dto.password) : undefined,
+      emailVerified: false,
     });
-    await this.userService.create(userData);
+    const createdUser = await this.userService.create(userData);
+
+    // Send verification email
+    await this.emailVerificationService.sendVerificationEmail(createdUser.id);
   }
 }

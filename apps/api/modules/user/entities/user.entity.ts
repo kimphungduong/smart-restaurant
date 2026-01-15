@@ -39,4 +39,13 @@ export class UserEntity extends BaseEntity {
 
   @Column({ type: 'json', nullable: true })
   preferences?: UserPreferences;
+
+  @Column({ default: false })
+  emailVerified: boolean;
+
+  @Column({ nullable: true, length: 6 })
+  emailVerificationOtp?: string;
+
+  @Column({ nullable: true })
+  emailVerificationOtpExpiresAt?: Date;
 }

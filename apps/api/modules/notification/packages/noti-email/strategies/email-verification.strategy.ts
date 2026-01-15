@@ -5,8 +5,9 @@ import { BaseEmailStrategy } from './base-email.strategy';
 
 export interface EmailVerificationData {
   email: string;
-  verificationToken: string;
-  verificationUrl?: string;
+  otpCode: string;
+  userName?: string;
+  expirationMinutes?: number;
   [key: string]: any;
 }
 
@@ -22,16 +23,15 @@ export class EmailVerificationStrategy extends BaseEmailStrategy<EmailVerificati
     };
   }
   getSubject(_data: EmailVerificationData): string {
-    return 'Verify Your Email - Smart Restaurant';
+    return 'Email Verification - Smart Restaurant';
   }
 
   prepareData(data: EmailVerificationData): Record<string, any> {
     return {
       email: data.email,
-      verificationToken: data.verificationToken,
-      verificationUrl:
-        data.verificationUrl ||
-        `${process.env.FRONTEND_URL}/verify-email?token=${data.verificationToken}`,
+      otpCode: data.otpCode,
+      userName: data.userName || 'User',
+      expirationMinutes: data.expirationMinutes || 15,
       ...data,
     };
   }

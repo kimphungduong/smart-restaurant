@@ -49,14 +49,21 @@
       <h2>Xin chào {{userName}}!</h2>
       <p>Cảm ơn bạn đã đăng ký tài khoản tại Smart Restaurant.</p>
 
-      <p>Để hoàn tất quá trình đăng ký, vui lòng xác thực địa chỉ email của bạn bằng cách nhấp vào
-        nút bên dưới:</p>
-      <div style='text-align: center;'>
-        <a href='{{verificationLink}}' class='button'>Xác thực email</a>
+      <p>Để hoàn tất quá trình đăng ký, vui lòng nhập mã OTP dưới đây để xác thực email của bạn:</p>
+
+      <div style='text-align: center; margin: 30px 0;'>
+        <div
+          style='background-color: #f4f4f4; padding: 20px; border-radius: 10px; display: inline-block;'
+        >
+          <h1
+            style='color: #333; font-size: 36px; letter-spacing: 8px; margin: 0; font-family: "Courier New", monospace;'
+          >{{otpCode}}</h1>
+        </div>
       </div>
 
-      <p>Nếu nút trên không hoạt động, vui lòng copy và paste link sau vào trình duyệt:</p>
-      <p style='word-break: break-all; color: #666;'>{{verificationLink}}</p>
+      <p style='text-align: center; color: #ff6b6b; font-weight: bold;'>Mã này sẽ hết hạn sau
+        {{expirationMinutes}}
+        phút.</p>
 
       <p>Sau khi xác thực thành công, bạn có thể đăng nhập và sử dụng đầy đủ các tính năng của Smart
         Restaurant.</p>

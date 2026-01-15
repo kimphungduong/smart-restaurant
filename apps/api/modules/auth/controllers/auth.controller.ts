@@ -7,12 +7,18 @@ import { LoginRequestDto } from '../dtos/login-request.dto';
 import { LoginResponseDto } from '../dtos/login-response.dto';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto';
 import { RegisterRequestDto } from '../dtos/register-request.dto';
+import { ResendVerificationDto } from '../dtos/resend-verification.dto';
+import { VerifyEmailDto } from '../dtos/verify-email.dto';
 import { JwtAuthGuard } from '../guards';
 import { AuthService } from '../services/auth.service';
+import { EmailVerificationService } from '../services/email-verification.service';
 
 @Controller('api/auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly emailVerificationService: EmailVerificationService,
+  ) {}
 
   @UseGuards(AuthGuard('local'))
   @Post('login')
@@ -31,14 +37,45 @@ export class AuthController {
   @Post('register')
   @ApiOperation({
     summary: 'User registration',
-    description: 'Register new user and return access/refresh tokens',
+    description: 'Register new user and send verification email',
   })
   @ApiBody({ type: RegisterRequestDto })
   @ApiOkResponse({ type: ApiResponseDto(LoginResponseDto) })
   async register(@Body() registerDto: RegisterRequestDto) {
-    const loginResponse = await this.authService.register(registerDto);
+    await this.authService.register(registerDto);
 
-    return ResponseBuilder.createResponse({ data: loginResponse });
+    return ResponseBuilder.createResponse({
+      message: 'Registration successful. Please check your email to verify your account.',
+      data: null,
+    });
+  }
+
+  @Post('verify-email')
+  @ApiOperation({
+    summary: 'Verify email',
+    description: 'Verify user email with OTP code',
+  })
+  @ApiBody({ type: VerifyEmailDto })
+  async verifyEmail(@Body() verifyDto: VerifyEmailDto) {
+    await this.emailVerificationService.verifyEmail(verifyDto.email, verifyDto.otpCode);
+    return ResponseBuilder.createResponse({
+      message: 'Email verified successfully. You can now login.',
+      data: null,
+    });
+  }
+
+  @Post('resend-verification')
+  @ApiOperation({
+    summary: 'Resend verification email',
+    description: 'Resend verification email to user',
+  })
+  @ApiBody({ type: ResendVerificationDto })
+  async resendVerification(@Body() resendDto: ResendVerificationDto) {
+    await this.emailVerificationService.resendVerificationEmail(resendDto.email);
+    return ResponseBuilder.createResponse({
+      message: 'Verification email sent successfully.',
+      data: null,
+    });
   }
 
   @Post('refresh')

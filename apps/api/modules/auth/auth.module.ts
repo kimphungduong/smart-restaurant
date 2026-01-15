@@ -2,6 +2,8 @@ import { DynamicModule, Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { NotiCoreModule } from '../notification/packages/noti-core';
+import { UserEntity } from '../user/entities/user.entity';
 import { UserModule } from '../user/user.module';
 import { AuthController } from './controllers/auth.controller';
 import { OpenIdController } from './controllers/openid.controller';
@@ -10,6 +12,7 @@ import { RefreshTokenEntity } from './entities/refresh-token.entity';
 import { JwtAuthGuard, TokenRoleGuard } from './guards';
 import { UserRoleToTokenRoleMapper } from './mapper/token-role.mapper';
 import { AuthService } from './services/auth.service';
+import { EmailVerificationService } from './services/email-verification.service';
 import { OpenIdService } from './services/openid.service';
 import { TokenService } from './services/token.service';
 import { GoogleStrategy, LocalStrategy } from './strategies';
@@ -25,16 +28,18 @@ export class AuthModule {
     return {
       module: AuthModule,
       imports: [
-        TypeOrmModule.forFeature([RefreshTokenEntity, OAuthTempCodeEntity]),
+        TypeOrmModule.forFeature([RefreshTokenEntity, OAuthTempCodeEntity, UserEntity]),
         JwtModule.register({
           secret: options.jwtSecret,
           signOptions: { expiresIn: options.jwtExpiresIn || 3600 },
         }),
         UserModule,
+        NotiCoreModule,
       ],
       controllers: [AuthController, OpenIdController],
       providers: [
         AuthService,
+        EmailVerificationService,
         OpenIdService,
         TokenService,
         UserRoleToTokenRoleMapper,

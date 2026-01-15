@@ -95,6 +95,11 @@ export const NOTIFICATION_BEHAVIORS: Record<string, NotificationBehavior> = {
   NEWSLETTER_GENERAL: {
     description: 'General newsletter',
   },
+
+  EMAIL_VERIFICATION: {
+    forceChannels: [NotificationChannel.EMAIL],
+    description: 'Email verification - email only',
+  },
 };
 
 /**

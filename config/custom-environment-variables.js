@@ -28,6 +28,9 @@ module.exports = {
       clientSecret: 'AUTH_GOOGLE_CLIENT_SECRET',
       callbackUrl: 'AUTH_GOOGLE_CALLBACK_URL',
     },
+    emailVerification: {
+      otpExpirationMinutes: number('AUTH_EMAIL_VERIFICATION_OTP_EXPIRATION_MINUTES'),
+    },
   },
   payment: {
     momo: {

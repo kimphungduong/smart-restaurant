@@ -39,6 +39,7 @@ export class OpenIdService {
         fullName: profile.fullName,
         role: UserRole.BASIC,
         password: undefined, // No password for OAuth users
+        emailVerified: true, // OAuth users are pre-verified by provider
       });
       user = await this.userService.create(userData);
     }
