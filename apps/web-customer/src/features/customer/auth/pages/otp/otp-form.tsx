@@ -2,58 +2,60 @@ import { useEffect, useState } from 'react';
 import { SubmitButton } from '@/components/buttons';
 import { Button } from '@/components/ui/button';
 import { InputOTP } from '@/components/ui/input-otp';
+import { useAuth, useResendVerification, useVerifyEmail } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 interface OtpFormProps extends Omit<React.ComponentProps<'div'>, 'children'> {
+  email: string;
   onSuccess?: () => void;
 }
 
-export function OtpForm({ onSuccess, className, ...props }: OtpFormProps) {
+export function OtpForm({ email, onSuccess, className, ...props }: OtpFormProps) {
+  const { setIsAuthenticated } = useAuth();
+  const { mutate: verifyEmail, isPending: isVerifying } = useVerifyEmail();
+  const { mutate: resendVerification, isPending: isResending } = useResendVerification();
   const [otp, setOtp] = useState('');
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [isResending, setIsResending] = useState(false);
   const [countdown, setCountdown] = useState(60);
-  const [canResend, setCanResend] = useState(false);
+
+  const canResend = countdown === 0;
 
   useEffect(() => {
     if (countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
       return () => clearTimeout(timer);
-    } else {
-      setCanResend(true);
     }
   }, [countdown]);
 
   const handleVerify = async () => {
     if (otp.length !== 6) return;
 
-    setIsVerifying(true);
-    try {
-      // TODO: Call API to verify OTP
-      console.log('Verifying OTP:', otp);
-      onSuccess?.();
-    } catch (error) {
-      console.error('OTP verification failed:', error);
-    } finally {
-      setIsVerifying(false);
-    }
+    verifyEmail(
+      { variables: { email, otpCode: otp } },
+      {
+        onSuccess: async () => {
+          // Clear OTP session from sessionStorage
+          sessionStorage.removeItem('otp_email');
+          sessionStorage.removeItem('otp_timestamp');
+
+          setIsAuthenticated(true);
+          onSuccess?.();
+        },
+      }
+    );
   };
 
-  const handleResend = async () => {
+  const handleResend = () => {
     if (!canResend) return;
 
-    setIsResending(true);
-    try {
-      // TODO: Call API to resend OTP
-      console.log('Resending OTP');
-      setOtp('');
-      setCountdown(60);
-      setCanResend(false);
-    } catch (error) {
-      console.error('Resend OTP failed:', error);
-    } finally {
-      setIsResending(false);
-    }
+    resendVerification(
+      { variables: { email } },
+      {
+        onSuccess: () => {
+          setOtp('');
+          setCountdown(60);
+        },
+      }
+    );
   };
 
   return (

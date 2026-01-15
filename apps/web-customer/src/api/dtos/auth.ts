@@ -43,10 +43,28 @@ export const ExchangeOAuthCodeRequestSchema = z.object({
   code: z.string(),
 });
 
+export const VerifyEmailRequestSchema = z.object({
+  email: z.string().email(),
+  otpCode: z.string().length(6),
+});
+
+export const ResendVerificationRequestSchema = z.object({
+  email: z.string().email(),
+});
+
+export const RegisterResponseSchema = BaseResponseSchema(
+  z.object({
+    message: z.string(),
+  })
+);
+
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 export type RefreshTokenRequest = z.infer<typeof RefreshTokenRequestSchema>;
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
+export type RegisterResponse = z.infer<typeof RegisterResponseSchema>;
 export type TokenRole = z.infer<typeof TokenRoleSchema>;
 export type UserRole = z.infer<typeof UserRoleSchema>;
 export type ExchangeOAuthCodeRequest = z.infer<typeof ExchangeOAuthCodeRequestSchema>;
+export type VerifyEmailRequest = z.infer<typeof VerifyEmailRequestSchema>;
+export type ResendVerificationRequest = z.infer<typeof ResendVerificationRequestSchema>;

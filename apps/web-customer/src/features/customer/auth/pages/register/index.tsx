@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { SubmitButton } from '@/components/buttons';
 import { FormProvider, PasswordInput, TextInput } from '@/components/forms';
 import { app } from '@/config';
 import { paths } from '@/features/customer';
-import { useAuth, useRegister } from '@/hooks';
+import { useRegister } from '@/hooks';
 
 const RegisterFormSchema = z
   .object({
@@ -24,7 +24,7 @@ const RegisterFormSchema = z
 type RegisterFormValues = z.infer<typeof RegisterFormSchema>;
 
 export default function CustomerRegisterPage() {
-  const { setIsAuthenticated, refreshUser } = useAuth();
+  const navigate = useNavigate();
   const { mutate: register, isPending } = useRegister();
 
   const form = useForm<RegisterFormValues>({
@@ -49,8 +49,12 @@ export default function CustomerRegisterPage() {
     register(
       { variables },
       {
-        onSuccess: async () => {
-          await refreshUser();
+        onSuccess: () => {
+          // Store email in sessionStorage for OTP verification
+          sessionStorage.setItem('otp_email', data.email);
+          sessionStorage.setItem('otp_timestamp', Date.now().toString());
+          // Redirect to OTP page
+          navigate(paths.auth.otp, { replace: true });
         },
       }
     );

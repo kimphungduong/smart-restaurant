@@ -7,6 +7,9 @@ import {
   LoginResponseSchema,
   RefreshTokenRequestSchema,
   RegisterRequestSchema,
+  RegisterResponseSchema,
+  ResendVerificationRequestSchema,
+  VerifyEmailRequestSchema,
 } from '@/api/dtos';
 import { createPostMutationHook } from '@/api/helpers';
 
@@ -29,12 +32,10 @@ export const useLogin = createPostMutationHook({
 export const useRegister = createPostMutationHook({
   endpoint: '/auth/register',
   bodySchema: RegisterRequestSchema,
-  responseSchema: LoginResponseSchema,
+  responseSchema: RegisterResponseSchema,
   rMutationParams: {
     onSuccess: (res) => {
-      setClientAccessToken(res.data.access_token);
-      setClientRefreshToken(res.data.refresh_token);
-      toast.success('Registration successful');
+      toast.success(res.data.message || 'Please check your email to verify your account');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -99,6 +100,36 @@ export const useExchangeOAuthCode = createPostMutationHook({
     },
     onError: (error) => {
       toast.error(error.message || 'Google login failed');
+    },
+  },
+});
+
+export const useVerifyEmail = createPostMutationHook({
+  endpoint: '/auth/verify-email',
+  bodySchema: VerifyEmailRequestSchema,
+  responseSchema: LoginResponseSchema,
+  rMutationParams: {
+    onSuccess: (res) => {
+      setClientAccessToken(res.data.access_token);
+      setClientRefreshToken(res.data.refresh_token);
+      toast.success('Email verified successfully');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Invalid or expired OTP code');
+    },
+  },
+});
+
+export const useResendVerification = createPostMutationHook({
+  endpoint: '/auth/resend-verification',
+  bodySchema: ResendVerificationRequestSchema,
+  responseSchema: RegisterResponseSchema,
+  rMutationParams: {
+    onSuccess: (res) => {
+      toast.success(res.data.message || 'Verification code sent to your email');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to resend verification code');
     },
   },
 });

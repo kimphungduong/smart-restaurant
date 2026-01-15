@@ -3,6 +3,9 @@ import { Page } from '@/components/page';
 import { OtpForm } from './otp-form';
 
 export default function OtpPage() {
+  // Email is guaranteed to exist in sessionStorage by OtpGuard
+  const email = sessionStorage.getItem('otp_email')!;
+
   return (
     <Page title="Verify Email">
       <div className="flex min-h-[calc(100vh-200px)] flex-col items-center justify-center px-4">
@@ -18,12 +21,13 @@ export default function OtpPage() {
           <div className="space-y-3 text-center">
             <h1 className="text-3xl font-bold tracking-tight">Check Your Email</h1>
             <p className="text-base text-muted-foreground">
-              We&apos;ve sent a 6-digit verification code to your email address.
+              We&apos;ve sent a 6-digit verification code to{' '}
+              <span className="font-semibold text-foreground">{email}</span>
             </p>
           </div>
 
           {/* OTP Form */}
-          <OtpForm />
+          <OtpForm email={email} />
 
           {/* Helper Text */}
           <p className="text-center text-sm text-muted-foreground">

@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { AuthGuard } from '@/guards/auth-guard';
 import { GuestGuard } from '@/guards/guest-guard';
+import { OtpGuard } from '@/guards/otp-guard';
 import { NullLayout } from '@/layouts/null-layout';
 import { LazyPage } from '@/routes/lazy-page';
 import { AuthLayout } from './auth/layout/auth-layout';
@@ -85,7 +86,7 @@ export const Routes = {
         },
         {
           path: paths.auth.otp,
-          element: LazyPage(() => import('./auth/pages/otp')),
+          element: <OtpGuard>{LazyPage(() => import('./auth/pages/otp'))}</OtpGuard>,
         },
         {
           path: paths.auth.forgotPassword,
@@ -149,6 +150,10 @@ export const Routes = {
     {
       path: paths.order.rating,
       element: <AuthGuard>{LazyPage(() => import('./order/pages/rating'))}</AuthGuard>,
+    },
+    {
+      path: '*',
+      element: LazyPage(() => import('./404')),
     },
   ],
 };
