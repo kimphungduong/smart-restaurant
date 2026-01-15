@@ -61,7 +61,7 @@ export default function CustomerLoginPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-          <h1 className="mb-1 text-3xl font-bold drop-shadow-lg sm:text-4xl">Xin chào! 👋</h1>
+          <h1 className="mb-1 text-3xl font-bold drop-shadow-lg sm:text-4xl">Xin chào!</h1>
           <p className="text-sm drop-shadow-md sm:text-base">
             Chào mừng bạn quay trở lại. Đăng nhập để tiếp tục trải nghiệm.
           </p>

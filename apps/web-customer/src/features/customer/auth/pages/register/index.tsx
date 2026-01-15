@@ -127,9 +127,9 @@ export default function CustomerRegisterPage() {
 
           <SubmitButton
             isLoading={isPending}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 py-3.5 text-base font-bold text-white shadow-lg shadow-orange-500/30 transition-all hover:from-orange-600 hover:to-orange-700 hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98]"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 py-6 text-base font-bold text-white shadow-lg shadow-orange-500/30 transition-all hover:from-orange-600 hover:to-orange-700 hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98]"
           >
-            <span className="material-symbols-outlined">person_add</span>
+            <span className="material-symbols-outlined mr-2">person_add</span>
             <span>Đăng ký</span>
           </SubmitButton>
         </FormProvider>
