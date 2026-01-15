@@ -1,6 +1,6 @@
 import { Repository } from 'typeorm';
 
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { NotificationSettingsService } from '../../../../user-settings/services/notification-settings.service';
@@ -31,13 +31,9 @@ export class NotificationSenderService {
     private readonly notificationRepository: Repository<NotificationEntity>,
     private readonly notiMessageService: NotiMessageService,
     private readonly notificationSettingsService: NotificationSettingsService,
-    @Inject(NotiSseService)
     private readonly notiSseService: NotiSseService,
-    @Inject(NotiFcmService)
     private readonly notiFcmService: NotiFcmService,
-    @Inject(NotiEmailService)
     private readonly notiEmailService: NotiEmailService,
-    @Inject(UserService)
     private readonly userService: UserService,
     private readonly notificationToEmailMapper: NotificationToEmailMapper,
     private readonly notificationToMessageMapper: NotificationToMessageMapper,
