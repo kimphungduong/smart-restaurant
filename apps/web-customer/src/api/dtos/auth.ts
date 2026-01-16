@@ -54,7 +54,7 @@ export const ResendVerificationRequestSchema = z.object({
 
 export const RegisterResponseSchema = BaseResponseSchema(
   z.object({
-    message: z.string(),
+    data: z.null(),
   })
 );
 

@@ -19,9 +19,9 @@ interface EnhancedMutationParams<
   TVariables = void,
   TContext = unknown,
 > extends Omit<
-    UseMutationOptions<TData, TError, TVariables, TContext>,
-    'mutationFn' | 'onSuccess' | 'onError' | 'onSettled'
-  > {
+  UseMutationOptions<TData, TError, TVariables, TContext>,
+  'mutationFn' | 'onSuccess' | 'onError' | 'onSettled'
+> {
   onSuccess?: (
     data: TData,
     variables: TVariables,

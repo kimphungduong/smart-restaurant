@@ -137,7 +137,7 @@ export const Routes = {
     },
     {
       path: paths.order.tracking,
-      element: <AuthGuard>{LazyPage(() => import('./order/pages/tracking'))}</AuthGuard>,
+      element: LazyPage(() => import('./order/pages/tracking')),
     },
     {
       path: paths.order.checkout,

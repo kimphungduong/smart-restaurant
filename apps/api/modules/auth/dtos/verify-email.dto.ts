@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
@@ -9,6 +10,7 @@ export class VerifyEmailDto {
   })
   @IsNotEmpty()
   @IsEmail()
+  @Expose()
   email: string;
 
   @ApiProperty({
@@ -18,5 +20,6 @@ export class VerifyEmailDto {
   @IsNotEmpty()
   @IsString()
   @Length(6, 6)
+  @Expose()
   otpCode: string;
 }

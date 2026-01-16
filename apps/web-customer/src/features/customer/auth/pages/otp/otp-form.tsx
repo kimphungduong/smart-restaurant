@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { SubmitButton } from '@/components/buttons';
 import { Button } from '@/components/ui/button';
 import { InputOTP } from '@/components/ui/input-otp';
-import { useAuth, useResendVerification, useVerifyEmail } from '@/hooks';
+import { paths } from '@/features/customer';
+import { useResendVerification, useVerifyEmail } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 interface OtpFormProps extends Omit<React.ComponentProps<'div'>, 'children'> {
@@ -11,7 +13,7 @@ interface OtpFormProps extends Omit<React.ComponentProps<'div'>, 'children'> {
 }
 
 export function OtpForm({ email, onSuccess, className, ...props }: OtpFormProps) {
-  const { setIsAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const { mutate: verifyEmail, isPending: isVerifying } = useVerifyEmail();
   const { mutate: resendVerification, isPending: isResending } = useResendVerification();
   const [otp, setOtp] = useState('');
@@ -37,7 +39,8 @@ export function OtpForm({ email, onSuccess, className, ...props }: OtpFormProps)
           sessionStorage.removeItem('otp_email');
           sessionStorage.removeItem('otp_timestamp');
 
-          setIsAuthenticated(true);
+          navigate(paths.auth.login);
+
           onSuccess?.();
         },
       }

@@ -32,10 +32,10 @@ export const useLogin = createPostMutationHook({
 export const useRegister = createPostMutationHook({
   endpoint: '/auth/register',
   bodySchema: RegisterRequestSchema,
-  responseSchema: RegisterResponseSchema,
+  responseSchema: z.any(),
   rMutationParams: {
-    onSuccess: (res) => {
-      toast.success(res.data.message || 'Please check your email to verify your account');
+    onSuccess: () => {
+      toast.success('Please check your email to verify your account');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -107,11 +107,9 @@ export const useExchangeOAuthCode = createPostMutationHook({
 export const useVerifyEmail = createPostMutationHook({
   endpoint: '/auth/verify-email',
   bodySchema: VerifyEmailRequestSchema,
-  responseSchema: LoginResponseSchema,
+  responseSchema: z.any(),
   rMutationParams: {
-    onSuccess: (res) => {
-      setClientAccessToken(res.data.access_token);
-      setClientRefreshToken(res.data.refresh_token);
+    onSuccess: () => {
       toast.success('Email verified successfully');
     },
     onError: (error) => {
@@ -125,8 +123,8 @@ export const useResendVerification = createPostMutationHook({
   bodySchema: ResendVerificationRequestSchema,
   responseSchema: RegisterResponseSchema,
   rMutationParams: {
-    onSuccess: (res) => {
-      toast.success(res.data.message || 'Verification code sent to your email');
+    onSuccess: () => {
+      toast.success('Verification code sent to your email');
     },
     onError: (error) => {
       toast.error(error.message || 'Failed to resend verification code');
