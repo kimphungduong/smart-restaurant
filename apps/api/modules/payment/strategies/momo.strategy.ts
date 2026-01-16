@@ -61,7 +61,7 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
 
       const transactionId = this.generateTransactionId('MOMO');
       const requestId = transactionId;
-      const orderId = `${this.config.partnerCode}${Date.now()}`;
+      const orderId = request.orderId;
       const amount = request.amount.toString();
 
       this.logPaymentActivity('Initiate Momo Payment', {
@@ -141,9 +141,9 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
         qrCode: momoResponse.qrCodeUrl,
         expiresAt,
         customerInfo: request.customerInfo,
+        userId: request.metadata?.userId,
         metadata: {
           ...request.metadata,
-          momoOrderId: orderId,
           momoRequestId: requestId,
           deeplink: momoResponse.deeplink,
           applink: momoResponse.applink,
@@ -163,7 +163,6 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
             orderId: request.orderId,
             amount: request.amount,
             method: PaymentMethod.MOMO,
-            momoOrderId: orderId,
           },
           message: 'Momo payment initiated',
         }),
@@ -209,7 +208,6 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
           method: PaymentMethod.MOMO,
           orderId: transaction.orderId,
           amount: transaction.amount,
-          momoOrderId: transaction.metadata?.momoOrderId,
         },
       };
     } catch (error) {
@@ -248,14 +246,13 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
         throw new BadRequestException('Invalid Momo callback signature');
       }
 
-      // Find transaction by momoOrderId in metadata
-      const transaction = await this.transactionRepo
-        .createQueryBuilder('payment')
-        .where("payment.metadata->>'momoOrderId' = :momoOrderId", { momoOrderId: data.orderId })
-        .getOne();
+      // Find transaction by orderId
+      const transaction = await this.transactionRepo.findOne({
+        where: { orderId: data.orderId },
+      });
 
       if (!transaction) {
-        throw new NotFoundException(`Transaction with Momo orderId ${data.orderId} not found`);
+        throw new NotFoundException(`Transaction with orderId ${data.orderId} not found`);
       }
 
       // Determine new status based on resultCode

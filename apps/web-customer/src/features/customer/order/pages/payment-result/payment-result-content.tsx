@@ -3,29 +3,24 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PaymentStatus } from '@/api/payment.api';
 import { paths } from '@/features/customer';
+import { useCallBackVerify } from '@/hooks';
 
 export function PaymentResultContent() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [verifying, setVerifying] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | null>(null);
 
-  const transactionId = searchParams.get('transactionId');
+  const { mutate: callbackVerify, isPending } = useCallBackVerify();
+
+  const transactionId = searchParams.get('transactionId') || searchParams.get('orderId');
   const statusParam = searchParams.get('status');
 
   useEffect(() => {
     const verifyPaymentStatus = async () => {
-      if (!transactionId) {
-        toast.error('Không tìm thấy thông tin giao dịch');
-        setVerifying(false);
-        return;
-      }
-
       try {
         // If status is already in URL (from CASH payment), use it directly
         if (statusParam) {
           setPaymentStatus(statusParam.toUpperCase() as PaymentStatus);
-          setVerifying(false);
 
           // Clear active order if payment successful
           if (statusParam.toUpperCase() === 'SUCCESS') {
@@ -33,31 +28,56 @@ export function PaymentResultContent() {
             toast.success('Thanh toán thành công!');
           }
         } else {
-          // Otherwise, verify with API (for MOMO callback)
-          const response = await fetch(`/api/payments/${transactionId}/verify`);
-          const data = await response.json();
+          // Otherwise, verify with callback API (for MOMO callback)
+          const callbackData = {
+            partnerCode: searchParams.get('partnerCode') || '',
+            orderId: searchParams.get('orderId') || '',
+            requestId: searchParams.get('requestId') || '',
+            amount: Number(searchParams.get('amount')) || 0,
+            orderInfo: searchParams.get('orderInfo') || '',
+            orderType: searchParams.get('orderType') || '',
+            transId: searchParams.get('transId') || '',
+            resultCode: Number(searchParams.get('resultCode')) || 0,
+            message: searchParams.get('message') || '',
+            payType: searchParams.get('payType') || '',
+            responseTime: Number(searchParams.get('responseTime')) || 0,
+            extraData: searchParams.get('extraData') || '',
+            signature: searchParams.get('signature') || '',
+          };
 
-          setPaymentStatus(data.data.status);
-          setVerifying(false);
+          callbackVerify(
+            {
+              route: { method: 'MOMO' },
+              variables: callbackData,
+            },
+            {
+              onSuccess: (result) => {
+                setPaymentStatus(result.data.status);
 
-          if (data.data.status === 'SUCCESS') {
-            localStorage.removeItem('activeOrderId');
-            toast.success('Thanh toán thành công!');
-          } else if (data.data.status === 'FAILED') {
-            toast.error('Thanh toán thất bại');
-          }
+                if (result.data.status === 'SUCCESS') {
+                  localStorage.removeItem('activeOrderId');
+                  toast.success('Thanh toán thành công!');
+                } else if (result.data.status === 'FAILED') {
+                  toast.error(result.data.message || 'Thanh toán thất bại');
+                }
+              },
+              onError: (error) => {
+                console.error('Callback verify failed:', error);
+                toast.error('Không thể xác minh thanh toán');
+              },
+            }
+          );
         }
       } catch (error) {
         console.error('Payment verification failed:', error);
         toast.error('Không thể xác minh thanh toán');
-        setVerifying(false);
       }
     };
 
     verifyPaymentStatus();
-  }, [transactionId, statusParam]);
+  }, [transactionId, statusParam, searchParams, callbackVerify]);
 
-  if (verifying) {
+  if (isPending || !paymentStatus) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4 dark:bg-gray-900">
         <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-gray-200 bg-white p-8 shadow-lg dark:border-gray-700 dark:bg-gray-800">

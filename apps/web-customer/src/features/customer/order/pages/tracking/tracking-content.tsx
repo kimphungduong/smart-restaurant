@@ -372,7 +372,7 @@ export function TrackingContent() {
             <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
               <div className="flex gap-3">
                 <button
-                  onClick={() => navigate(paths.order.checkout)}
+                  onClick={() => navigate(paths.order.paymentSelection)}
                   className="flex h-12 flex-1 items-center justify-center rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white transition active:scale-95 hover:bg-primary-orange/90"
                 >
                   <span className="material-symbols-outlined mr-2 text-lg">receipt_long</span>

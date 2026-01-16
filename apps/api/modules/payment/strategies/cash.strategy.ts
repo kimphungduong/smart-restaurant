@@ -53,6 +53,7 @@ export class CashPaymentStrategy extends BasePaymentStrategy {
         status: PaymentStatus.PENDING,
         transactionId,
         customerInfo: request.customerInfo,
+        userId: request.metadata?.userId,
         metadata: request.metadata,
       });
 

@@ -1,14 +1,22 @@
-import { ResponseBuilder, UserSession } from '@app/common';
+import { ResponseBuilder, type TokenPayload, UserSession } from '@app/common';
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 
+import { JwtAuthGuard } from '../../auth/guards';
 import { GetTransactionsDto, InitiatePaymentDto } from '../dtos';
 import { PaymentMethod } from '../interfaces';
 import { PaymentService } from '../services';
-import { JwtAuthGuard } from '../../auth/guards';
 
 @ApiTags('Payment')
 @Controller('/api/payments')
+@UseGuards(JwtAuthGuard)
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
 
@@ -20,10 +28,7 @@ export class PaymentController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @Get('my-transactions')
-  async getMyTransactions(
-    @UserSession() user: { id: string },
-    @Query() query: GetTransactionsDto,
-  ) {
+  async getMyTransactions(@UserSession() user: { id: string }, @Query() query: GetTransactionsDto) {
     const result = await this.paymentService.getUserTransactions(user.id, {
       status: query.status,
       page: query.page,
@@ -53,7 +58,7 @@ export class PaymentController {
   @ApiBody({ type: InitiatePaymentDto })
   @ApiOkResponse({ description: 'Payment initiated successfully' })
   @Post('initiate')
-  async initiatePayment(@Body() dto: InitiatePaymentDto) {
+  async initiatePayment(@Body() dto: InitiatePaymentDto, @UserSession() user: TokenPayload) {
     const result = await this.paymentService.initiatePayment({
       orderId: dto.orderId,
       amount: dto.amount,
@@ -61,7 +66,7 @@ export class PaymentController {
       description: dto.description,
       redirectUrl: dto.redirectUrl,
       customerInfo: dto.customerInfo,
-      metadata: { ...dto.metadata, method: dto.method },
+      metadata: { ...dto.metadata, method: dto.method, userId: user.sub },
     });
 
     return ResponseBuilder.createResponse({ data: result });

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { PaymentMethod, useInitiatePayment } from '@/api/payment.api';
+import type { PaymentMethod } from '@/api/dtos';
 import { paths } from '@/features/customer';
+import { useInitiatePayment } from '@/hooks';
 import { useTableSession } from '@/providers/table-session-context';
 import { apiClient } from '@/services/api-client';
 import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
@@ -36,7 +37,7 @@ export function PaymentSelectionContent() {
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
-  const initiatePayment = useInitiatePayment();
+  const { mutate: initiatePayment, isPending } = useInitiatePayment();
 
   useEffect(() => {
     const fetchOrder = async () => {
@@ -68,44 +69,50 @@ export function PaymentSelectionContent() {
     setShowConfirmDialog(true);
   };
 
-  const handleConfirmPayment = async () => {
+  const handleConfirmPayment = () => {
     if (!selectedMethod || !order) return;
 
     setShowConfirmDialog(false);
 
-    try {
-      const subtotal = Number(order.totalAmount);
-      const serviceCharge = subtotal * 0.05;
-      const grandTotal = subtotal + serviceCharge;
+    const subtotal = Number(order.totalAmount);
+    const serviceCharge = subtotal * 0.05;
+    const grandTotal = subtotal + serviceCharge;
 
-      const result = await initiatePayment.mutateAsync({
-        variables: {
-          method: selectedMethod,
-          orderId: order.id,
-          amount: grandTotal,
-          currency: 'VND',
-          description: `Thanh toán đơn hàng ${order.id}`,
-          redirectUrl: `${window.location.origin}${paths.order.paymentResult}`,
+    const variables = {
+      method: selectedMethod,
+      orderId: order.id,
+      amount: grandTotal,
+      currency: 'VND',
+      description: `Thanh toán đơn hàng ${order.id}`,
+      redirectUrl: `${window.location.origin}${paths.order.paymentResult}`,
+    };
+
+    initiatePayment(
+      { variables },
+      {
+        onSuccess: (result) => {
+          toast.error(result.message || 'Khởi tạo thanh toán thất bại');
+
+          if (selectedMethod === 'CASH') {
+            // For CASH payment, navigate to confirmation page
+            navigate(
+              `${paths.order.paymentResult}?transactionId=${result.data.transactionId}&status=${result.data.status}`
+            );
+          } else if (selectedMethod === 'MOMO') {
+            // For MOMO, redirect to payment URL
+            if (result.data.paymentUrl) {
+              window.location.href = result.data.paymentUrl;
+            } else {
+              toast.error('Không thể tạo liên kết thanh toán MOMO');
+            }
+          }
         },
-      });
-
-      if (selectedMethod === 'CASH') {
-        // For CASH payment, navigate to confirmation page
-        navigate(
-          `${paths.order.paymentResult}?transactionId=${result.data.transactionId}&status=success`
-        );
-      } else if (selectedMethod === 'MOMO') {
-        // For MOMO, redirect to payment URL
-        if (result.data.paymentUrl) {
-          window.location.href = result.data.paymentUrl;
-        } else {
-          toast.error('Không thể tạo liên kết thanh toán MOMO');
-        }
+        onError: (error) => {
+          console.error('Payment initiation failed:', error);
+          toast.error('Không thể khởi tạo thanh toán. Vui lòng thử lại');
+        },
       }
-    } catch (error) {
-      console.error('Payment initiation failed:', error);
-      toast.error('Không thể khởi tạo thanh toán. Vui lòng thử lại');
-    }
+    );
   };
 
   if (loading) {
@@ -162,40 +169,96 @@ export function PaymentSelectionContent() {
         <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
           <MenuHeader showBack={true} title="Chọn phương thức thanh toán" />
 
-          <div className="flex-1 overflow-x-hidden overflow-y-auto scrollbar-hide">
-            {/* Order Summary */}
-            <div className="border-b border-gray-100 bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-800">
+          <div className="flex-1 overflow-x-hidden overflow-y-auto">
+            {/* Header with Table */}
+            <div className="border-b border-gray-200 bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-800">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Tổng đơn hàng</h2>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                  Hóa đơn thanh toán
+                </h2>
                 {session?.tableNumber && (
                   <span className="rounded-full bg-primary-orange/10 px-3 py-1 text-xs font-bold text-primary-orange">
                     Bàn {session.tableNumber}
                   </span>
                 )}
               </div>
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Tạm tính</span>
-                  <span className="font-medium text-gray-900 dark:text-gray-100">
-                    {subtotal.toLocaleString()} ₫
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Phí dịch vụ (5%)</span>
-                  <span className="font-medium text-gray-900 dark:text-gray-100">
-                    {serviceCharge.toLocaleString()} ₫
-                  </span>
-                </div>
-                <div className="flex justify-between border-t border-gray-100 pt-2 dark:border-gray-800">
-                  <span className="text-base font-bold text-gray-900 dark:text-white">
-                    Tổng cộng
-                  </span>
-                  <span className="text-lg font-bold text-primary-orange">
-                    {grandTotal.toLocaleString()} ₫
-                  </span>
-                </div>
+            </div>
+
+            {/* Order Items */}
+            <div className="px-5 py-6">
+              <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                Chi tiết đơn hàng
+              </h3>
+              <div className="space-y-4">
+                {order.items.map((item) => (
+                  <div key={item.id} className="group flex w-full items-start gap-4">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700">
+                      <img
+                        alt={item.menuItem?.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        src={item.menuItem?.imageUrl || 'https://placehold.co/100x100'}
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col justify-center">
+                      <h4 className="truncate text-sm font-bold leading-tight text-gray-900 dark:text-white">
+                        {item.menuItem?.name || 'Món ăn'}
+                      </h4>
+                      <div className="mt-1 flex flex-col gap-0.5">
+                        {item.modifiers?.map((mod, idx) => (
+                          <p
+                            key={idx}
+                            className="truncate text-xs text-gray-500 dark:text-gray-400"
+                          >
+                            + {mod.optionName}
+                          </p>
+                        ))}
+                        {item.notes && (
+                          <p className="truncate text-xs italic text-gray-500 dark:text-gray-400">
+                            "{item.notes}"
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      <span className="tabular-nums text-sm font-bold text-gray-900 dark:text-white">
+                        {Number(item.price).toLocaleString()} ₫
+                      </span>
+                      <span className="tabular-nums rounded-md bg-primary-orange/10 px-2 py-0.5 text-[10px] font-bold text-primary-orange dark:bg-primary-orange/20">
+                        x{item.quantity}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
+
+            {/* Divider */}
+            <div className="mx-5 h-px bg-gray-200 dark:bg-gray-700"></div>
+
+            {/* Price Summary */}
+            <div className="space-y-3 px-5 py-5">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500 dark:text-gray-400">Tạm tính</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">
+                  {subtotal.toLocaleString()} ₫
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500 dark:text-gray-400">Phí dịch vụ (5%)</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">
+                  {serviceCharge.toLocaleString()} ₫
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-gray-200 pt-3 dark:border-gray-700">
+                <span className="text-base font-bold text-gray-900 dark:text-white">Tổng cộng</span>
+                <span className="text-lg font-bold text-primary-orange">
+                  {grandTotal.toLocaleString()} ₫
+                </span>
+              </div>
+            </div>
+
+            {/* Divider */}
+            <div className="h-2 bg-gray-50 dark:bg-gray-900"></div>
 
             {/* Payment Methods */}
             <div className="px-5 py-6">
@@ -279,10 +342,10 @@ export function PaymentSelectionContent() {
               </button>
               <button
                 onClick={handleConfirmPayment}
-                disabled={initiatePayment.isPending}
+                disabled={isPending}
                 className="flex-1 rounded-xl bg-primary-orange px-4 py-3 font-bold text-white transition-all hover:bg-primary-orange/90 disabled:opacity-50"
               >
-                {initiatePayment.isPending ? (
+                {isPending ? (
                   <span className="flex items-center justify-center gap-2">
                     <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
                     Đang xử lý...
