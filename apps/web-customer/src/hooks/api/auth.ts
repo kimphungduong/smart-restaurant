@@ -131,3 +131,34 @@ export const useResendVerification = createPostMutationHook({
     },
   },
 });
+
+export const useForgotPassword = createPostMutationHook({
+  endpoint: '/auth/forgot-password',
+  bodySchema: z.object({ email: z.string().email() }),
+  responseSchema: z.any(),
+  rMutationParams: {
+    onSuccess: () => {
+      toast.success('Password reset OTP sent to your email');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to send password reset email');
+    },
+  },
+});
+
+export const useVerifyPasswordResetOtp = createPostMutationHook({
+  endpoint: '/auth/verify-password-reset-otp',
+  bodySchema: z.object({
+    email: z.string().email(),
+    otpCode: z.string().length(6),
+  }),
+  responseSchema: z.any(),
+  rMutationParams: {
+    onSuccess: () => {
+      toast.success('Password reset successfully! Check your email for the new password.');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Invalid or expired OTP code');
+    },
+  },
+});

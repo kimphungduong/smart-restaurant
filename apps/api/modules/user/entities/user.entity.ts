@@ -48,4 +48,10 @@ export class UserEntity extends BaseEntity {
 
   @Column({ nullable: true })
   emailVerificationOtpExpiresAt?: Date;
+
+  @Column({ nullable: true, length: 6 })
+  passwordResetOtp?: string;
+
+  @Column({ nullable: true })
+  passwordResetOtpExpiresAt?: Date;
 }

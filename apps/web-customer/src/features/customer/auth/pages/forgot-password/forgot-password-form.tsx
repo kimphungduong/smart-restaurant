@@ -1,8 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { SubmitButton } from '@/components/buttons';
 import { FormProvider, TextInput } from '@/components/forms';
+import { paths } from '@/features/customer';
+import { useForgotPassword } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 const ForgotPasswordFormSchema = z.object({
@@ -16,6 +19,9 @@ interface ForgotPasswordFormProps extends Omit<React.ComponentProps<'div'>, 'chi
 }
 
 export function ForgotPasswordForm({ onSuccess, className, ...props }: ForgotPasswordFormProps) {
+  const navigate = useNavigate();
+  const { mutate: forgotPassword, isPending } = useForgotPassword();
+
   const form = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(ForgotPasswordFormSchema),
     defaultValues: {
@@ -24,16 +30,24 @@ export function ForgotPasswordForm({ onSuccess, className, ...props }: ForgotPas
   });
 
   const handleSubmit = form.handleSubmit(async (values) => {
-    try {
-      // TODO: Call API to send reset password email
-      console.log('Sending reset password email to:', values.email);
-      onSuccess?.();
-    } catch (error) {
-      console.error('Send reset password failed:', error);
-    }
+    forgotPassword(
+      { variables: { email: values.email } },
+      {
+        onSuccess: async () => {
+          // Store email in sessionStorage for verify OTP page
+          sessionStorage.setItem('password_reset_email', values.email);
+          sessionStorage.setItem('password_reset_timestamp', Date.now().toString());
+
+          // Navigate to verify OTP page
+          navigate(paths.auth.verifyPasswordResetOtp);
+
+          onSuccess?.();
+        },
+      }
+    );
   });
 
-  const isSending = form.formState.isSubmitting;
+  const isSending = isPending || form.formState.isSubmitting;
 
   return (
     <div className={cn('', className)} {...props}>

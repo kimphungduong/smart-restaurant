@@ -30,7 +30,11 @@ export const NOTIFICATION_BEHAVIORS: Record<string, NotificationBehavior> = {
   },
   PASSWORD_RESET: {
     forceChannels: [NotificationChannel.EMAIL],
-    description: 'Password reset - email only',
+    description: 'Password reset OTP - email only',
+  },
+  PASSWORD_RESET_SUCCESS: {
+    forceChannels: [NotificationChannel.EMAIL],
+    description: 'Password reset success with new password - email only',
   },
   ADMIN_CUSTOM: {
     description: 'Custom admin notification',

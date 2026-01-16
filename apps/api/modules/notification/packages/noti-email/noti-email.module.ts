@@ -9,6 +9,7 @@ import {
   EmailVerificationStrategy,
   OrderConfirmationEmailStrategy,
   PasswordResetEmailStrategy,
+  PasswordResetSuccessEmailStrategy,
   PaymentReceiptEmailStrategy,
   WelcomeEmailStrategy,
 } from './strategies';
@@ -23,6 +24,7 @@ export class NotiEmailModule {
     const strategies = options.strategies || [
       WelcomeEmailStrategy,
       PasswordResetEmailStrategy,
+      PasswordResetSuccessEmailStrategy,
       OrderConfirmationEmailStrategy,
       PaymentReceiptEmailStrategy,
       EmailVerificationStrategy,

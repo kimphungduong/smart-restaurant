@@ -3,12 +3,14 @@ import { Body, Controller, Post, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 
+import { ForgotPasswordDto } from '../dtos/forgot-password.dto';
 import { LoginRequestDto } from '../dtos/login-request.dto';
 import { LoginResponseDto } from '../dtos/login-response.dto';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto';
 import { RegisterRequestDto } from '../dtos/register-request.dto';
 import { ResendVerificationDto } from '../dtos/resend-verification.dto';
 import { VerifyEmailDto } from '../dtos/verify-email.dto';
+import { VerifyPasswordResetOtpDto } from '../dtos/verify-password-reset-otp.dto';
 import { JwtAuthGuard } from '../guards';
 import { AuthService } from '../services/auth.service';
 import { EmailVerificationService } from '../services/email-verification.service';
@@ -95,5 +97,34 @@ export class AuthController {
   async logout(@UserSession() user: TokenPayload) {
     await this.authService.logout(user.sub);
     return ResponseBuilder.createResponse({ message: 'Logged out successfully', data: null });
+  }
+
+  @Post('forgot-password')
+  @ApiOperation({
+    summary: 'Forgot password',
+    description: 'Send password reset OTP to user email',
+  })
+  @ApiBody({ type: ForgotPasswordDto })
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    await this.authService.sendPasswordResetOTP(forgotPasswordDto.email);
+    return ResponseBuilder.createResponse({
+      message: 'Password reset OTP sent to your email.',
+      data: null,
+    });
+  }
+
+  @Post('verify-password-reset-otp')
+  @ApiOperation({
+    summary: 'Verify password reset OTP',
+    description:
+      'Verify the OTP code and automatically reset password with a new generated password',
+  })
+  @ApiBody({ type: VerifyPasswordResetOtpDto })
+  async verifyPasswordResetOtp(@Body() verifyDto: VerifyPasswordResetOtpDto) {
+    await this.authService.verifyPasswordResetOTP(verifyDto.email, verifyDto.otpCode);
+    return ResponseBuilder.createResponse({
+      message: 'Password reset successfully. New password has been sent to your email.',
+      data: null,
+    });
   }
 }

@@ -7,6 +7,7 @@ export const NOTIFICATION_TYPE = {
   // Authentication & User Management
   WELCOME: 'WELCOME',
   PASSWORD_RESET: 'PASSWORD_RESET',
+  PASSWORD_RESET_SUCCESS: 'PASSWORD_RESET_SUCCESS',
   ADMIN_CUSTOM: 'ADMIN_CUSTOM',
 
   // Order Notifications

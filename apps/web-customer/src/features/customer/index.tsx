@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { AuthGuard } from '@/guards/auth-guard';
 import { GuestGuard } from '@/guards/guest-guard';
 import { OtpGuard } from '@/guards/otp-guard';
+import { PasswordResetGuard } from '@/guards/password-reset-guard';
 import { NullLayout } from '@/layouts/null-layout';
 import { LazyPage } from '@/routes/lazy-page';
 import { AuthLayout } from './auth/layout/auth-layout';
@@ -18,6 +19,7 @@ export const paths = {
     googleCallback: '/customer/auth/google/callback',
     otp: '/customer/auth/otp',
     forgotPassword: '/customer/auth/forgot-password',
+    verifyPasswordResetOtp: '/customer/auth/verify-password-reset-otp',
   },
   menu: '/customer/menu',
   account: {
@@ -91,6 +93,14 @@ export const Routes = {
         {
           path: paths.auth.forgotPassword,
           element: LazyPage(() => import('./auth/pages/forgot-password')),
+        },
+        {
+          path: paths.auth.verifyPasswordResetOtp,
+          element: (
+            <PasswordResetGuard>
+              {LazyPage(() => import('./auth/pages/verify-password-reset-otp'))}
+            </PasswordResetGuard>
+          ),
         },
       ],
     },

@@ -5,8 +5,9 @@ import { BaseEmailStrategy } from './base-email.strategy';
 
 export interface PasswordResetEmailData {
   email: string;
-  resetToken: string;
-  resetUrl?: string;
+  otpCode: string;
+  userName?: string;
+  expirationMinutes?: number;
   [key: string]: any;
 }
 
@@ -28,9 +29,9 @@ export class PasswordResetEmailStrategy extends BaseEmailStrategy<PasswordResetE
   prepareData(data: PasswordResetEmailData): Record<string, any> {
     return {
       email: data.email,
-      resetToken: data.resetToken,
-      resetUrl:
-        data.resetUrl || `${process.env.FRONTEND_URL}/reset-password?token=${data.resetToken}`,
+      otpCode: data.otpCode,
+      userName: data.userName || 'User',
+      expirationMinutes: data.expirationMinutes || 15,
       ...data,
     };
   }

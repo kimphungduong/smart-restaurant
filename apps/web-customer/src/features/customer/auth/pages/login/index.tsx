@@ -93,7 +93,7 @@ export default function CustomerLoginPage() {
           <div className="flex justify-end">
             <a
               className="text-xs font-semibold text-orange-600 transition-colors hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300"
-              href="#"
+              href={paths.auth.forgotPassword}
             >
               Quên mật khẩu?
             </a>
