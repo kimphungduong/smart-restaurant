@@ -35,7 +35,9 @@ export const paths = {
     cart: '/customer/order/cart',
     tracking: '/customer/order/tracking',
     checkout: '/customer/order/checkout',
+    paymentSelection: '/customer/order/payment-selection',
     paymentProcessing: '/customer/order/payment-processing',
+    paymentResult: '/customer/order/payment-result',
     rating: '/customer/order/rating',
   },
 };
@@ -154,8 +156,16 @@ export const Routes = {
       element: <AuthGuard>{LazyPage(() => import('./order/pages/checkout'))}</AuthGuard>,
     },
     {
+      path: paths.order.paymentSelection,
+      element: <AuthGuard>{LazyPage(() => import('./order/pages/payment-selection'))}</AuthGuard>,
+    },
+    {
       path: paths.order.paymentProcessing,
       element: <AuthGuard>{LazyPage(() => import('./order/pages/payment-processing'))}</AuthGuard>,
+    },
+    {
+      path: paths.order.paymentResult,
+      element: LazyPage(() => import('./order/pages/payment-result')),
     },
     {
       path: paths.order.rating,

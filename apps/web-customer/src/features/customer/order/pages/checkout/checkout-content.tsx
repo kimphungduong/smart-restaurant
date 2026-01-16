@@ -56,7 +56,7 @@ export function CheckoutContent() {
   }, []);
 
   const handlePayment = () => {
-    navigate(paths.order.paymentProcessing);
+    navigate(paths.order.paymentSelection);
   };
 
   if (loading) {
@@ -70,7 +70,9 @@ export function CheckoutContent() {
   if (!order) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-gray-100 p-4 text-center dark:bg-gray-900">
-        <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Không tìm thấy đơn hàng</h2>
+        <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
+          Không tìm thấy đơn hàng
+        </h2>
         <button
           onClick={() => navigate(paths.menu)}
           className="rounded-xl bg-primary-orange px-6 py-3 font-bold text-white shadow-lg"
@@ -81,18 +83,49 @@ export function CheckoutContent() {
     );
   }
 
+  // Check if order is ready for payment (must be served or completed)
+  if (order.status !== 'served' && order.status !== 'completed') {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center gap-4 bg-gray-100 p-4 text-center dark:bg-gray-900">
+        <div className="mb-4 flex size-20 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/20">
+          <span className="material-symbols-outlined text-5xl text-primary-orange">schedule</span>
+        </div>
+        <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
+          Đơn hàng chưa sẵn sàng
+        </h2>
+        <p className="max-w-md text-gray-600 dark:text-gray-400">
+          Vui lòng chờ món ăn được phục vụ trước khi thanh toán.
+        </p>
+        <div className="mt-4 flex gap-3">
+          <button
+            onClick={() => navigate(paths.order.tracking)}
+            className="rounded-xl bg-primary-orange px-6 py-3 font-bold text-white shadow-lg"
+          >
+            Xem trạng thái đơn
+          </button>
+          <button
+            onClick={() => navigate(paths.menu)}
+            className="rounded-xl border border-gray-300 bg-white px-6 py-3 font-bold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+          >
+            Trở về thực đơn
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const subtotal = Number(order.totalAmount);
   const serviceCharge = subtotal * 0.05;
   const grandTotal = subtotal + serviceCharge;
 
   return (
     <>
-      <div className="flex min-h-screen items-center justify-center bg-background-light p-4 font-display dark:bg-background-dark">
-        <div className="relative flex h-[812px] max-h-[90vh] w-full max-w-[375px] flex-col overflow-hidden rounded-[2.5rem] border-8 border-white bg-white shadow-2xl ring-1 ring-gray-900/5 dark:border-[#2a221b] dark:bg-[#1a120b]">
+      <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
+        <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
           <MenuHeader showBack={true} title="Thanh toán" />
 
-          <div className="flex-1 overflow-x-hidden overflow-y-auto scrollbar-hide">
-            <div className="border-b border-gray-100 bg-white px-5 py-4 dark:border-gray-800 dark:bg-[#1a120b]">
+          <div className="flex-1 overflow-x-hidden overflow-y-auto">
+            <div className="border-b border-gray-200 bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-800">
               <div className="flex items-center justify-between">
                 <h1 className="text-xl font-bold text-gray-900 dark:text-white">Thanh toán</h1>
                 {session?.tableNumber && (
@@ -105,7 +138,7 @@ export function CheckoutContent() {
             <div className="flex flex-col gap-6 px-5 py-6">
               {order.items.map((item) => (
                 <div key={item.id} className="group flex w-full items-start gap-4">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-gray-100 shadow-sm dark:border-gray-800">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700">
                     <img
                       alt={item.menuItem?.name}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -123,7 +156,9 @@ export function CheckoutContent() {
                         </p>
                       ))}
                       {item.notes && (
-                        <p className="truncate text-xs italic text-gray-500 dark:text-gray-400">"{item.notes}"</p>
+                        <p className="truncate text-xs italic text-gray-500 dark:text-gray-400">
+                          "{item.notes}"
+                        </p>
                       )}
                     </div>
                   </div>
@@ -138,22 +173,28 @@ export function CheckoutContent() {
                 </div>
               ))}
             </div>
-            <div className="mx-5 h-px bg-gray-100 dark:bg-gray-800"></div>
+            <div className="mx-5 h-px bg-gray-200 dark:bg-gray-700"></div>
             <div className="space-y-3 p-5">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500 dark:text-gray-400">Tạm tính</span>
-                <span className="font-medium text-gray-900 dark:text-gray-100">{subtotal.toLocaleString()} ₫</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">
+                  {subtotal.toLocaleString()} ₫
+                </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500 dark:text-gray-400">Phí dịch vụ (5%)</span>
-                <span className="font-medium text-gray-900 dark:text-gray-100">{serviceCharge.toLocaleString()} ₫</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">
+                  {serviceCharge.toLocaleString()} ₫
+                </span>
               </div>
               <div className="flex justify-between pt-3 text-base">
                 <span className="font-bold text-gray-900 dark:text-white">Tổng cộng</span>
-                <span className="text-lg font-bold text-primary-orange">{grandTotal.toLocaleString()} ₫</span>
+                <span className="text-lg font-bold text-primary-orange">
+                  {grandTotal.toLocaleString()} ₫
+                </span>
               </div>
             </div>
-            <div className="h-2 bg-background-light dark:bg-black/20"></div>
+            <div className="h-2 bg-gray-50 dark:bg-gray-900"></div>
             <div className="p-5 pb-32">
               <p className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
                 Phương thức thanh toán
@@ -197,7 +238,9 @@ export function CheckoutContent() {
                 Tổng thanh toán
               </span>
               <div className="text-right">
-                <span className="text-lg font-bold text-gray-900 dark:text-white">{grandTotal.toLocaleString()} ₫</span>
+                <span className="text-lg font-bold text-gray-900 dark:text-white">
+                  {grandTotal.toLocaleString()} ₫
+                </span>
               </div>
             </div>
             <button

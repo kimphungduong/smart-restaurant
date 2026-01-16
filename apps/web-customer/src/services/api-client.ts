@@ -338,8 +338,13 @@ class ApiClient {
     }>;
     notes?: string;
   }) {
+    console.log('🔍 [API Client] Creating order with data:', orderData);
     const { data } = await this.client.post('/order', orderData);
-    return data;
+    console.log('📦 [API Client] Create order raw response:', data);
+    // Backend may wrap response in data.data or return directly
+    const result = data.data || data;
+    console.log('✅ [API Client] Create order normalized response:', result);
+    return result;
   }
 
   /**
@@ -390,8 +395,13 @@ class ApiClient {
   }
 
   async getOrder(id: string) {
+    console.log('🔍 [API Client] Getting order:', id);
     const { data } = await this.client.get(`/order/${id}`);
-    return data;
+    console.log('📦 [API Client] Raw response:', data);
+    // Backend may wrap response in data.data
+    const result = data.data || data;
+    console.log('✅ [API Client] Normalized response:', result);
+    return result;
   }
 
   // --- QR TOKEN VERIFICATION ---
@@ -404,14 +414,14 @@ class ApiClient {
     const { data } = await this.client.get('/menu/qr-verify', {
       params: { token },
     });
-    
+
     console.log('🔍 API verifyQrToken raw response:', data);
-    
+
     // API có thể trả về data.data hoặc data trực tiếp
     const responseData = data.data || data;
-    
+
     console.log('📦 Parsed response data:', responseData);
-    
+
     return {
       tableId: responseData.tableId,
       tableNumber: responseData.tableNumber,

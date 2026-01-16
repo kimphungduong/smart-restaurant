@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { app } from '@/config';
 import { paths } from '@/features/customer';
+import { useAuth } from '@/hooks/use-auth';
 import { useCart } from '@/providers/cart-context';
 import { useTableSession } from '@/providers/table-session-context';
-import { useAuth } from '@/hooks/use-auth';
-import { app } from '@/config';
 import { apiClient } from '@/services/api-client';
 import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
 
@@ -49,7 +49,9 @@ export function CartContent() {
         notes: orderNotes,
       };
 
+      console.log('📤 [Cart] Creating order with data:', orderData);
       const response = await apiClient.createOrder(orderData);
+      console.log('✅ [Cart] Order created successfully:', response);
 
       // Refresh active order in session context
       await refreshActiveOrder();
@@ -58,13 +60,15 @@ export function CartContent() {
       clearCart();
 
       if (response && response.id) {
+        console.log('💾 [Cart] Saving activeOrderId to localStorage:', response.id);
         localStorage.setItem('activeOrderId', response.id);
         navigate(paths.order.tracking);
       } else {
+        console.warn('⚠️ [Cart] Response does not have id, navigating to tracking anyway');
         navigate(paths.order.tracking);
       }
     } catch (error) {
-      console.error('Failed to create order:', error);
+      console.error('❌ [Cart] Failed to create order:', error);
       toast.error('Có lỗi xảy ra khi gửi món. Vui lòng thử lại.');
     } finally {
       setIsSubmitting(false);

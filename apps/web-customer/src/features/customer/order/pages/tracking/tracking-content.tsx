@@ -36,16 +36,22 @@ export function TrackingContent() {
   useEffect(() => {
     const fetchOrder = async () => {
       const orderId = localStorage.getItem('activeOrderId');
+      console.log('🔍 [Tracking] Fetching order with ID:', orderId);
+
       if (!orderId) {
+        console.warn('⚠️ [Tracking] No activeOrderId found in localStorage');
         setLoading(false);
         return;
       }
 
       try {
+        console.log('📡 [Tracking] Calling API getOrder...');
         const data = await apiClient.getOrder(orderId);
+        console.log('✅ [Tracking] Order data received:', data);
         setOrder(data);
       } catch (error) {
-        console.error('Failed to fetch order:', error);
+        console.error('❌ [Tracking] Failed to fetch order:', error);
+        toast.error('Không thể tải thông tin đơn hàng. Vui lòng thử lại.');
       } finally {
         setLoading(false);
       }
@@ -54,12 +60,20 @@ export function TrackingContent() {
     fetchOrder();
 
     // Connect to WebSocket for real-time updates
+    console.log('🔌 [Tracking] Connecting to WebSocket...');
     const socket = socketService.connect();
 
     // Listen for order updates
     const handleOrderUpdate = (updatedOrder: Order) => {
       const activeOrderId = localStorage.getItem('activeOrderId');
+      console.log('📨 [Tracking] Received order update:', {
+        updatedOrderId: updatedOrder.id,
+        activeOrderId,
+        status: updatedOrder.status,
+      });
+
       if (updatedOrder.id === activeOrderId) {
+        console.log('✅ [Tracking] Updating order state');
         setOrder(updatedOrder);
 
         // Show toast notification based on status
@@ -174,28 +188,43 @@ export function TrackingContent() {
   if (!order) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-gray-100 p-4 text-center dark:bg-gray-900">
+        <div className="mb-4 flex size-20 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/20">
+          <span className="material-symbols-outlined text-5xl text-primary-orange">
+            receipt_long
+          </span>
+        </div>
         <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Chưa có đơn hàng</h2>
-        <p className="text-neutral-500 dark:text-neutral-400">
-          Bạn chưa có đơn hàng nào đang hoạt động.
+        <p className="max-w-md text-gray-500 dark:text-gray-400">
+          Bạn chưa có đơn hàng nào đang hoạt động. Hãy chọn món để bắt đầu đặt hàng.
         </p>
-        <button
-          onClick={() => navigate(paths.menu)}
-          className="rounded-xl bg-primary-orange px-6 py-3 font-bold text-white shadow-lg"
-        >
-          Xem thực đơn
-        </button>
+        <div className="mt-4 flex gap-3">
+          <button
+            onClick={() => navigate(paths.menu)}
+            className="rounded-xl bg-primary-orange px-6 py-3 font-bold text-white shadow-lg"
+          >
+            Xem thực đơn
+          </button>
+          <button
+            onClick={() => {
+              // Retry loading order
+              window.location.reload();
+            }}
+            className="rounded-xl border border-gray-300 bg-white px-6 py-3 font-bold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+          >
+            Tải lại
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
     <>
-      <div className="flex min-h-screen items-center justify-center overflow-hidden bg-gray-200 bg-[url('https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat p-4 font-display backdrop-blur-md dark:bg-gray-800">
-        <div className="fixed inset-0 z-[-1] bg-black/40 backdrop-blur-sm" />
-        <div className="relative flex h-[800px] w-full max-w-[375px] flex-col overflow-hidden rounded-[32px] border-[8px] border-white/20 bg-background-light shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] dark:bg-background-dark">
+      <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
+        <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
           <MenuHeader showBack={true} title="Theo dõi đơn" />
 
-          <div className="flex-1 scroll-smooth overflow-x-hidden overflow-y-auto pb-36">
+          <div className="flex-1 overflow-y-auto pb-36">
             <div className="px-5 pb-2 pt-6">
               <div className="flex flex-col gap-2">
                 <p className="text-[28px] font-bold leading-tight tracking-tight text-[#181411] dark:text-white">
@@ -338,22 +367,47 @@ export function TrackingContent() {
             </div>
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
-            <div className="flex gap-3">
+          {/* Bottom Action Buttons - Only show when order is served/completed */}
+          {(order.status === 'served' || order.status === 'completed') && (
+            <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
+              <div className="flex gap-3">
+                <button
+                  onClick={() => navigate(paths.order.checkout)}
+                  className="flex h-12 flex-1 items-center justify-center rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white transition active:scale-95 hover:bg-primary-orange/90"
+                >
+                  <span className="material-symbols-outlined mr-2 text-lg">receipt_long</span>
+                  Yêu cầu thanh toán
+                </button>
+              </div>
               <button
-                onClick={() => navigate(paths.order.checkout)}
-                className="flex h-12 flex-1 items-center justify-center rounded-xl border border-[#e6dfdb] bg-transparent text-sm font-bold tracking-wide text-[#181411] transition active:scale-95 hover:bg-gray-50 dark:border-white/20 dark:text-white dark:hover:bg-white/5"
+                className="mt-3 block w-full text-center text-sm font-medium text-[#8c725f] transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
+                onClick={() => navigate(paths.menu)}
               >
-                Xem hóa đơn
+                Gọi thêm món
               </button>
             </div>
-            <button
-              className="mt-4 block w-full text-center text-sm font-medium text-[#8c725f] transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
-              onClick={() => navigate(paths.menu)}
-            >
-              Quay lại thực đơn
-            </button>
-          </div>
+          )}
+
+          {/* Loading/Waiting State - Show when order is not yet served */}
+          {order.status !== 'served' && order.status !== 'completed' && (
+            <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
+              <div className="flex items-center justify-center gap-2 py-2">
+                <div className="size-2 animate-pulse rounded-full bg-primary-orange"></div>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  {order.status === 'pending' && 'Đang chờ nhân viên xác nhận...'}
+                  {order.status === 'accepted' && 'Đơn hàng đã được chấp nhận, đang chuẩn bị...'}
+                  {order.status === 'preparing' && 'Đang chế biến món ăn...'}
+                  {order.status === 'ready' && 'Món đã sẵn sàng, chờ phục vụ...'}
+                </p>
+              </div>
+              <button
+                className="mt-2 block w-full text-center text-sm font-medium text-[#8c725f] transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
+                onClick={() => navigate(paths.menu)}
+              >
+                Tiếp tục xem thực đơn
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </>
