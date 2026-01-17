@@ -25,7 +25,7 @@ export class UserEntity extends BaseEntity {
   @Column({ nullable: true })
   phone?: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'text', nullable: true })
   avatar?: string;
 
   @Column({ nullable: true })

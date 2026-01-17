@@ -69,3 +69,9 @@ export const kitchenApi = {
   getActiveOrders: () =>
     client.get<ApiResponse<Order[]>>('/kitchen/active-orders').then((res) => res.data.data),
 };
+
+// Management API
+export const managementApi = {
+  getOrders: () => 
+    client.get<ApiResponse<Order[]>>('/order').then((res) => res.data.data),
+};

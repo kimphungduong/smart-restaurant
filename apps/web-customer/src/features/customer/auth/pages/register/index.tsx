@@ -42,7 +42,7 @@ export default function CustomerRegisterPage() {
     const variables = {
       fullName: data.fullName,
       email: data.email,
-      phoneNumber: data.phone,
+      phone: data.phone,
       password: data.password,
     };
 

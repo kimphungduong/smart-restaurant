@@ -478,3 +478,5 @@ export function BillsView() {
     </>
   );
 }
+
+export default BillsView;

@@ -105,6 +105,7 @@ export class AuthService {
       username: dto.email,
       email: dto.email,
       fullName: dto.fullName,
+      phone: dto.phone,
       role: UserRole.BASIC,
       password: dto.password ? PasswordHash.hashPassword(dto.password) : undefined,
       emailVerified: false,

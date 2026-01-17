@@ -323,6 +323,7 @@ class ApiClient {
   // --- ORDER MANAGEMENT ---
   async createOrder(orderData: {
     tableId?: string;
+    userId?: string;
     items: Array<{
       itemId: string;
       quantity: number;

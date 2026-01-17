@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { EventsGateway } from '../../common/gateways/events.gateway';
 import { MenuItemEntity } from '../menu/entities/menu-item.entity';
+import { ReviewEntity } from '../review/entities/review.entity';
 import { TableModule } from '../table/table.module';
 import { BillController } from './controllers/bill.controller';
 import { CustomerOrderController } from './controllers/customer-order.controller';
@@ -19,7 +20,7 @@ import { WaiterService } from './services/waiter.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([OrderEntity, OrderItemEntity, MenuItemEntity, BillEntity]),
+    TypeOrmModule.forFeature([OrderEntity, OrderItemEntity, MenuItemEntity, BillEntity, ReviewEntity]),
     TableModule,
   ],
   controllers: [OrderController, CustomerOrderController, WaiterController, KitchenController, BillController],

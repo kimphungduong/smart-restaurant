@@ -18,20 +18,29 @@ export class ReviewService {
   }
 
   async createBulk(createBulkReviewDto: CreateBulkReviewDto): Promise<ReviewEntity[]> {
-    const { orderId, tags, items } = createBulkReviewDto;
-    
-    const reviews = items.map(item => 
-      this.reviewRepository.create({
-        orderId,
-        menuItemId: item.menuItemId,
-        rating: item.rating,
-        comment: item.comment,
-        tags: tags || [],
-        images: item.images || [],
-      })
-    );
+    try {
+      const { orderId, tags, items } = createBulkReviewDto;
+      
+      console.log('Creating bulk reviews:', { orderId, itemsCount: items?.length });
+      
+      const reviews = items.map(item => 
+        this.reviewRepository.create({
+          orderId,
+          menuItemId: item.menuItemId,
+          rating: item.rating,
+          comment: item.comment,
+          tags: tags || [],
+          images: item.images || [],
+        })
+      );
 
-    return this.reviewRepository.save(reviews);
+      const savedReviews = await this.reviewRepository.save(reviews);
+      console.log('Reviews saved successfully:', savedReviews.length);
+      return savedReviews;
+    } catch (error) {
+      console.error('Error creating bulk reviews:', error);
+      throw error;
+    }
   }
 
   async findByMenuItem(menuItemId: string): Promise<ReviewEntity[]> {
@@ -62,6 +71,63 @@ export class ReviewService {
       average: parseFloat(result.average) || 0,
       count: parseInt(result.count) || 0,
     };
+  }
+
+  async findByMenuItemWithUser(menuItemId: string): Promise<any[]> {
+    const reviews = await this.reviewRepository
+      .createQueryBuilder('review')
+      .leftJoin('review.order', 'order')
+      .leftJoin('order.user', 'user')
+      .select([
+        'review.id',
+        'review.orderId',
+        'review.menuItemId',
+        'review.rating',
+        'review.comment',
+        'review.tags',
+        'review.images',
+        'review.createdAt',
+        'user.id',
+        'user.fullName',
+        'user.avatar',
+      ])
+      .where('review.menu_item_id = :menuItemId', { menuItemId })
+      .orderBy('review.createdAt', 'DESC')
+      .getRawMany();
+
+    // Transform raw results to a cleaner structure
+    return reviews.map(r => ({
+      id: r.review_id,
+      orderId: r.review_orderId,
+      menuItemId: r.review_menuItemId,
+      rating: r.review_rating,
+      comment: r.review_comment,
+      tags: r.review_tags,
+      images: r.review_images,
+      createdAt: r.review_createdAt,
+      user: r.user_id ? {
+        id: r.user_id,
+        fullName: r.user_fullName,
+        avatar: r.user_avatar,
+      } : null,
+    }));
+  }
+
+  async getRatingDistribution(menuItemId: string): Promise<{ [key: number]: number }> {
+    const result = await this.reviewRepository
+      .createQueryBuilder('review')
+      .select('review.rating', 'rating')
+      .addSelect('COUNT(review.id)', 'count')
+      .where('review.menu_item_id = :menuItemId', { menuItemId })
+      .groupBy('review.rating')
+      .getRawMany();
+
+    // Initialize with zeros for all ratings
+    const distribution: { [key: number]: number } = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const row of result) {
+      distribution[row.rating] = parseInt(row.count);
+    }
+    return distribution;
   }
 
   async findAll(): Promise<ReviewEntity[]> {

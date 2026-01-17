@@ -28,11 +28,19 @@ export interface Review {
     name: string;
     imageUrl: string;
   };
+  user?: {
+    id: string;
+    fullName: string;
+    avatar: string | null;
+  } | null;
 }
 
 export interface ReviewStats {
   average: number;
   count: number;
+  ratingDistribution?: {
+    [key: number]: number;
+  };
 }
 
 export const reviewApi = {
@@ -53,7 +61,9 @@ export const reviewApi = {
 
   getReviewsByMenuItem: async (menuItemId: string): Promise<{ reviews: Review[]; stats: ReviewStats }> => {
     const response = await client.get(`/reviews/menu-item/${menuItemId}`);
-    return response.data;
+    // Backend wraps response in {statusCode, data, message}
+    const data = response.data?.data ?? response.data;
+    return data;
   },
 
   getMenuItemStats: async (menuItemId: string): Promise<ReviewStats> => {

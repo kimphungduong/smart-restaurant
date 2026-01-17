@@ -1,41 +1,13 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
 import { useAuth } from '@/hooks';
 import { useTableSession } from '@/providers/table-session-context';
 import { useCart } from '@/providers/cart-context';
-import { useGetMyTransactions, type Transaction, type PaymentStatus } from '@/api/transaction.api';
 
-type ExpandedSection = 'orders' | 'profile' | 'transactions' | 'language' | null;
+type ExpandedSection = 'orders' | 'profile' | null;
 
-// Transaction helpers
-function formatDateTime(dateStr: string) {
-  const date = new Date(dateStr);
-  const day = date.getDate();
-  const month = date.getMonth() + 1;
-  const hours = date.getHours().toString().padStart(2, '0');
-  const minutes = date.getMinutes().toString().padStart(2, '0');
-  return `${day}/${month}, ${hours}:${minutes}`;
-}
 
-function formatAmount(amount: number) {
-  return amount.toLocaleString('vi-VN') + 'đ';
-}
-
-function getStatusBadge(status: PaymentStatus) {
-  switch (status) {
-    case 'SUCCESS':
-      return { text: 'Thành công', bgClass: 'bg-green-100', textClass: 'text-green-700' };
-    case 'FAILED':
-      return { text: 'Thất bại', bgClass: 'bg-red-100', textClass: 'text-red-600' };
-    case 'PENDING':
-      return { text: 'Đang xử lý', bgClass: 'bg-yellow-100', textClass: 'text-yellow-700' };
-    case 'CANCELLED':
-      return { text: 'Đã huỷ', bgClass: 'bg-gray-100', textClass: 'text-gray-600' };
-    default:
-      return { text: status, bgClass: 'bg-gray-100', textClass: 'text-gray-600' };
-  }
-}
 
 export default function CustomerProfilePage() {
   const navigate = useNavigate();
@@ -46,15 +18,7 @@ export default function CustomerProfilePage() {
   
   const [expandedSection, setExpandedSection] = useState<ExpandedSection>(null);
 
-  // Fetch transactions
-  const { data: transactionsData, isLoading: transactionsLoading } = useGetMyTransactions({ 
-    query: { page: 1, limit: 10 } 
-  });
-  
-  const transactions = useMemo(() => {
-    if (!transactionsData?.data?.data) return [];
-    return transactionsData.data.data;
-  }, [transactionsData]);
+
 
   const getAvatarSrc = () => {
     if (user?.avatar) return user.avatar;
@@ -222,104 +186,7 @@ export default function CustomerProfilePage() {
             )}
           </div>
 
-          {/* Lịch sử giao dịch */}
-          <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <button
-              onClick={() => toggleSection('transactions')}
-              className="group flex w-full items-center p-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/50"
-            >
-              <div className="flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-500 dark:bg-gray-700">
-                <span className="material-symbols-outlined text-2xl">history</span>
-              </div>
-              <div className="ml-4 flex-1 text-left">
-                <div className="font-bold text-gray-900 dark:text-white">Lịch sử giao dịch</div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">Xem lại thanh toán & hóa đơn</div>
-              </div>
-              <span className={`material-symbols-outlined text-gray-400 transition-transform ${expandedSection === 'transactions' ? 'rotate-180' : ''}`}>
-                expand_more
-              </span>
-            </button>
-            {expandedSection === 'transactions' && (
-              <div className="border-t border-gray-100 p-4 dark:border-gray-700">
-                {transactionsLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-                  </div>
-                ) : transactions.length === 0 ? (
-                  <div className="text-center py-8 text-gray-400">
-                    <span className="material-symbols-outlined text-4xl mb-2">receipt</span>
-                    <p className="text-sm">Chưa có giao dịch nào</p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {transactions.slice(0, 5).map((tx) => {
-                      const statusBadge = getStatusBadge(tx.status);
-                      return (
-                        <div key={tx.id} className="flex items-center justify-between py-2 border-b border-gray-50 dark:border-gray-700 last:border-0">
-                          <div>
-                            <div className="text-sm font-medium text-gray-900 dark:text-white">
-                              {tx.description || 'Thanh toán'}
-                            </div>
-                            <div className="text-xs text-gray-400">{formatDateTime(tx.createdAt)}</div>
-                          </div>
-                          <div className="text-right">
-                            <div className="font-bold text-gray-900 dark:text-white">-{formatAmount(tx.amount)}</div>
-                            <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${statusBadge.bgClass} ${statusBadge.textClass}`}>
-                              {statusBadge.text}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                <button 
-                  onClick={() => navigate(paths.account.transactions)}
-                  className="mt-4 w-full rounded-lg bg-blue-100 py-2 text-sm font-medium text-blue-600 hover:bg-blue-200"
-                >
-                  Xem tất cả giao dịch →
-                </button>
-              </div>
-            )}
-          </div>
 
-          {/* Chọn ngôn ngữ */}
-          <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <button
-              onClick={() => toggleSection('language')}
-              className="group flex w-full items-center p-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/50"
-            >
-              <div className="flex size-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-gray-700">
-                <span className="material-symbols-outlined text-2xl">language</span>
-              </div>
-              <div className="ml-4 flex-1 text-left">
-                <div className="font-bold text-gray-900 dark:text-white">Chọn ngôn ngữ</div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">Tiếng Việt</div>
-              </div>
-              <span className={`material-symbols-outlined text-gray-400 transition-transform ${expandedSection === 'language' ? 'rotate-180' : ''}`}>
-                expand_more
-              </span>
-            </button>
-            {expandedSection === 'language' && (
-              <div className="border-t border-gray-100 p-4 dark:border-gray-700">
-                <div className="space-y-2">
-                  <button className="flex w-full items-center justify-between rounded-lg bg-teal-50 p-3 text-left dark:bg-teal-900/20">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">🇻🇳</span>
-                      <span className="font-medium text-gray-900 dark:text-white">Tiếng Việt</span>
-                    </div>
-                    <span className="material-symbols-outlined text-teal-600">check_circle</span>
-                  </button>
-                  <button className="flex w-full items-center justify-between rounded-lg p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">🇬🇧</span>
-                      <span className="font-medium text-gray-600 dark:text-gray-300">English</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Logout Button */}

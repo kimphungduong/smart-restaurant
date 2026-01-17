@@ -21,7 +21,7 @@ export class OrderService {
   ) {}
 
   async create(createOrderDto: CreateOrderDto): Promise<OrderEntity> {
-    const { tableId, items, notes } = createOrderDto;
+    const { tableId, items, notes, userId } = createOrderDto;
 
     let order: OrderEntity | null = null;
     let isExistingOrder = false;
@@ -48,11 +48,12 @@ export class OrderService {
       // Create new order if none exists
       order = new OrderEntity();
       order.tableId = tableId || null;
+      order.userId = userId || null; // Link order to customer
       order.notes = notes;
       order.status = OrderStatus.PENDING;
       order.items = [];
       order.totalAmount = 0;
-      console.log(`🆕 Creating new order for table ${tableId || 'no table'}`);
+      console.log(`🆕 Creating new order for table ${tableId || 'no table'}, userId: ${userId || 'guest'}`);
     } else {
       // If appending to existing order, append notes if provided
       if (notes) {
@@ -213,5 +214,15 @@ export class OrderService {
     }
 
     return order;
+  }
+
+  /**
+   * Get all orders (for management)
+   */
+  async findAll(): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      relations: ['items', 'items.menuItem', 'table'],
+      order: { createdAt: 'DESC' },
+    });
   }
 }
