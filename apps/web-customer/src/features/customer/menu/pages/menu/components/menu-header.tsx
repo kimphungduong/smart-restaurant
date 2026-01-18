@@ -55,9 +55,7 @@ export function CustomerHeader({
   const menuItems = [
     { icon: 'person', label: 'Thông tin cá nhân', path: paths.account.profile, color: 'text-purple-500' },
     { icon: 'receipt_long', label: 'Đơn hàng của tôi', path: paths.account.orders, color: 'text-orange-500' },
-    { icon: 'history', label: 'Lịch sử giao dịch', path: paths.account.transactions, color: 'text-blue-500' },
     { icon: 'lock', label: 'Đổi mật khẩu', path: paths.account.changePassword, color: 'text-green-500' },
-    { icon: 'language', label: 'Ngôn ngữ', path: paths.account.language, color: 'text-teal-500' },
   ];
 
   return (

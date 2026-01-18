@@ -58,6 +58,11 @@ export class CreateOrderDto {
   tableId?: string;
 
   @Expose()
+  @IsOptional()
+  @IsUUID()
+  userId?: string;
+
+  @Expose()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateOrderItemDto)

@@ -14,7 +14,7 @@ export function CartContent() {
   const { pathname } = useLocation();
   const { items, updateQuantity, removeItem, clearCart, subtotal, getItemTotal } = useCart();
   const { session, refreshActiveOrder } = useTableSession();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const [orderNotes, setOrderNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,6 +38,7 @@ export function CartContent() {
       setIsSubmitting(true);
       const orderData = {
         tableId: session?.tableId,
+        userId: user?.id, // Link order to logged-in customer
         items: items.map((item) => ({
           itemId: item.itemId,
           name: item.name,

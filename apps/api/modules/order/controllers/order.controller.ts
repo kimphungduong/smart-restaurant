@@ -72,4 +72,16 @@ export class OrderController {
   findOne(@Param('id') id: string) {
     return this.orderService.findOne(id);
   }
+
+  /**
+   * Get all orders for management
+   */
+  @Get()
+  async getAllOrders() {
+    const orders = await this.orderService.findAll();
+    return {
+      data: orders,
+      message: `Found ${orders.length} orders`,
+    };
+  }
 }

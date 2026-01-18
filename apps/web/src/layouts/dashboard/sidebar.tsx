@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { BiSolidCategory } from 'react-icons/bi';
 import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
-import { MdDashboard, MdKitchen, MdRestaurantMenu } from 'react-icons/md';
+import { MdDashboard, MdKitchen, MdRestaurantMenu, MdReceiptLong } from 'react-icons/md';
 import { RiTeamFill } from 'react-icons/ri';
 import { SiModin } from 'react-icons/si';
 import { TbPicnicTable } from 'react-icons/tb';
@@ -88,6 +88,18 @@ const menuItems = [
       {
         title: 'Add',
         href: paths.dashboard.management.menu.add,
+      },
+    ],
+  },
+  {
+    title: 'Đơn hàng',
+    icon: MdReceiptLong,
+    section: 'MANAGEMENT',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Danh sách',
+        href: paths.dashboard.management.orders.list,
       },
     ],
   },
@@ -192,7 +204,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                           {item.children && (
                             <div className="ml-7 mt-1.5 space-y-1 border-l-2 pl-4">
                               {item.children.map((child) => {
-                                const ChildIcon = child.icon;
+                                const ChildIcon = (child as any).icon;
                                 return (
                                   <Link
                                     key={child.href}

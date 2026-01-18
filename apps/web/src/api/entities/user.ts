@@ -15,6 +15,8 @@ export const UserSchema = z.object({
   username: z.string(),
   email: z.string().email(),
   fullName: z.string(),
+  avatar: z.string().optional().nullable(),
+  phone: z.string().optional().nullable(),
   role: UserRoleSchema,
   status: UserStatusSchema,
 });

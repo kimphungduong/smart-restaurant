@@ -28,8 +28,8 @@ export default function ChangePasswordPage() {
 
     if (!newPassword) {
       newErrors.newPassword = 'Vui lòng nhập mật khẩu mới';
-    } else if (newPassword.length < 6) {
-      newErrors.newPassword = 'Mật khẩu phải có ít nhất 6 ký tự';
+    } else if (newPassword.length < 8) {
+      newErrors.newPassword = 'Mật khẩu phải có ít nhất 8 ký tự';
     }
 
     if (!confirmPassword) {
@@ -52,10 +52,11 @@ export default function ChangePasswordPage() {
       await client.post('me/change-password', {
         currentPassword,
         newPassword,
+        confirmNewPassword: confirmPassword,
       });
       
       toast.success('Đổi mật khẩu thành công!');
-      navigate(paths.account.root);
+      navigate(paths.menu);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Mật khẩu hiện tại không đúng';
       toast.error(message);
@@ -68,7 +69,6 @@ export default function ChangePasswordPage() {
     if (!password) return { level: 0, text: '', color: '' };
     
     let strength = 0;
-    if (password.length >= 6) strength++;
     if (password.length >= 8) strength++;
     if (/[A-Z]/.test(password)) strength++;
     if (/[0-9]/.test(password)) strength++;
@@ -103,7 +103,7 @@ export default function ChangePasswordPage() {
       <main className="mx-auto max-w-md p-4 pb-24 sm:p-6">
         {/* Security Icon */}
         <div className="mb-8 flex flex-col items-center">
-          <div className="mb-4 flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-green-400 to-green-600 shadow-lg shadow-green-500/30">
+          <div className="mb-4 flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-orange-600 shadow-lg shadow-orange-500/30">
             <span className="material-symbols-outlined text-4xl text-white">lock</span>
           </div>
           <h3 className="text-xl font-bold text-gray-900 dark:text-white">Bảo mật tài khoản</h3>
@@ -167,16 +167,16 @@ export default function ChangePasswordPage() {
               Mật khẩu mới
             </label>
             <div className="group relative">
-              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-gray-400 transition-colors group-focus-within:text-green-500">
+              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-gray-400 transition-colors group-focus-within:text-primary-orange">
                 lock
               </span>
               <input
                 className={`w-full rounded-xl border bg-white py-3.5 pl-12 pr-12 text-sm font-medium text-gray-900 shadow-sm outline-none transition-all placeholder-gray-400 focus:ring-2 dark:bg-gray-800 dark:text-white ${
                   errors.newPassword 
                     ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20' 
-                    : 'border-gray-200 focus:border-green-500 focus:ring-green-500/20 dark:border-gray-700'
+                    : 'border-gray-200 focus:border-primary-orange focus:ring-primary-orange/20 dark:border-gray-700'
                 }`}
-                placeholder="Tạo mật khẩu mới (ít nhất 6 ký tự)"
+                placeholder="Tạo mật khẩu mới (ít nhất 8 ký tự)"
                 type={showNewPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => {
@@ -227,7 +227,7 @@ export default function ChangePasswordPage() {
               Xác nhận mật khẩu mới
             </label>
             <div className="group relative">
-              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-gray-400 transition-colors group-focus-within:text-green-500">
+              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-gray-400 transition-colors group-focus-within:text-primary-orange">
                 check_circle
               </span>
               <input
@@ -235,8 +235,8 @@ export default function ChangePasswordPage() {
                   errors.confirmPassword 
                     ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20' 
                     : confirmPassword && confirmPassword === newPassword
-                      ? 'border-green-300 focus:border-green-500 focus:ring-green-500/20'
-                      : 'border-gray-200 focus:border-green-500 focus:ring-green-500/20 dark:border-gray-700'
+                      ? 'border-primary-orange focus:border-primary-orange focus:ring-primary-orange/20'
+                      : 'border-gray-200 focus:border-primary-orange focus:ring-primary-orange/20 dark:border-gray-700'
                 }`}
                 placeholder="Nhập lại mật khẩu mới"
                 type={showConfirmPassword ? 'text' : 'password'}
@@ -256,7 +256,7 @@ export default function ChangePasswordPage() {
                 </span>
               </button>
               {confirmPassword && confirmPassword === newPassword && (
-                <span className="absolute right-12 top-1/2 -translate-y-1/2 text-green-500">
+                <span className="absolute right-12 top-1/2 -translate-y-1/2 text-primary-orange">
                   <span className="material-symbols-outlined text-[18px]">check</span>
                 </span>
               )}
@@ -291,7 +291,7 @@ export default function ChangePasswordPage() {
               Huỷ
             </button>
             <button
-              className="flex-1 rounded-xl bg-gradient-to-r from-green-500 to-green-600 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-green-500/25 transition-all hover:from-green-600 hover:to-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-orange-500/25 transition-all hover:from-orange-600 hover:to-orange-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               type="submit"
               disabled={isPending}
             >

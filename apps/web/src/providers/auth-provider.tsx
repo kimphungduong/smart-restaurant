@@ -11,6 +11,7 @@ interface AuthContextValues {
   isInitialized: boolean;
   user: User | null;
   setIsAuthenticated: (isAuthenticated: boolean) => void;
+  setUser: (user: User | null) => void;
   logout: (options?: { onSuccess?: () => void; onError?: (err: any) => void }) => void;
 }
 
@@ -44,6 +45,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isInitialized,
       user,
       setIsAuthenticated,
+      setUser,
       logout: (options?: { onSuccess?: () => void; onError?: (err: unknown) => void }) => {
         // Call server logout; the hook will remove tokens on success too.
         try {
@@ -68,7 +70,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
       },
     }),
-    [isAuthenticated, isInitialized, logout]
+    [isAuthenticated, isInitialized, user, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

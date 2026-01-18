@@ -4,6 +4,8 @@ import { z } from 'zod';
 export const UpdateAccountDtoSchema = z.object({
   fullName: z.string().min(1, 'Full name is required'),
   email: z.string().email('Invalid email address'),
+  phone: z.string().optional(),
+  avatar: z.string().optional(),
 });
 
 export type UpdateAccountDto = z.infer<typeof UpdateAccountDtoSchema>;

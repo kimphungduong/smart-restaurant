@@ -1,7 +1,7 @@
 import { Expose } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterRequestDto {
   @ApiProperty({ example: 'user@example.com' })
@@ -22,4 +22,12 @@ export class RegisterRequestDto {
   @IsNotEmpty()
   @Expose()
   fullName: string;
+
+  @ApiPropertyOptional({ example: '0912345678', description: 'Phone number of the user' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[0-9+\-\s()]*$/, { message: 'Phone number can only contain digits, +, -, spaces, and parentheses' })
+  @Expose()
+  phone?: string;
 }
+

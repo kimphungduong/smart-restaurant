@@ -39,9 +39,10 @@ export class ReviewController {
   @ApiOperation({ summary: 'Get reviews for a specific menu item' })
   @ApiParam({ name: 'menuItemId', description: 'Menu Item UUID' })
   async findByMenuItem(@Param('menuItemId') menuItemId: string) {
-    const reviews = await this.reviewService.findByMenuItem(menuItemId);
+    const reviews = await this.reviewService.findByMenuItemWithUser(menuItemId);
     const stats = await this.reviewService.getAverageRating(menuItemId);
-    return { reviews, stats };
+    const ratingDistribution = await this.reviewService.getRatingDistribution(menuItemId);
+    return { reviews, stats: { ...stats, ratingDistribution } };
   }
 
   @Get('order/:orderId')

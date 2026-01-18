@@ -53,7 +53,7 @@ const router = createBrowserRouter([
   },
   {
     path: paths.staff.waiterBills,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/bills'))}</AuthGuard>,
+    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/bills-view'))}</AuthGuard>,
   },
   {
     path: paths.staff.kitchen,
@@ -185,6 +185,20 @@ const router = createBrowserRouter([
               {
                 path: paths.dashboard.management.menu.edit(':id'),
                 element: LazyPage(() => import('@/pages/dashboard/management/menu/edit')),
+              },
+            ],
+          },
+          {
+            path: paths.dashboard.management.orders.root,
+            children: [
+              {
+                index: true,
+                path: paths.dashboard.management.orders.root,
+                element: <Navigate to={paths.dashboard.management.orders.list} replace />,
+              },
+              {
+                path: paths.dashboard.management.orders.list,
+                element: LazyPage(() => import('@/pages/dashboard/management/orders/list')),
               },
             ],
           },

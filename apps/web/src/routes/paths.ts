@@ -50,6 +50,10 @@ export const paths = {
         add: '/dashboard/management/menu/add',
         edit: (itemId: string) => `/dashboard/management/menu/${itemId}/edit`,
       },
+      orders: {
+        root: '/dashboard/management/orders',
+        list: '/dashboard/management/orders/list',
+      },
     },
   },
   account: {
