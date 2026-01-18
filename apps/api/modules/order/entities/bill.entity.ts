@@ -13,6 +13,7 @@ import { OrderEntity } from './order.entity';
 export enum PaymentMethod {
   CASH = 'cash',
   CARD = 'card',
+  TRANSFER = 'transfer',
   E_WALLET = 'e-wallet',
 }
 

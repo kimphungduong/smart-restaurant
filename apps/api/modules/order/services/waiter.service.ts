@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { EventsGateway } from '../../../common/gateways/events.gateway';
 import { OrderEntity, OrderStatus } from '../entities/order.entity';
+import { OrderItemStatus } from '../entities/order-item.entity';
 
 export interface TableWithOrders {
   tableId: string;
@@ -74,6 +75,39 @@ export class WaiterService {
     // Validate status transitions
     if (order.status === OrderStatus.CANCELLED || order.status === OrderStatus.COMPLETED) {
       throw new BadRequestException('Cannot update a cancelled or completed order');
+    }
+
+    // Update items status based on order status change
+    if (order.items && order.items.length > 0) {
+      if (status === OrderStatus.ACCEPTED) {
+        order.items.forEach((item) => {
+          if (item.status === OrderItemStatus.PENDING || !item.status) {
+            item.status = OrderItemStatus.ACCEPTED;
+          }
+        });
+      } else if (status === OrderStatus.SERVED) {
+        order.items.forEach((item) => {
+          if (
+            item.status !== OrderItemStatus.CANCELLED &&
+            item.status !== OrderItemStatus.SERVED
+          ) { // Actually COMPLETED is for Orders? OrderItemStatus doesn't list COMPLETED?
+            // OrderItemStatus has READY, SERVED. No COMPLETED.
+            // But I used COMPLETED in previous code - type error!
+            item.status = OrderItemStatus.SERVED;
+          }
+        });
+      } else if (status === OrderStatus.COMPLETED) {
+         // OrderStatus.COMPLETED maps to what? Served? or just ignore?
+         // Order status can be completed.
+         // If Order Completed, Item should be SERVED or something?
+         // OrderItemStatus doesn't have COMPLETED.
+         // Let's assume Served is final for items.
+         order.items.forEach((item) => {
+           if (item.status !== OrderItemStatus.CANCELLED) {
+             item.status = OrderItemStatus.SERVED; 
+           }
+         });
+      }
     }
 
     order.status = status;

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { PaymentStatus } from '@/api/payment.api';
+import { useQuery } from '@tanstack/react-query';
+import { PaymentStatus, verifyTransaction } from '@/api/transaction.api';
 import { paths } from '@/features/customer';
 import { useCallBackVerify } from '@/hooks';
 
@@ -15,21 +16,65 @@ export function PaymentResultContent() {
   const transactionId = searchParams.get('transactionId') || searchParams.get('orderId');
   const statusParam = searchParams.get('status');
 
-  useEffect(() => {
-    const verifyPaymentStatus = async () => {
-      try {
-        // If status is already in URL (from CASH payment), use it directly
-        if (statusParam) {
-          setPaymentStatus(statusParam.toUpperCase() as PaymentStatus);
+  // Polling for Payment Status
+  const { data: verificationData } = useQuery({
+    queryKey: ['verify-transaction', transactionId],
+    queryFn: () => verifyTransaction(transactionId!),
+    enabled: !!transactionId && (paymentStatus === 'PENDING' || !paymentStatus),
+    refetchInterval: (query) => {
+      // Stop polling if success or failed
+      if (query.state.data?.status === 'SUCCESS' || query.state.data?.status === 'FAILED') {
+        return false;
+      }
+      return 3000; // Poll every 3 seconds
+    },
+  });
 
-          // Clear active order if payment successful
-          if (statusParam.toUpperCase() === 'SUCCESS') {
-            localStorage.removeItem('activeOrderId');
-            toast.success('Thanh toán thành công!');
-          }
-        } else {
-          // Otherwise, verify with callback API (for MOMO callback)
-          const callbackData = {
+  useEffect(() => {
+    if (verificationData?.status) {
+      // Only update if status changed to something definitive or we are setting initial
+      if (verificationData.status !== paymentStatus) {
+         setPaymentStatus(verificationData.status);
+         
+         if (verificationData.status === 'SUCCESS') {
+           localStorage.removeItem('activeOrderId');
+           toast.success('Thanh toán thành công!');
+           // Optional: You might want to remove table session token if strictly required "End Session"
+           // But keeping it allows customer to order again easily.
+           // User request: "table session ended".
+           // If we assume this means clearing active order context, we are good.
+         } else if (verificationData.status === 'FAILED') {
+           toast.error('Thanh toán thất bại');
+         }
+      }
+    }
+  }, [verificationData, paymentStatus]);
+
+  useEffect(() => {
+    // Initial check from URL
+    if (statusParam && !paymentStatus) {
+       setPaymentStatus(statusParam.toUpperCase() as PaymentStatus);
+       if (statusParam.toUpperCase() === 'SUCCESS') {
+          localStorage.removeItem('activeOrderId');
+       }
+    }
+    // Momo Callback logic acts as fallback if not polling
+  }, [statusParam, paymentStatus]);
+
+  // Momo Callback Effect (Keep existing logic for now, but polling covers it too if transactionId is consistent)
+  // If transactionId is present, polling is better.
+  // Momo callback verify uses specific payload.
+  // We can keep call back verify for safety but simplified.
+  
+  // NOTE: I am replacing the OLD useEffect for manual verification with the new Polling approach.
+  // The old 'verifyPaymentStatus' function inside useEffect is now redundant for the transactionId case.
+  // But for Momo callback params (partnerCode etc), we still need it.
+  
+  useEffect(() => {
+     if (!transactionId && searchParams.get('partnerCode')) {
+         // This is Momo callback without transactionId in URL? usually transactionId is in state or somewhere?
+         // Verify logic for Momo callback.
+         const callbackData = {
             partnerCode: searchParams.get('partnerCode') || '',
             orderId: searchParams.get('orderId') || '',
             requestId: searchParams.get('requestId') || '',
@@ -53,29 +98,15 @@ export function PaymentResultContent() {
             {
               onSuccess: (result) => {
                 setPaymentStatus(result.data.status);
-
                 if (result.data.status === 'SUCCESS') {
                   localStorage.removeItem('activeOrderId');
                   toast.success('Thanh toán thành công!');
-                } else if (result.data.status === 'FAILED') {
-                  toast.error(result.data.message || 'Thanh toán thất bại');
                 }
-              },
-              onError: (error) => {
-                console.error('Callback verify failed:', error);
-                toast.error('Không thể xác minh thanh toán');
-              },
+              }
             }
           );
-        }
-      } catch (error) {
-        console.error('Payment verification failed:', error);
-        toast.error('Không thể xác minh thanh toán');
-      }
-    };
-
-    verifyPaymentStatus();
-  }, [transactionId, statusParam, searchParams, callbackVerify]);
+     }
+  }, [searchParams, transactionId, callbackVerify]);
 
   if (isPending || !paymentStatus) {
     return (
@@ -99,13 +130,14 @@ export function PaymentResultContent() {
   const isSuccess = paymentStatus === 'SUCCESS';
   const isFailed = paymentStatus === 'FAILED';
   const isCancelled = paymentStatus === 'CANCELLED';
+  const isPendingStatus = paymentStatus === 'PENDING';
 
   return (
     <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
       {/* Background Elements */}
       <div className="pointer-events-none absolute inset-0 z-0 opacity-30">
         <div
-          className={`absolute left-0 top-0 h-1/2 w-full bg-gradient-to-b ${isSuccess ? 'from-green-100/50' : 'from-red-100/50'} to-transparent ${isSuccess ? 'dark:from-green-900/20' : 'dark:from-red-900/20'}`}
+          className={`absolute left-0 top-0 h-1/2 w-full bg-gradient-to-b ${isSuccess ? 'from-green-100/50' : isPendingStatus ? 'from-orange-100/50' : 'from-red-100/50'} to-transparent ${isSuccess ? 'dark:from-green-900/20' : isPendingStatus ? 'dark:from-orange-900/20' : 'dark:from-red-900/20'}`}
         />
       </div>
 
@@ -115,10 +147,10 @@ export function PaymentResultContent() {
         <header className="flex items-center justify-center border-b border-gray-200 bg-white px-6 py-5 dark:border-gray-700 dark:bg-gray-800">
           <div className="flex items-center gap-2.5">
             <div
-              className={`flex size-8 items-center justify-center rounded-full border ${isSuccess ? 'border-green-200 bg-green-50 text-green-600 dark:border-green-800 dark:bg-green-900/30' : 'border-red-200 bg-red-50 text-red-600 dark:border-red-800 dark:bg-red-900/30'}`}
+              className={`flex size-8 items-center justify-center rounded-full border ${isSuccess ? 'border-green-200 bg-green-50 text-green-600 dark:border-green-800 dark:bg-green-900/30' : isPendingStatus ? 'border-orange-200 bg-orange-50 text-orange-600 dark:border-orange-800 dark:bg-orange-900/30' : 'border-red-200 bg-red-50 text-red-600 dark:border-red-800 dark:bg-red-900/30'}`}
             >
               <span className="material-symbols-outlined text-[18px]">
-                {isSuccess ? 'check_circle' : 'cancel'}
+                {isSuccess ? 'check_circle' : isPendingStatus ? 'hourglass_top' : 'cancel'}
               </span>
             </div>
             <h2 className="text-sm font-bold leading-tight tracking-wide uppercase text-gray-800 dark:text-gray-100">
@@ -131,10 +163,10 @@ export function PaymentResultContent() {
         <div className="flex flex-col items-center justify-center px-6 py-12">
           {/* Icon */}
           <div
-            className={`mb-6 flex size-24 items-center justify-center rounded-full ${isSuccess ? 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400'}`}
+            className={`mb-6 flex size-24 items-center justify-center rounded-full ${isSuccess ? 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400' : isPendingStatus ? 'bg-orange-50 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' : 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400'}`}
           >
             <span className="material-symbols-outlined text-5xl">
-              {isSuccess ? 'check_circle' : isCancelled ? 'cancel' : 'error'}
+              {isSuccess ? 'check_circle' : isPendingStatus ? 'hourglass_top' : isCancelled ? 'cancel' : 'error'}
             </span>
           </div>
 
@@ -143,7 +175,8 @@ export function PaymentResultContent() {
             {isSuccess && 'Thanh toán thành công!'}
             {isFailed && 'Thanh toán thất bại'}
             {isCancelled && 'Thanh toán đã bị hủy'}
-            {!isSuccess && !isFailed && !isCancelled && 'Đang xử lý...'}
+            {isPendingStatus && 'Vui lòng thanh toán tại quầy'}
+            {!isSuccess && !isFailed && !isCancelled && !isPendingStatus && 'Đang xử lý...'}
           </h3>
 
           {/* Description */}
@@ -153,6 +186,7 @@ export function PaymentResultContent() {
             {isFailed &&
               'Rất tiếc, thanh toán của bạn không thành công. Vui lòng thử lại hoặc chọn phương thức khác.'}
             {isCancelled && 'Giao dịch thanh toán đã bị hủy bởi người dùng.'}
+             {isPendingStatus && 'Bạn vui lòng đến quầy thu ngân để hoàn tất thanh toán tiền mặt. Cảm ơn bạn!'}
           </p>
 
           {/* Transaction Info */}

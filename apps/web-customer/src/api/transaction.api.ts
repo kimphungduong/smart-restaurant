@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { BaseResponseSchema } from './common';
-import { createGetQueryHook, PaginationMetaSchema } from './helpers';
+import { createGetQueryHook } from './helpers';
 
 // Transaction schemas
 export const PaymentMethodSchema = z.enum(['CASH', 'MOMO', 'BANK_TRANSFER']);
@@ -64,3 +64,18 @@ export const useGetMyTransactions = createGetQueryHook<
     queryKey: ['my-transactions'],
   },
 });
+
+// Verification API
+export const PaymentVerificationSchema = z.object({
+  transactionId: z.string(),
+  status: PaymentStatusSchema,
+  verifiedAt: z.string().optional(),
+  metadata: z.any().optional(),
+});
+
+export type PaymentVerification = z.infer<typeof PaymentVerificationSchema>;
+
+export const verifyTransaction = async (transactionId: string): Promise<PaymentVerification> => {
+  const { apiClient } = await import('@/services/api-client');
+  return apiClient.verifyTransaction(transactionId);
+};

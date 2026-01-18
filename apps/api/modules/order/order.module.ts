@@ -1,9 +1,10 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { EventsGateway } from '../../common/gateways/events.gateway';
 import { MenuItemEntity } from '../menu/entities/menu-item.entity';
 import { ReviewEntity } from '../review/entities/review.entity';
+import { PaymentModule } from '../payment/payment.module';
 import { TableModule } from '../table/table.module';
 import { BillController } from './controllers/bill.controller';
 import { CustomerOrderController } from './controllers/customer-order.controller';
@@ -22,8 +23,10 @@ import { WaiterService } from './services/waiter.service';
   imports: [
     TypeOrmModule.forFeature([OrderEntity, OrderItemEntity, MenuItemEntity, BillEntity, ReviewEntity]),
     TableModule,
+    forwardRef(() => PaymentModule),
   ],
   controllers: [OrderController, CustomerOrderController, WaiterController, KitchenController, BillController],
   providers: [OrderService, WaiterService, KitchenService, BillService, EventsGateway],
+  exports: [BillService],
 })
 export class OrderModule {}

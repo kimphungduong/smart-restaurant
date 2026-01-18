@@ -3,8 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { BiSolidCategory } from 'react-icons/bi';
 import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
-import { MdDashboard, MdKitchen, MdRestaurantMenu, MdReceiptLong } from 'react-icons/md';
-import { RiTeamFill } from 'react-icons/ri';
+import { MdDashboard, MdKitchen, MdReceipt, MdRestaurantMenu, MdReceiptLong } from 'react-icons/md';
 import { SiModin } from 'react-icons/si';
 import { TbPicnicTable } from 'react-icons/tb';
 import { Link, useLocation } from 'react-router-dom';
@@ -22,22 +21,33 @@ const menuItems = [
     section: 'OVERVIEW',
   },
   {
-    title: 'Nhân viên',
-    icon: RiTeamFill,
-    section: 'OVERVIEW',
+    title: 'Waiter Board',
+    icon: MdRestaurantMenu,
+    section: 'STAFF APPS',
     isExpandable: true,
     children: [
       {
-        title: 'Waiter',
-        href: paths.staff.waiter,
+        title: 'Orders',
+        href: paths.staff.waiterOrders,
         icon: MdRestaurantMenu,
       },
       {
-        title: 'Kitchen',
-        href: paths.staff.kitchen,
-        icon: MdKitchen,
+        title: 'Tables',
+        href: paths.staff.waiterTables,
+        icon: TbPicnicTable,
+      },
+      {
+        title: 'Bills',
+        href: paths.staff.waiterBills,
+        icon: MdReceipt,
       },
     ],
+  },
+  {
+    title: 'Kitchen Board',
+    href: paths.staff.kitchen,
+    icon: MdKitchen,
+    section: 'STAFF APPS',
   },
   {
     title: 'Users',

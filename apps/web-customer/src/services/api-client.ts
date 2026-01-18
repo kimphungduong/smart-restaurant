@@ -430,6 +430,13 @@ class ApiClient {
       tableLocation: responseData.tableLocation,
     };
   }
+
+  // --- PAYMENT VERIFICATION ---
+  async verifyTransaction(transactionId: string) {
+    const { data } = await this.client.get(`/payments/${transactionId}/verify`);
+    return data.data || data;
+  }
 }
+
 
 export const apiClient = new ApiClient();
