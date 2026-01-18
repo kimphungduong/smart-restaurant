@@ -45,6 +45,12 @@ export class BillController {
     return this.billService.processPayment(id, processPaymentDto.paymentMethod);
   }
 
+  // Confirm payment (Waiter)
+  @Post(':id/confirm-payment')
+  async confirmPayment(@Param('id') id: string) {
+    return this.billService.confirmPayment(id);
+  }
+
   // Get all bills
   @Get()
   async getAllBills() {

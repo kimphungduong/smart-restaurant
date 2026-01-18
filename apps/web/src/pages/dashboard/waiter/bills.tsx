@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CreditCard, Percent, Printer, Receipt } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { CreditCard, Percent,  Printer } from 'lucide-react';
+// import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ApplyDiscountData, billApi, ProcessPaymentData } from '@/api/bill.api';
+import { ApplyDiscountData, Bill, billApi, ProcessPaymentData } from '@/api/bill.api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/data-table';
 import {
   Dialog,
   DialogContent,
@@ -17,13 +18,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { paths } from '@/routes/paths';
+import { PageHeader } from '@/components/page-header';
+import { Page } from '@/components/page';
 
 export default function BillsPage() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selectedBillId, setSelectedBillId] = useState<string>('');
   const [discountDialogOpen, setDiscountDialogOpen] = useState(false);
@@ -31,7 +33,12 @@ export default function BillsPage() {
   const [discountType, setDiscountType] = useState<'percentage' | 'fixed'>('percentage');
   const [discountValue, setDiscountValue] = useState('');
   const [discountReason, setDiscountReason] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'e-wallet'>('cash');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer' | 'e-wallet'>('cash');
+
+  // useDataTable state manual management for simplicity
+  const [activeTab, setActiveTab] = useState('pending');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
 
   const { data: allBills = [], isLoading } = useQuery({
     queryKey: ['all-bills'],
@@ -57,14 +64,36 @@ export default function BillsPage() {
   const processPaymentMutation = useMutation({
     mutationFn: ({ billId, data }: { billId: string; data: ProcessPaymentData }) =>
       billApi.processPayment(billId, data),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['all-bills'] });
-      toast.success('✅ Thanh toán thành công');
+      // If Cash, show message waiting for confirmation (though we might auto-confirm in this UI based on requirement)
+      // Actually backend logic for processPayment(CASH) returns PENDING.
+      // But here if Waiter uses "Thanh toán" dialog, they probably imply confirmation.
+      // Wait, the "Process Payment" dialog is for Waiter to initiate payment?
+      // Or confirming Customer request?
+      // Let's assume this dialog is Waiter manually processing payment.
+      
+      if (variables.data.paymentMethod === 'cash') {
+         toast.success('✅ Đã ghi nhận thanh toán tiền mặt (Chờ xác nhận)');
+      } else {
+         toast.success('✅ Thanh toán thành công');
+      }
       setPaymentDialogOpen(false);
     },
     onError: () => {
       toast.error('❌ Không thể xử lý thanh toán');
     },
+  });
+
+  const confirmPaymentMutation = useMutation({
+    mutationFn: (billId: string) => billApi.confirmPayment(billId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['all-bills'] });
+      toast.success('✅ Đã xác nhận thanh toán tiền mặt');
+    },
+    onError: () => {
+      toast.error('❌ Lỗi xác nhận thanh toán');
+    }
   });
 
   const handleApplyDiscount = (billId: string) => {
@@ -98,6 +127,12 @@ export default function BillsPage() {
     });
   };
 
+  const handleConfirmCashPayment = (billId: string) => {
+    if (window.confirm('Xác nhận đã nhận đủ tiền mặt?')) {
+        confirmPaymentMutation.mutate(billId);
+    }
+  };
+
   const handlePrintBill = (billId: string) => {
     const bill = allBills.find((b) => b.id === billId);
     if (!bill) return;
@@ -124,7 +159,7 @@ export default function BillsPage() {
           <div class="subtitle">Smart Restaurant</div>
           <div class="info">
             <div class="row"><span>Mã HĐ:</span><span>#${bill.id.slice(0, 8)}</span></div>
-            <div class="row"><span>Bàn:</span><span>${bill.tableId || 'Online'}</span></div>
+            <div class="row"><span>Bàn:</span><span>${bill.order?.table?.tableNumber || (bill.tableId ? bill.tableId.slice(0, 8) : 'Online')}</span></div>
             <div class="row"><span>Ngày:</span><span>${new Date(bill.createdAt).toLocaleString('vi-VN')}</span></div>
           </div>
           <div class="info">
@@ -147,213 +182,128 @@ export default function BillsPage() {
     printWindow.print();
   };
 
-  const pendingBills = allBills.filter((b) => b.status === 'pending');
-  const paidBills = allBills.filter((b) => b.status === 'paid');
+  // Filter logic
+  const filteredBills = allBills.filter(bill => {
+      if (activeTab === 'pending') return bill.status === 'pending';
+      if (activeTab === 'paid') return bill.status === 'paid';
+      return true;
+  });
+
+  // Pagination logic (Client side for now as getAllBills fetches all)
+  const paginatedBills = filteredBills.slice((page - 1) * limit, page * limit);
+
+  // Columns definition
+  const columns = [
+    {
+      accessor: 'id',
+      title: 'Mã HĐ',
+      render: (bill: Bill) => <span className="font-mono font-medium">#{bill.id.slice(0, 8)}</span>
+    },
+    {
+      accessor: 'tableId',
+      title: 'Bàn',
+      render: (bill: Bill) => <Badge variant="outline" className="text-base px-3 py-1 bg-white">Bàn {bill.order?.table?.tableNumber || (bill.tableId ? bill.tableId.slice(0, 8) : 'Online')}</Badge>
+    },
+    {
+      accessor: 'total',
+      title: 'Tổng tiền',
+      render: (bill: Bill) => <span className="font-bold text-emerald-600 text-base">{Number(bill.total).toLocaleString()}₫</span>
+    },
+    {
+      accessor: 'paymentMethod',
+      title: 'Phương thức',
+      render: (bill: Bill) => {
+        if (!bill.paymentMethod) return <span className="text-gray-400">-</span>;
+        const map = {
+          cash: { label: 'Tiền mặt', color: 'bg-green-100 text-green-700 border-green-200' },
+          card: { label: 'Thẻ', color: 'bg-blue-100 text-blue-700 border-blue-200' },
+          transfer: { label: 'Chuyển khoản', color: 'bg-indigo-100 text-indigo-700 border-indigo-200' },
+          'e-wallet': { label: 'Ví điện tử', color: 'bg-purple-100 text-purple-700 border-purple-200' }
+        };
+        const style = map[bill.paymentMethod] || { label: bill.paymentMethod, color: 'bg-gray-100' };
+        return <span className={`px-2 py-1 rounded-md text-sm font-medium border ${style.color}`}>{style.label}</span>
+      }
+    },
+    {
+      accessor: 'createdAt',
+      title: 'Thời gian',
+      render: (bill: Bill) => <span className="text-gray-500 text-sm">{new Date(bill.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute:'2-digit' })}</span>
+    },
+    {
+      accessor: 'status',
+      title: 'Trạng thái',
+      render: (bill: Bill) => (
+        <Badge className={cn(
+          bill.status === 'paid' ? 'bg-emerald-500' : 'bg-orange-500'
+        )}>
+          {bill.status === 'paid' ? 'Đã thanh toán' : 'Chờ thanh toán'}
+        </Badge>
+      )
+    },
+    {
+      accessor: 'actions',
+      title: 'Thao tác',
+      textAlign: 'right',
+      render: (bill: Bill) => (
+        <div className="flex justify-end gap-2">
+           {bill.status === 'pending' && (
+             <>
+               {bill.paymentMethod === 'cash' ? (
+                 <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => handleConfirmCashPayment(bill.id)}>
+                   <CreditCard className="w-4 h-4 mr-1" /> Xác nhận
+                 </Button>
+               ) : (
+                  <>
+                  <Button size="sm" variant="outline" onClick={() => handleApplyDiscount(bill.id)}>
+                    <Percent className="w-4 h-4" />
+                  </Button>
+                  <Button size="sm" onClick={() => handleProcessPayment(bill.id)}>
+                     Thanh toán
+                  </Button>
+                  </>
+               )}
+             </>
+           )}
+           <Button size="sm" variant="secondary" onClick={() => handlePrintBill(bill.id)}>
+             <Printer className="w-4 h-4" />
+           </Button>
+        </div>
+      )
+    }
+  ];
+
+  const breadcrumbs = [
+    { label: 'Dashboard', href: paths.dashboard.home },
+    { label: 'Waiter Board', href: paths.staff.waiterBills },
+    { label: 'Bills' },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate(paths.staff.waiter)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-700" />
-            </button>
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Quản lý hóa đơn</h1>
-              <p className="text-sm text-gray-600 mt-0.5">Xử lý thanh toán và in hóa đơn</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <Page title="Quản lý hóa đơn">
+      <PageHeader title="Quản lý hóa đơn" breadcrumbs={breadcrumbs} />
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        <Tabs defaultValue="pending" className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-2 mb-6">
-            <TabsTrigger value="pending" className="flex items-center gap-2">
-              <Receipt className="w-4 h-4" />
-              Chờ thanh toán ({pendingBills.length})
-            </TabsTrigger>
-            <TabsTrigger value="paid" className="flex items-center gap-2">
-              <CreditCard className="w-4 h-4" />
-              Đã thanh toán ({paidBills.length})
-            </TabsTrigger>
-          </TabsList>
+      <DataTable.Container>       
+        <DataTable.Tabs 
+            tabs={[
+                { value: 'pending', label: 'Chờ thanh toán', color: 'orange' },
+                { value: 'paid', label: 'Lịch sử giao dịch', color: 'green' }
+            ]}
+            onChange={setActiveTab}
+        />
 
-          <TabsContent value="pending">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-4 border-emerald-600 border-t-transparent"></div>
-              </div>
-            ) : pendingBills.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 px-4 bg-white rounded-2xl border border-dashed border-gray-300">
-                <Receipt className="w-16 h-16 text-gray-400 mb-4" />
-                <p className="text-lg font-semibold text-gray-900 mb-2">
-                  Không có hóa đơn chờ thanh toán
-                </p>
-                <p className="text-sm text-gray-500">Hóa đơn mới sẽ hiển thị tại đây</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {pendingBills.map((bill) => (
-                  <div
-                    key={bill.id}
-                    className="bg-white rounded-2xl border border-gray-200 hover:shadow-xl transition-all overflow-hidden"
-                  >
-                    {/* Bill Header */}
-                    <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 text-white relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16" />
-                      <div className="relative">
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="inline-flex p-2 bg-white/20 backdrop-blur-sm rounded-lg">
-                            <Receipt className="w-5 h-5" />
-                          </div>
-                          <Badge className="bg-amber-500 hover:bg-amber-500 text-white">
-                            Chờ thanh toán
-                          </Badge>
-                        </div>
-                        <h3 className="text-xl font-bold mb-1">#{bill.id.slice(0, 8)}</h3>
-                        <p className="text-white/90 text-sm">Bàn {bill.tableId || 'Online'}</p>
-                      </div>
-                    </div>
-
-                    {/* Bill Details */}
-                    <div className="p-6 space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Tạm tính</span>
-                        <span className="font-semibold text-gray-900">
-                          {Number(bill.subtotal).toLocaleString()}₫
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Thuế VAT</span>
-                        <span className="font-semibold text-gray-900">
-                          {Number(bill.tax).toLocaleString()}₫
-                        </span>
-                      </div>
-                      {bill.discount > 0 && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Giảm giá</span>
-                          <span className="font-semibold text-emerald-600">
-                            -{Number(bill.discount).toLocaleString()}₫
-                          </span>
-                        </div>
-                      )}
-                      <div className="pt-3 border-t flex justify-between">
-                        <span className="font-semibold text-gray-900">Tổng cộng</span>
-                        <span className="text-2xl font-bold text-emerald-600">
-                          {Number(bill.total).toLocaleString()}₫
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="px-6 pb-6 space-y-2">
-                      <Button
-                        onClick={() => handleApplyDiscount(bill.id)}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        <Percent className="w-4 h-4 mr-2" />
-                        Áp dụng giảm giá
-                      </Button>
-                      <Button
-                        onClick={() => handleProcessPayment(bill.id)}
-                        className="w-full bg-emerald-600 hover:bg-emerald-700"
-                      >
-                        <CreditCard className="w-4 h-4 mr-2" />
-                        Thanh toán
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="paid">
-            {paidBills.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 px-4 bg-white rounded-2xl border border-dashed border-gray-300">
-                <CreditCard className="w-16 h-16 text-gray-400 mb-4" />
-                <p className="text-lg font-semibold text-gray-900 mb-2">
-                  Chưa có hóa đơn đã thanh toán
-                </p>
-                <p className="text-sm text-gray-500">Lịch sử thanh toán sẽ hiển thị tại đây</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {paidBills.map((bill) => (
-                  <div
-                    key={bill.id}
-                    className="bg-white rounded-2xl border border-gray-200 hover:shadow-lg transition-all overflow-hidden"
-                  >
-                    {/* Bill Header */}
-                    <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-6 text-white relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16" />
-                      <div className="relative">
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="inline-flex p-2 bg-white/20 backdrop-blur-sm rounded-lg">
-                            <CreditCard className="w-5 h-5" />
-                          </div>
-                          <Badge className="bg-emerald-500 hover:bg-emerald-500 text-white">
-                            Đã thanh toán
-                          </Badge>
-                        </div>
-                        <h3 className="text-xl font-bold mb-1">#{bill.id.slice(0, 8)}</h3>
-                        <p className="text-white/90 text-sm">
-                          {bill.paymentMethod === 'cash'
-                            ? 'Tiền mặt'
-                            : bill.paymentMethod === 'card'
-                              ? 'Thẻ'
-                              : 'Ví điện tử'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Bill Details */}
-                    <div className="p-6 space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Bàn</span>
-                        <span className="font-semibold text-gray-900">
-                          {bill.tableId || 'Online'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Ngày thanh toán</span>
-                        <span className="font-semibold text-gray-900">
-                          {new Date(bill.paidAt!).toLocaleDateString('vi-VN')}
-                        </span>
-                      </div>
-                      <div className="pt-3 border-t flex justify-between">
-                        <span className="font-semibold text-gray-900">Tổng tiền</span>
-                        <span className="text-2xl font-bold text-blue-600">
-                          {Number(bill.total).toLocaleString()}₫
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Action */}
-                    <div className="px-6 pb-6">
-                      <Button
-                        onClick={() => handlePrintBill(bill.id)}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        <Printer className="w-4 h-4 mr-2" />
-                        In hóa đơn
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
-      </div>
+        <DataTable.Content>
+            <DataTable.Table 
+                records={paginatedBills}
+                columns={columns as any}
+                page={page}
+                onPageChange={setPage}
+                recordsPerPage={limit}
+                onRecordsPerPageChange={setLimit}
+                totalRecords={filteredBills.length}
+                fetching={isLoading}
+            />
+        </DataTable.Content>
+      </DataTable.Container>
 
       {/* Discount Dialog */}
       <Dialog open={discountDialogOpen} onOpenChange={setDiscountDialogOpen}>
@@ -428,9 +378,9 @@ export default function BillsPage() {
               </Label>
             </div>
             <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50">
-              <RadioGroupItem value="e-wallet" id="e-wallet" />
-              <Label htmlFor="e-wallet" className="flex-1 cursor-pointer">
-                Ví điện tử
+              <RadioGroupItem value="transfer" id="transfer" />
+              <Label htmlFor="transfer" className="flex-1 cursor-pointer">
+                Chuyển khoản
               </Label>
             </div>
           </RadioGroup>
@@ -448,6 +398,6 @@ export default function BillsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

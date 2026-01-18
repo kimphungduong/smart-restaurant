@@ -27,13 +27,15 @@ export class OrderService {
     let isExistingOrder = false;
 
     // 1. Check if there's an existing active order for this table (only if tableId is provided)
-    // Only append to orders that are in early stages (PENDING, ACCEPTED, PREPARING)
+    // Allow appending to orders in all active states (until COMPLETED or CANCELLED)
     if (tableId) {
       order = await this.orderRepository.findOne({
         where: [
           { tableId, status: OrderStatus.PENDING },
           { tableId, status: OrderStatus.ACCEPTED },
           { tableId, status: OrderStatus.PREPARING },
+          { tableId, status: OrderStatus.READY },
+          { tableId, status: OrderStatus.SERVED },
         ],
         relations: ['items', 'table'],
       });
@@ -148,16 +150,32 @@ export class OrderService {
       }
     }
 
-    // Update order status if it was PENDING
-    if (order.status === OrderStatus.PENDING) {
+    // Update order status logic
+    // If order was PENDING, it becomes ACCEPTED
+    // If order was READY or SERVED (but has new accepted items), it reverts to ACCEPTED to go back to kitchen queue
+    if (
+      order.status === OrderStatus.PENDING || 
+      order.status === OrderStatus.READY || 
+      order.status === OrderStatus.SERVED
+    ) {
       order.status = OrderStatus.ACCEPTED;
+      // Update the order's updatedAt timestamp manually to ensure it triggers
+      order.updatedAt = new Date();
     }
 
     const savedOrder = await this.orderRepository.save(order);
 
     // Notify about accepted items
-    console.log(`✅ Items accepted for order ${orderId}`);
+    console.log(`✅ Items accepted for order ${orderId}, status updated to ${savedOrder.status}`);
+    
+    // Notify waiters
     this.eventsGateway.notifyWaiters('order:items-accepted', savedOrder);
+    
+    // Notify kitchen - sending 'order:accepted' will trigger them to refresh queue
+    // Use timeout to ensure database transaction is complete before kitchen fetches
+    setTimeout(() => {
+      this.eventsGateway.notifyKitchen('order:accepted', savedOrder);
+    }, 500);
 
     return savedOrder;
   }

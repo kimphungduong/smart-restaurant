@@ -7,7 +7,7 @@ import { CreateTableDto } from '../dtos/create-table.dto';
 import { TableFiltersDto } from '../dtos/table-filters.dto';
 import { UpdateTableStatusDto } from '../dtos/update-table-status.dto';
 import { UpdateTableDto } from '../dtos/update-table.dto';
-import { TableEntity } from '../entities/table.entity';
+import { TableEntity, TableStatus } from '../entities/table.entity';
 import { QrService } from './qr.service';
 
 @Injectable()
@@ -185,8 +185,10 @@ export class TableService {
       }
 
       // Mark table as occupied when customer scans QR
-      if (table.status === 'available') {
-        table.status = 'occupied' as any;
+      // Update if status is available or reserved (not already occupied)
+      if (table.status === TableStatus.AVAILABLE || table.status === TableStatus.RESERVED) {
+        console.log(`[TableService] Setting table ${table.tableNumber} status from ${table.status} to occupied`);
+        table.status = TableStatus.OCCUPIED;
         await this.tableRepository.save(table);
       }
 

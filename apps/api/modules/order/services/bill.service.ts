@@ -1,9 +1,11 @@
 import { Repository } from 'typeorm';
 
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { EventsGateway } from '../../../common/gateways/events.gateway';
 import { TableService } from '../../table/services/table.service';
+import { PaymentService } from '../../payment/services/payment.service';
 import { ApplyDiscountDto } from '../dtos/apply-discount.dto';
 import { CreateBillDto } from '../dtos/create-bill.dto';
 import { BillEntity, BillStatus, PaymentMethod } from '../entities/bill.entity';
@@ -17,6 +19,9 @@ export class BillService {
     @InjectRepository(OrderEntity)
     private readonly orderRepository: Repository<OrderEntity>,
     private readonly tableService: TableService,
+    @Inject(forwardRef(() => PaymentService))
+    private readonly paymentService: PaymentService,
+    private readonly eventsGateway: EventsGateway,
   ) {}
 
   async createBill(createBillDto: CreateBillDto): Promise<BillEntity> {
@@ -74,7 +79,7 @@ export class BillService {
   async getBillById(id: string): Promise<BillEntity> {
     const bill = await this.billRepository.findOne({
       where: { id },
-      relations: ['order', 'order.items', 'order.items.menuItem'],
+      relations: ['order', 'order.items', 'order.items.menuItem', 'order.table'],
     });
 
     if (!bill) {
@@ -87,7 +92,7 @@ export class BillService {
   async getBillByOrderId(orderId: string): Promise<BillEntity> {
     const bill = await this.billRepository.findOne({
       where: { orderId },
-      relations: ['order', 'order.items', 'order.items.menuItem'],
+      relations: ['order', 'order.items', 'order.items.menuItem', 'order.table'],
     });
 
     if (!bill) {
@@ -100,7 +105,7 @@ export class BillService {
   async getBillsByTable(tableId: string): Promise<BillEntity[]> {
     return this.billRepository.find({
       where: { tableId },
-      relations: ['order', 'order.items', 'order.items.menuItem'],
+      relations: ['order', 'order.items', 'order.items.menuItem', 'order.table'],
       order: { createdAt: 'DESC' },
     });
   }
@@ -148,12 +153,47 @@ export class BillService {
       throw new BadRequestException('Cannot process payment for cancelled bill');
     }
 
-    bill.status = BillStatus.PAID;
+    // Update payment method
     bill.paymentMethod = paymentMethod;
+
+    // For CASH payment, we just update the method and wait for waiter confirmation
+    if (paymentMethod === PaymentMethod.CASH) {
+      return this.billRepository.save(bill);
+    }
+
+    // For other methods (Transfer, Card, etc.), we assume auto-confirmation/mock success
+    return this.confirmPayment(id);
+  }
+
+  // Confirm payment (used by Waiter for Cash, or automatically for Transfer)
+  async confirmPayment(id: string): Promise<BillEntity> {
+    const bill = await this.getBillById(id);
+
+    if (bill.status === BillStatus.PAID) {
+      throw new BadRequestException('Bill has already been paid');
+    }
+
+    bill.status = BillStatus.PAID;
     bill.paidAt = new Date();
+
+    // Update pending payment transactions to SUCCESS
+    if (this.paymentService) {
+      try {
+        await this.paymentService.confirmTransactionsByOrder(bill.orderId);
+      } catch (error) {
+        console.error(`Failed to confirm payment transactions for order ${bill.orderId}:`, error);
+      }
+    }
 
     // Update order status to completed
     await this.orderRepository.update(bill.orderId, { status: OrderStatus.COMPLETED });
+
+    // Emit event to update waiter UI
+    try {
+      this.eventsGateway.server.emit('order:update');
+    } catch (error) {
+      console.error('Failed to emit order:update event:', error);
+    }
 
     // Release table - set status back to AVAILABLE
     if (bill.order?.tableId) {
@@ -171,7 +211,7 @@ export class BillService {
 
   async getAllBills(): Promise<BillEntity[]> {
     return this.billRepository.find({
-      relations: ['order', 'order.items', 'order.items.menuItem'],
+      relations: ['order', 'order.items', 'order.items.menuItem', 'order.table'],
       order: { createdAt: 'DESC' },
     });
   }
@@ -179,7 +219,7 @@ export class BillService {
   async getPendingBills(): Promise<BillEntity[]> {
     return this.billRepository.find({
       where: { status: BillStatus.PENDING },
-      relations: ['order', 'order.items', 'order.items.menuItem'],
+      relations: ['order', 'order.items', 'order.items.menuItem', 'order.table'],
       order: { createdAt: 'DESC' },
     });
   }

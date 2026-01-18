@@ -40,24 +40,33 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: paths.staff.waiter,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.waiterOrders,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/orders'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.waiterTables,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/tables'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.waiterBills,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/bills'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.kitchen,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/kitchen'))}</AuthGuard>,
+    element: (
+      <AuthGuard>
+        <AdminLayout />
+      </AuthGuard>
+    ),
+    children: [
+      {
+        path: paths.staff.waiter,
+        element: <Navigate to={paths.staff.waiterOrders} replace />,
+      },
+      {
+        path: paths.staff.waiterOrders,
+        element: LazyPage(() => import('@/pages/dashboard/waiter/orders')),
+      },
+      {
+        path: paths.staff.waiterTables,
+        element: LazyPage(() => import('@/pages/dashboard/waiter/tables')),
+      },
+      {
+        path: paths.staff.waiterBills,
+        element: LazyPage(() => import('@/pages/dashboard/waiter/bills')),
+      },
+      {
+        path: paths.staff.kitchen,
+        element: LazyPage(() => import('@/pages/dashboard/kitchen')),
+      },
+    ],
   },
   {
     path: paths.account.root,
