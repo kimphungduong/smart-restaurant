@@ -98,16 +98,16 @@ export class ReviewService {
     // Transform raw results to a cleaner structure
     return reviews.map(r => ({
       id: r.review_id,
-      orderId: r.review_orderId,
-      menuItemId: r.review_menuItemId,
+      orderId: r.review_orderId || r.review_order_id,
+      menuItemId: r.review_menuItemId || r.review_menu_item_id,
       rating: r.review_rating,
       comment: r.review_comment,
       tags: r.review_tags,
       images: r.review_images,
-      createdAt: r.review_createdAt,
+      createdAt: r.review_createdAt || r.review_created_at,
       user: r.user_id ? {
         id: r.user_id,
-        fullName: r.user_fullName,
+        fullName: r.user_fullName || r.user_full_name,
         avatar: r.user_avatar,
       } : null,
     }));
