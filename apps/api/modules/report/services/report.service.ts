@@ -38,6 +38,28 @@ export interface AnalyticsData {
   orderStatus: Array<{ name: string; value: number }>;
 }
 
+export interface RecentOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  totalAmount: number;
+  createdAt: Date;
+  table?: { number: string };
+}
+
+export interface DashboardOverview {
+  todayStats: {
+    revenue: number;
+    orders: number;
+    averageOrderValue: number;
+    completedOrders: number;
+  };
+  last7DaysRevenue: Array<{ date: string; revenue: number }>;
+  recentOrders: RecentOrder[];
+  topItems: Array<{ name: string; quantity: number; revenue: number }>;
+  orderStatusDistribution: Array<{ name: string; value: number }>;
+}
+
 @Injectable()
 export class ReportService {
   constructor(
@@ -401,5 +423,152 @@ export class ReportService {
     const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
     const pastDaysOfYear = (date.getTime() - firstDayOfYear.getTime()) / 86400000;
     return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+  }
+
+  /**
+   * Get dashboard overview with today's stats, 7-day trend, recent orders, and top items
+   */
+  async getDashboardOverview(): Promise<DashboardOverview> {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayEnd = new Date(todayStart);
+    todayEnd.setDate(todayEnd.getDate() + 1);
+
+    const last7DaysStart = new Date(todayStart);
+    last7DaysStart.setDate(last7DaysStart.getDate() - 6);
+
+    // 1. Today's statistics
+    const todayBills = await this.billRepository.find({
+      where: {
+        status: BillStatus.PAID,
+        createdAt: Between(todayStart, todayEnd),
+      },
+    });
+
+    const todayOrders = await this.orderRepository.count({
+      where: {
+        createdAt: Between(todayStart, todayEnd),
+      },
+    });
+
+    const todayCompletedOrders = await this.orderRepository.count({
+      where: {
+        status: OrderStatus.COMPLETED,
+        createdAt: Between(todayStart, todayEnd),
+      },
+    });
+
+    const todayRevenue = todayBills.reduce((sum, bill) => sum + Number(bill.total), 0);
+    const todayAvgOrderValue = todayBills.length > 0 ? todayRevenue / todayBills.length : 0;
+
+    // 2. Last 7 days revenue trend
+    const last7DaysBills = await this.billRepository.find({
+      where: {
+        status: BillStatus.PAID,
+        createdAt: Between(last7DaysStart, todayEnd),
+      },
+      order: { createdAt: 'ASC' },
+    });
+
+    const revenueByDayMap = new Map<string, number>();
+    last7DaysBills.forEach(bill => {
+      const dateKey = this.formatDateByTimeRange(bill.createdAt, TimeRange.DAILY);
+      revenueByDayMap.set(dateKey, (revenueByDayMap.get(dateKey) || 0) + Number(bill.total));
+    });
+
+    const last7DaysRevenue: Array<{ date: string; revenue: number }> = [];
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(todayStart);
+      date.setDate(date.getDate() - i);
+      const dateKey = this.formatDateByTimeRange(date, TimeRange.DAILY);
+      last7DaysRevenue.push({
+        date: dateKey,
+        revenue: revenueByDayMap.get(dateKey) || 0,
+      });
+    }
+
+    // 3. Recent orders (5 latest)
+    const recentOrders = await this.orderRepository.find({
+      take: 5,
+      order: { createdAt: 'DESC' },
+      relations: ['table'],
+    });
+
+    const statusNameMap: Record<string, string> = {
+      [OrderStatus.PENDING]: 'Chờ xác nhận',
+      [OrderStatus.ACCEPTED]: 'Đã xác nhận',
+      [OrderStatus.PREPARING]: 'Đang chuẩn bị',
+      [OrderStatus.READY]: 'Sẵn sàng',
+      [OrderStatus.SERVED]: 'Đã phục vụ',
+      [OrderStatus.COMPLETED]: 'Hoàn thành',
+      [OrderStatus.CANCELLED]: 'Đã hủy',
+    };
+
+    const recentOrdersData: RecentOrder[] = recentOrders.map(order => ({
+      id: order.id,
+      orderNumber: order.orderNumber,
+      status: statusNameMap[order.status] || order.status,
+      totalAmount: Number(order.totalAmount || 0),
+      createdAt: order.createdAt,
+      table: order.table ? { number: order.table.tableNumber } : undefined,
+    }));
+
+    // 4. Top 5 items (last 7 days)
+    const last7DaysOrders = await this.orderRepository.find({
+      where: {
+        status: OrderStatus.COMPLETED,
+        createdAt: Between(last7DaysStart, todayEnd),
+      },
+      relations: ['items', 'items.menuItem'],
+    });
+
+    const itemStatsMap = new Map<string, { name: string; quantity: number; revenue: number }>();
+
+    last7DaysOrders.forEach(order => {
+      order.items?.forEach(orderItem => {
+        if (!orderItem.menuItem) return;
+        const key = orderItem.menuItemId;
+        const current = itemStatsMap.get(key) || {
+          name: orderItem.menuItem.name,
+          quantity: 0,
+          revenue: 0,
+        };
+        current.quantity += orderItem.quantity;
+        current.revenue += Number(orderItem.price) * orderItem.quantity;
+        itemStatsMap.set(key, current);
+      });
+    });
+
+    const topItems = Array.from(itemStatsMap.values())
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 5);
+
+    // 5. Order status distribution (today)
+    const todayOrdersByStatus = await this.orderRepository
+      .createQueryBuilder('order')
+      .select('order.status', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .where('order.createdAt >= :todayStart', { todayStart })
+      .andWhere('order.createdAt < :todayEnd', { todayEnd })
+      .groupBy('order.status')
+      .getRawMany();
+
+    const orderStatusDistribution = todayOrdersByStatus.map(item => ({
+      name: statusNameMap[item.status] || item.status,
+      value: parseInt(item.count),
+    }));
+
+    return {
+      todayStats: {
+        revenue: todayRevenue,
+        orders: todayOrders,
+        averageOrderValue: todayAvgOrderValue,
+        completedOrders: todayCompletedOrders,
+      },
+      last7DaysRevenue,
+      recentOrders: recentOrdersData,
+      topItems,
+      orderStatusDistribution,
+    };
   }
 }

@@ -46,6 +46,28 @@ export interface SummaryStats {
   totalItems: number;
 }
 
+export interface RecentOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  totalAmount: number;
+  createdAt: string;
+  table?: { number: string };
+}
+
+export interface DashboardOverview {
+  todayStats: {
+    revenue: number;
+    orders: number;
+    averageOrderValue: number;
+    completedOrders: number;
+  };
+  last7DaysRevenue: Array<{ date: string; revenue: number }>;
+  recentOrders: RecentOrder[];
+  topItems: Array<{ name: string; quantity: number; revenue: number }>;
+  orderStatusDistribution: Array<{ name: string; value: number }>;
+}
+
 export type TimeRange = 'daily' | 'weekly' | 'monthly';
 
 interface ApiResponse<T> {
@@ -96,5 +118,11 @@ export const getSummaryStats = async (
   const response = await axiosInstance.get<ApiResponse<SummaryStats>>('/report/summary', {
     params: { startDate, endDate },
   });
+  return response.data.data;
+};
+
+// Get dashboard overview
+export const getDashboardOverview = async (): Promise<DashboardOverview> => {
+  const response = await axiosInstance.get<ApiResponse<DashboardOverview>>('/report/dashboard');
   return response.data.data;
 };

@@ -63,4 +63,17 @@ export class ReportController {
       message: 'Summary statistics retrieved successfully',
     };
   }
+
+  /**
+   * Get dashboard overview with today's stats, 7-day trend, and recent activity
+   * @returns Dashboard overview data for home page
+   */
+  @Get('dashboard')
+  async getDashboardOverview() {
+    const overview = await this.reportService.getDashboardOverview();
+    return {
+      data: overview,
+      message: 'Dashboard overview retrieved successfully',
+    };
+  }
 }
