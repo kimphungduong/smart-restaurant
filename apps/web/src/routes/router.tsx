@@ -4,6 +4,7 @@ import { GuestGuard } from '@/guards/guest-guard';
 import { AuthLayout } from '@/layouts/auth';
 import { BasicLayout } from '@/layouts/basic-layout';
 import { AdminLayout } from '@/layouts/dashboard';
+import { StaffLayout } from '@/layouts/staff';
 import { LazyPage } from './lazy-page';
 import { paths } from './paths';
 
@@ -33,16 +34,13 @@ const router = createBrowserRouter([
         path: paths.auth.googleCallback,
         element: LazyPage(() => import('@/pages/auth/google-callback')),
       },
-      // {
-      //   path: paths.auth.register,
-      //   element: LazyPage(() => import('@/pages/auth/register')),
-      // },
     ],
   },
+  // Staff Apps - Separate layout without dashboard sidebar
   {
     element: (
       <AuthGuard>
-        <AdminLayout />
+        <StaffLayout />
       </AuthGuard>
     ),
     children: [

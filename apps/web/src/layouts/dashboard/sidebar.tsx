@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { BiSolidCategory } from 'react-icons/bi';
 import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
-import { MdDashboard, MdKitchen, MdReceipt, MdRestaurantMenu, MdReceiptLong } from 'react-icons/md';
+import { MdDashboard, MdKitchen, MdRestaurantMenu, MdReceiptLong } from 'react-icons/md';
 import { SiModin } from 'react-icons/si';
 import { TbPicnicTable } from 'react-icons/tb';
 import { Link, useLocation } from 'react-router-dom';
@@ -20,35 +20,20 @@ const menuItems = [
     icon: MdDashboard,
     section: 'OVERVIEW',
   },
+  // Staff Apps - Direct links (không có menu con)
   {
-    title: 'Waiter Board',
+    title: 'Waiter ',
+    href: paths.staff.waiterOrders,
     icon: MdRestaurantMenu,
     section: 'STAFF APPS',
-    isExpandable: true,
-    children: [
-      {
-        title: 'Orders',
-        href: paths.staff.waiterOrders,
-        icon: MdRestaurantMenu,
-      },
-      {
-        title: 'Tables',
-        href: paths.staff.waiterTables,
-        icon: TbPicnicTable,
-      },
-      {
-        title: 'Bills',
-        href: paths.staff.waiterBills,
-        icon: MdReceipt,
-      },
-    ],
   },
   {
-    title: 'Kitchen Board',
+    title: 'Kitchen',
     href: paths.staff.kitchen,
     icon: MdKitchen,
     section: 'STAFF APPS',
   },
+  // Management section
   {
     title: 'Users',
     icon: FaUsers,
@@ -176,7 +161,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                 {items.map((item) => {
                   const Icon = item.icon;
 
-                  // Handle expandable items (Examples)
+                  // Handle expandable items
                   if (item.isExpandable) {
                     const isExpanded = expandedSections.includes(item.title);
                     const hasActiveChild = item.children?.some(
@@ -214,7 +199,6 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                           {item.children && (
                             <div className="ml-7 mt-1.5 space-y-1 border-l-2 pl-4">
                               {item.children.map((child) => {
-                                const ChildIcon = (child as any).icon;
                                 return (
                                   <Link
                                     key={child.href}
@@ -226,7 +210,6 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                                         : 'text-muted-foreground hover:text-foreground'
                                     )}
                                   >
-                                    {ChildIcon && <ChildIcon className="h-4 w-4" />}
                                     {child.title}
                                   </Link>
                                 );
@@ -238,8 +221,8 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                     );
                   }
 
-                  // Handle regular items
-                  const isActive = location.pathname === item.href;
+                  // Handle regular items (direct links)
+                  const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
 
                   return (
                     <div key={item.href}>

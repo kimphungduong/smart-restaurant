@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CreditCard, Percent,  Printer } from 'lucide-react';
-// import { useNavigate } from 'react-router-dom';
+import { CreditCard, Percent, Printer, Clock, Receipt } from 'lucide-react';
+import { MdRestaurant } from 'react-icons/md';
 import { toast } from 'sonner';
 import { ApplyDiscountData, Bill, billApi, ProcessPaymentData } from '@/api/bill.api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DataTable } from '@/components/data-table';
 import {
   Dialog,
   DialogContent,
@@ -20,12 +19,139 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { paths } from '@/routes/paths';
-import { PageHeader } from '@/components/page-header';
 import { Page } from '@/components/page';
 
+// BillCard Component
+function BillCard({
+  bill,
+  onDiscount,
+  onPayment,
+  onConfirmCash,
+  onPrint,
+  isLoading,
+}: {
+  bill: Bill;
+  onDiscount: (id: string) => void;
+  onPayment: (id: string) => void;
+  onConfirmCash: (id: string) => void;
+  onPrint: (id: string) => void;
+  isLoading?: boolean;
+}) {
+  const isPending = bill.status === 'pending';
+  const isPaid = bill.status === 'paid';
+  const isCashPending = isPending && bill.paymentMethod === 'cash';
+
+  return (
+    <div className={cn(
+      "flex flex-col bg-white rounded-xl border shadow-sm hover:shadow-md transition-all overflow-hidden",
+      isPending && "border-orange-200",
+      isPaid && "border-emerald-200"
+    )}>
+      {/* Header */}
+      <div className={cn(
+        'flex items-center justify-between p-4 border-b',
+        isPending && 'bg-orange-50 border-orange-200',
+        isPaid && 'bg-emerald-50 border-emerald-200'
+      )}>
+        <div className="flex items-center gap-2">
+          <MdRestaurant className="w-4 h-4 text-purple-500" />
+          <h3 className="text-base font-bold text-gray-900">
+            Bàn {bill.order?.table?.tableNumber || (bill.tableId ? bill.tableId.slice(0, 8) : 'Online')}
+          </h3>
+        </div>
+        <Badge className={cn(
+          'text-xs',
+          isPaid ? 'bg-emerald-500' : 'bg-orange-500'
+        )}>
+          {isPaid ? 'Đã thanh toán' : 'Chờ xác nhận'}
+        </Badge>
+      </div>
+
+      {/* Body */}
+      <div className="flex-1 p-4 space-y-3">
+        {/* Bill ID */}
+        <div className="flex justify-between text-sm">
+          <span className="text-gray-500">Mã HĐ</span>
+          <span className="font-mono font-medium">#{bill.id.slice(0, 8)}</span>
+        </div>
+
+        {/* Payment Method */}
+        {bill.paymentMethod && (
+          <div className="flex justify-between text-sm">
+            <span className="text-gray-500">Phương thức</span>
+            <span className="font-medium">
+              {bill.paymentMethod === 'cash' && 'Tiền mặt'}
+              {bill.paymentMethod === 'card' && 'Thẻ ngân hàng'}
+              {bill.paymentMethod === 'transfer' && 'Chuyển khoản'}
+              {bill.paymentMethod === 'e-wallet' && 'Ví điện tử'}
+            </span>
+          </div>
+        )}
+
+        {/* Total */}
+        <div className="flex justify-between items-center text-sm">
+          <span className="text-gray-500">Tổng tiền</span>
+          <span className="font-bold text-orange-600">
+            {Number(bill.total).toLocaleString()}đ
+          </span>
+        </div>
+
+        {/* Time */}
+        <div className="flex items-center gap-1 text-sm text-gray-400">
+          <Clock className="w-3.5 h-3.5" />
+          <span>{new Date(bill.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="p-4 pt-0 space-y-2 bg-gray-50 border-t">
+        {isPending && (
+          <>
+            {isCashPending ? (
+              <Button
+                onClick={() => onConfirmCash(bill.id)}
+                disabled={isLoading}
+                className="w-full h-10 bg-emerald-600 hover:bg-emerald-700 font-bold"
+              >
+                <CreditCard className="w-4 h-4 mr-2" />
+                Xác nhận thanh toán
+              </Button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => onDiscount(bill.id)}
+                  disabled={isLoading}
+                  className="h-10"
+                >
+                  <Percent className="w-4 h-4 mr-1" />
+                  Giảm giá
+                </Button>
+                <Button
+                  onClick={() => onPayment(bill.id)}
+                  disabled={isLoading}
+                  className="h-10 bg-purple-600 hover:bg-purple-700 font-bold"
+                >
+                  Thanh toán
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+        <Button
+          variant="secondary"
+          onClick={() => onPrint(bill.id)}
+          className="w-full h-9"
+        >
+          <Printer className="w-4 h-4 mr-2" />
+          In hóa đơn
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function BillsPage() {
-  // const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selectedBillId, setSelectedBillId] = useState<string>('');
   const [discountDialogOpen, setDiscountDialogOpen] = useState(false);
@@ -34,11 +160,6 @@ export default function BillsPage() {
   const [discountValue, setDiscountValue] = useState('');
   const [discountReason, setDiscountReason] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer' | 'e-wallet'>('cash');
-
-  // useDataTable state manual management for simplicity
-  const [activeTab, setActiveTab] = useState('pending');
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
 
   const { data: allBills = [], isLoading } = useQuery({
     queryKey: ['all-bills'],
@@ -66,17 +187,10 @@ export default function BillsPage() {
       billApi.processPayment(billId, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['all-bills'] });
-      // If Cash, show message waiting for confirmation (though we might auto-confirm in this UI based on requirement)
-      // Actually backend logic for processPayment(CASH) returns PENDING.
-      // But here if Waiter uses "Thanh toán" dialog, they probably imply confirmation.
-      // Wait, the "Process Payment" dialog is for Waiter to initiate payment?
-      // Or confirming Customer request?
-      // Let's assume this dialog is Waiter manually processing payment.
-      
       if (variables.data.paymentMethod === 'cash') {
-         toast.success('✅ Đã ghi nhận thanh toán tiền mặt (Chờ xác nhận)');
+        toast.success('✅ Đã ghi nhận thanh toán tiền mặt (Chờ xác nhận)');
       } else {
-         toast.success('✅ Thanh toán thành công');
+        toast.success('✅ Thanh toán thành công');
       }
       setPaymentDialogOpen(false);
     },
@@ -129,7 +243,7 @@ export default function BillsPage() {
 
   const handleConfirmCashPayment = (billId: string) => {
     if (window.confirm('Xác nhận đã nhận đủ tiền mặt?')) {
-        confirmPaymentMutation.mutate(billId);
+      confirmPaymentMutation.mutate(billId);
     }
   };
 
@@ -140,18 +254,32 @@ export default function BillsPage() {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
 
+    const items = bill.order?.items || [];
+    const itemsHtml = items.map((item: any) => `
+      <div class="item-row">
+        <span class="item-name">${item.quantity}x ${item.menuItem?.name || 'Món ăn'}</span>
+        <span class="item-price">${Number(item.price * item.quantity).toLocaleString()}₫</span>
+      </div>
+    `).join('');
+
     printWindow.document.write(`
       <html>
         <head>
           <title>Hóa đơn #${bill.id.slice(0, 8)}</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: 0 auto; }
-            h1 { text-align: center; font-size: 24px; margin-bottom: 5px; }
-            .subtitle { text-align: center; color: #666; margin-bottom: 20px; }
+            body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: 0 auto; font-size: 14px; }
+            h1 { text-align: center; font-size: 20px; margin-bottom: 5px; }
+            .subtitle { text-align: center; color: #666; margin-bottom: 20px; font-size: 12px; }
             .info { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #999; }
             .row { display: flex; justify-content: space-between; margin: 5px 0; }
-            .total { font-size: 18px; font-weight: bold; margin-top: 10px; padding-top: 10px; border-top: 2px solid #000; }
-            .footer { text-align: center; margin-top: 30px; color: #666; font-size: 12px; }
+            .items-section { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #999; }
+            .items-title { font-weight: bold; margin-bottom: 10px; }
+            .item-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13px; }
+            .item-name { flex: 1; }
+            .item-price { text-align: right; min-width: 80px; }
+            .summary { margin-bottom: 10px; }
+            .total { font-size: 16px; font-weight: bold; margin-top: 10px; padding-top: 10px; border-top: 2px solid #000; }
+            .footer { text-align: center; margin-top: 30px; color: #666; font-size: 11px; }
           </style>
         </head>
         <body>
@@ -162,13 +290,17 @@ export default function BillsPage() {
             <div class="row"><span>Bàn:</span><span>${bill.order?.table?.tableNumber || (bill.tableId ? bill.tableId.slice(0, 8) : 'Online')}</span></div>
             <div class="row"><span>Ngày:</span><span>${new Date(bill.createdAt).toLocaleString('vi-VN')}</span></div>
           </div>
-          <div class="info">
+          <div class="items-section">
+            <div class="items-title">Chi tiết món ăn:</div>
+            ${itemsHtml || '<div style="color: #999;">Không có dữ liệu</div>'}
+          </div>
+          <div class="summary">
             <div class="row"><span>Tạm tính:</span><span>${Number(bill.subtotal).toLocaleString()}₫</span></div>
-            <div class="row"><span>Thuế VAT:</span><span>${Number(bill.tax).toLocaleString()}₫</span></div>
+            <div class="row"><span>Thuế VAT (10%):</span><span>${Number(bill.tax).toLocaleString()}₫</span></div>
             ${bill.discount > 0 ? `<div class="row"><span>Giảm giá:</span><span>-${Number(bill.discount).toLocaleString()}₫</span></div>` : ''}
           </div>
           <div class="total">
-            <div class="row"><span>Tổng cộng:</span><span>${Number(bill.total).toLocaleString()}₫</span></div>
+            <div class="row"><span>TỔNG CỘNG:</span><span>${Number(bill.total).toLocaleString()}₫</span></div>
           </div>
           <div class="footer">
             <p>Cảm ơn quý khách!</p>
@@ -182,128 +314,45 @@ export default function BillsPage() {
     printWindow.print();
   };
 
-  // Filter logic
-  const filteredBills = allBills.filter(bill => {
-      if (activeTab === 'pending') return bill.status === 'pending';
-      if (activeTab === 'paid') return bill.status === 'paid';
-      return true;
-  });
+  // Filter only pending bills
+  const pendingBills = allBills.filter(bill => bill.status === 'pending');
 
-  // Pagination logic (Client side for now as getAllBills fetches all)
-  const paginatedBills = filteredBills.slice((page - 1) * limit, page * limit);
-
-  // Columns definition
-  const columns = [
-    {
-      accessor: 'id',
-      title: 'Mã HĐ',
-      render: (bill: Bill) => <span className="font-mono font-medium">#{bill.id.slice(0, 8)}</span>
-    },
-    {
-      accessor: 'tableId',
-      title: 'Bàn',
-      render: (bill: Bill) => <Badge variant="outline" className="text-base px-3 py-1 bg-white">Bàn {bill.order?.table?.tableNumber || (bill.tableId ? bill.tableId.slice(0, 8) : 'Online')}</Badge>
-    },
-    {
-      accessor: 'total',
-      title: 'Tổng tiền',
-      render: (bill: Bill) => <span className="font-bold text-emerald-600 text-base">{Number(bill.total).toLocaleString()}₫</span>
-    },
-    {
-      accessor: 'paymentMethod',
-      title: 'Phương thức',
-      render: (bill: Bill) => {
-        if (!bill.paymentMethod) return <span className="text-gray-400">-</span>;
-        const map = {
-          cash: { label: 'Tiền mặt', color: 'bg-green-100 text-green-700 border-green-200' },
-          card: { label: 'Thẻ', color: 'bg-blue-100 text-blue-700 border-blue-200' },
-          transfer: { label: 'Chuyển khoản', color: 'bg-indigo-100 text-indigo-700 border-indigo-200' },
-          'e-wallet': { label: 'Ví điện tử', color: 'bg-purple-100 text-purple-700 border-purple-200' }
-        };
-        const style = map[bill.paymentMethod] || { label: bill.paymentMethod, color: 'bg-gray-100' };
-        return <span className={`px-2 py-1 rounded-md text-sm font-medium border ${style.color}`}>{style.label}</span>
-      }
-    },
-    {
-      accessor: 'createdAt',
-      title: 'Thời gian',
-      render: (bill: Bill) => <span className="text-gray-500 text-sm">{new Date(bill.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute:'2-digit' })}</span>
-    },
-    {
-      accessor: 'status',
-      title: 'Trạng thái',
-      render: (bill: Bill) => (
-        <Badge className={cn(
-          bill.status === 'paid' ? 'bg-emerald-500' : 'bg-orange-500'
-        )}>
-          {bill.status === 'paid' ? 'Đã thanh toán' : 'Chờ thanh toán'}
-        </Badge>
-      )
-    },
-    {
-      accessor: 'actions',
-      title: 'Thao tác',
-      textAlign: 'right',
-      render: (bill: Bill) => (
-        <div className="flex justify-end gap-2">
-           {bill.status === 'pending' && (
-             <>
-               {bill.paymentMethod === 'cash' ? (
-                 <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => handleConfirmCashPayment(bill.id)}>
-                   <CreditCard className="w-4 h-4 mr-1" /> Xác nhận
-                 </Button>
-               ) : (
-                  <>
-                  <Button size="sm" variant="outline" onClick={() => handleApplyDiscount(bill.id)}>
-                    <Percent className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" onClick={() => handleProcessPayment(bill.id)}>
-                     Thanh toán
-                  </Button>
-                  </>
-               )}
-             </>
-           )}
-           <Button size="sm" variant="secondary" onClick={() => handlePrintBill(bill.id)}>
-             <Printer className="w-4 h-4" />
-           </Button>
-        </div>
-      )
-    }
-  ];
-
-  const breadcrumbs = [
-    { label: 'Dashboard', href: paths.dashboard.home },
-    { label: 'Waiter Board', href: paths.staff.waiterBills },
-    { label: 'Bills' },
-  ];
+  const isMutating = applyDiscountMutation.isPending || processPaymentMutation.isPending || confirmPaymentMutation.isPending;
 
   return (
     <Page title="Quản lý hóa đơn">
-      <PageHeader title="Quản lý hóa đơn" breadcrumbs={breadcrumbs} />
-
-      <DataTable.Container>       
-        <DataTable.Tabs 
-            tabs={[
-                { value: 'pending', label: 'Chờ thanh toán', color: 'orange' },
-                { value: 'paid', label: 'Lịch sử giao dịch', color: 'green' }
-            ]}
-            onChange={setActiveTab}
-        />
-
-        <DataTable.Content>
-            <DataTable.Table 
-                records={paginatedBills}
-                columns={columns as any}
-                page={page}
-                onPageChange={setPage}
-                recordsPerPage={limit}
-                onRecordsPerPageChange={setLimit}
-                totalRecords={filteredBills.length}
-                fetching={isLoading}
-            />
-        </DataTable.Content>
-      </DataTable.Container>
+      {/* Content */}
+      <div className="space-y-6">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-purple-600 border-t-transparent"></div>
+          </div>
+        ) : pendingBills.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 px-4 bg-white rounded-2xl border border-dashed border-gray-300">
+            <Receipt className="w-16 h-16 text-gray-400 mb-4" />
+            <p className="text-lg font-semibold text-gray-900 mb-2">
+              Không có hóa đơn chờ xác nhận
+            </p>
+            <p className="text-sm text-gray-500">
+              Hóa đơn mới sẽ hiển thị tại đây
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {pendingBills.map((bill) => (
+              <BillCard
+                key={bill.id}
+                bill={bill}
+                onDiscount={handleApplyDiscount}
+                onPayment={handleProcessPayment}
+                onConfirmCash={handleConfirmCashPayment}
+                onPrint={handlePrintBill}
+                isLoading={isMutating}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Discount Dialog */}
       <Dialog open={discountDialogOpen} onOpenChange={setDiscountDialogOpen}>

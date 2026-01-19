@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { LayoutGrid, Receipt, Users, Check, Clock } from 'lucide-react';
+import { LayoutGrid, Receipt, Users, Check, Clock, MapPin } from 'lucide-react';
 // import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { billApi, CreateBillData } from '@/api/bill.api';
 import { TableWithOrders, waiterApi } from '@/api/waiter.api';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/components/page-header';
+
 import { Page } from '@/components/page';
 import {
   Dialog,
@@ -18,6 +18,13 @@ import {
 } from '@/components/ui/dialog';
 import { paths } from '@/routes/paths';
 import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 type TableFilter = 'all' | 'occupied' | 'empty';
 
@@ -27,6 +34,7 @@ export default function TablesPage() {
   const [createBillDialogOpen, setCreateBillDialogOpen] = useState(false);
   const [isCreatingBill, setIsCreatingBill] = useState(false);
   const [filter, setFilter] = useState<TableFilter>('all');
+  const [zoneFilter, setZoneFilter] = useState<string>('all');
 
   // Get all tables
   const { data: allTables = [], isLoading: isLoadingTables } = useQuery({
@@ -47,18 +55,32 @@ export default function TablesPage() {
     activeTables.map((t) => [t.tableId, t])
   );
 
-  // Filter tables based on status - use backend status for occupancy
-  // 'occupied' status is set when customer scans QR
+  const occupiedCount = allTables.filter((t) => t.status === 'occupied' || t.status === 'reserved').length;
+  const emptyCount = allTables.filter((t) => t.status === 'available').length;
+
+  // Get unique zones from tables
+  const uniqueZones = Array.from(new Set(
+    allTables
+      .filter((t) => t.location)
+      .map((t) => t.location)
+  )).sort();
+
+  // Filter tables based on status AND zone
   const filteredTables = allTables
     .filter((t) => t.status !== 'inactive')
     .filter((table) => {
-      if (filter === 'all') return true;
-      const isOccupied = table.status === 'occupied' || table.status === 'reserved';
-      return filter === 'occupied' ? isOccupied : !isOccupied;
+      // Status filter
+      if (filter === 'occupied') {
+        const isOccupied = table.status === 'occupied' || table.status === 'reserved';
+        if (!isOccupied) return false;
+      } else if (filter === 'empty') {
+        const isOccupied = table.status === 'occupied' || table.status === 'reserved';
+        if (isOccupied) return false;
+      }
+      // Zone filter
+      if (zoneFilter !== 'all' && table.location !== zoneFilter) return false;
+      return true;
     });
-
-  const occupiedCount = allTables.filter((t) => t.status === 'occupied' || t.status === 'reserved').length;
-  const emptyCount = allTables.filter((t) => t.status === 'available').length;
 
   const handleCreateBill = async (tableData: TableWithOrders) => {
     if (tableData.activeOrders.length === 0) {
@@ -107,18 +129,16 @@ export default function TablesPage() {
 
   const isLoading = isLoadingTables;
   
-  const breadcrumbs = [
-    { label: 'Dashboard', href: paths.dashboard.home },
-    { label: 'Waiter Board', href: paths.staff.waiterTables },
-    { label: 'Tables' },
-  ];
+
 
   return (
     <Page title="Quản lý bàn ăn">
-      <PageHeader title="Quản lý bàn ăn" breadcrumbs={breadcrumbs} />
 
-      {/* Filter Tabs */}
-      <div className="border-b mb-6">
+
+      {/* Filter Section */}
+      <div className="mb-6 space-y-3">
+        {/* Status Tabs */}
+        <div className="border-b">
           <div className="flex gap-1">
             <button
               onClick={() => setFilter('all')}
@@ -165,6 +185,26 @@ export default function TablesPage() {
               )}
             </button>
           </div>
+        </div>
+
+        {/* Zone Filter - Separate Row */}
+        {uniqueZones.length > 0 && (
+          <div className="flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-gray-400" />
+            <span className="text-sm text-gray-500">Khu vực:</span>
+            <Select value={zoneFilter} onValueChange={setZoneFilter}>
+              <SelectTrigger className="w-[160px] h-9 text-sm font-medium">
+                <SelectValue placeholder="Tất cả khu vực" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả khu vực</SelectItem>
+                {uniqueZones.map((zone) => (
+                  <SelectItem key={zone} value={zone!}>{zone}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
       {/* Content */}
@@ -333,8 +373,8 @@ export default function TablesPage() {
                     </div>
                     <div className="pt-2 border-t flex justify-between">
                       <span className="font-semibold text-gray-900">Tổng cộng</span>
-                      <span className="text-xl font-bold text-purple-600">
-                        {(orderTotal * 1.1).toLocaleString()}₫
+                      <span className="text-xl font-bold text-orange-600">
+                        {(orderTotal * 1.1).toLocaleString()}đ
                       </span>
                     </div>
                   </div>

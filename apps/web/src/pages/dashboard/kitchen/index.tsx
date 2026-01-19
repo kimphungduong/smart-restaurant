@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useKitchenOrders } from '@/hooks';
 import { cn } from '@/lib/utils';
-import { PageHeader } from '@/components/page-header';
+
 import { Page } from '@/components/page';
 import { paths } from '@/routes/paths';
 
@@ -31,6 +31,7 @@ function KitchenOrderCard({
 }) {
   const [timeLeft, setTimeLeft] = useState<{ m: number; s: number } | null>(null);
   const [isOverdue, setIsOverdue] = useState(false);
+  const [isTimerLoading, setIsTimerLoading] = useState(true); // Track if timer is loading
 
   // Filter items based on displayStatuses if provided
   const visibleItems = order.items.filter((item) => {
@@ -51,7 +52,8 @@ function KitchenOrderCard({
     // Only run timer if we are showing PREPARING items
     const viewingPreparing = !displayStatuses || displayStatuses.includes('preparing');
     if (viewingPreparing && order.status === OrderStatus.PREPARING) {
-      const interval = setInterval(() => {
+      // Calculate immediately on mount to avoid flicker
+      const calculateTime = () => {
         const startTime = new Date(order.updatedAt).getTime();
         const durationMs = totalPrepTimeMinutes * 60 * 1000;
         const endTime = startTime + durationMs;
@@ -68,9 +70,19 @@ function KitchenOrderCard({
             s: Math.floor((diff % 60000) / 1000),
           });
         }
-      }, 1000);
+        setIsTimerLoading(false); // Timer loaded
+      };
+
+      // Calculate immediately
+      calculateTime();
+
+      // Then update every second
+      const interval = setInterval(calculateTime, 1000);
 
       return () => clearInterval(interval);
+    } else {
+      // Not viewing preparing, no need for timer loading
+      setIsTimerLoading(false);
     }
   }, [order.status, order.updatedAt, totalPrepTimeMinutes, displayStatuses]);
 
@@ -106,23 +118,42 @@ function KitchenOrderCard({
           headerBg
         )}
       >
-        <div className="flex items-center gap-2">
-           <MdRestaurant className={cn("w-5 h-5", iconColor)} />
-           <h3 className="text-lg font-bold text-gray-900">{tableName}</h3>
+        <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+                <MdRestaurant className={cn("w-4 h-4", iconColor)} />
+                <h3 className="text-base font-bold text-gray-900">{tableName}</h3>
+            </div>
+            
+            {/* Status Badge - Consistent with Waiter */}
+            <Badge className={cn(
+                "w-fit border",
+                order.status === 'accepted' && "bg-blue-100 text-blue-800 border-blue-200",
+                order.status === 'preparing' && "bg-orange-100 text-orange-800 border-orange-200", // Kitchen uses orange/preparing
+                order.status === 'ready' && "bg-emerald-100 text-emerald-800 border-emerald-200"
+            )}>
+                {order.status === 'accepted' && "Chờ chế biến"}
+                {order.status === 'preparing' && "Đang chế biến"}
+                {order.status === 'ready' && "Sẵn sàng"}
+            </Badge>
         </div>
         
         {/* Timer / TimeAgo */}
-        {isViewingPreparing && timeLeft ? (
+        {isViewingPreparing && isTimerLoading ? (
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md text-sm border self-start bg-gray-100 text-gray-400 border-gray-200">
+               <Clock className="w-3.5 h-3.5 animate-pulse" />
+               <span className="animate-pulse">--:--</span>
+            </div>
+        ) : isViewingPreparing && timeLeft ? (
             <div className={cn(
-               "flex items-center gap-1 px-2 py-0.5 rounded-md font-bold font-mono text-base border",
+               "flex items-center gap-1 px-2 py-0.5 rounded-md font-bold font-mono text-sm border self-start",
                isOverdue ? "bg-red-100 text-red-600 border-red-200 animate-pulse" : "bg-white text-orange-600 border-orange-200"
             )}>
-               <Clock className="w-4 h-4" />
+               <Clock className="w-3.5 h-3.5" />
                {timeLeft.m}:{timeLeft.s.toString().padStart(2, '0')}
             </div>
         ) : (
-            <div className="flex items-center gap-1 text-gray-500 text-sm font-medium">
-               <Clock className="w-4 h-4" />
+            <div className="flex items-center gap-1 text-gray-500 text-sm font-medium self-start">
+               <Clock className="w-3.5 h-3.5" />
                <span>{timeAgo}</span>
             </div>
         )}
@@ -133,17 +164,17 @@ function KitchenOrderCard({
          {visibleItems.map((item, idx) => (
             <div key={`${item.id}-${idx}`} className="flex flex-col text-gray-800 bg-gray-50 p-2 rounded-lg border border-gray-100">
                <div className="flex justify-between items-start">
-                  <span className="font-bold text-base">{item.quantity}x {item.menuItem?.name}</span>
+                  <span className="font-medium text-sm">{item.quantity}x {item.menuItem?.name}</span>
                   {item.menuItem?.prepTimeMinutes && (
-                     <span className="text-xs text-gray-400 mt-1">{item.menuItem.prepTimeMinutes}p</span>
+                     <span className="text-xs text-gray-400 mt-0.5">{item.menuItem.prepTimeMinutes}p</span>
                   )}
                </div>
                
                {/* Modifiers */}
                {item.modifiers && item.modifiers.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-1">
+                  <div className="mt-1 flex flex-wrap gap-1">
                      {item.modifiers.map((mod: any, i: number) => (
-                        <span key={i} className="text-xs bg-white px-1.5 py-0.5 rounded text-gray-600 border border-gray-200">
+                        <span key={i} className="text-xs bg-white px-1.5 py-0 rounded text-gray-600 border border-gray-200">
                            {mod.name || mod.optionName}
                         </span>
                      ))}
@@ -226,11 +257,7 @@ export default function KitchenDashboard() {
     }
   };
 
-  const breadcrumbs = [
-    { label: 'Dashboard', href: paths.dashboard.home },
-    { label: 'Staff Apps' },
-    { label: 'Kitchen Board' },
-  ];
+
 
   // Logic to split orders
   const allActiveOrders = [...queueOrders, ...preparingOrders];
@@ -256,8 +283,8 @@ export default function KitchenDashboard() {
   const isLoading = isQueueLoading;
 
   return (
-    <Page title="Kitchen Board">
-      <PageHeader title="Kitchen Board" breadcrumbs={breadcrumbs} />
+    <Page title="Kitchen">
+
 
       {/* Tab Navigation (Waiter Style) */}
       <div className="border-b mb-6">

@@ -93,7 +93,7 @@ export function OrderCard({
         {/* Total Amount */}
         <div className="flex items-center justify-between pt-2 border-t">
           <p className="font-bold">Tổng cộng</p>
-          <p className="font-bold text-lg text-primary">
+          <p className="font-bold text-lg text-orange-600">
             {Number(order.totalAmount).toLocaleString('vi-VN')}đ
           </p>
         </div>

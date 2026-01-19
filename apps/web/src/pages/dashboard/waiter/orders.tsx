@@ -8,7 +8,6 @@ import { toast } from 'sonner';
 import { Order, OrderStatus } from '@/api/entities';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/components/page-header';
 import { Page } from '@/components/page';
 import {
   Dialog,
@@ -83,34 +82,56 @@ function OrderCard({
           !isPending && !isReady && 'bg-gray-50 border-gray-200'
         )}
       >
-        <div className="flex items-center gap-2">
-          {order.tableId ? (
-            <>
-              <MdRestaurant className="w-4 h-4 text-orange-500" />
-              <h3 className="text-base font-bold text-gray-900">
-                Bàn {order.table?.tableNumber || order.tableId}
-              </h3>
-            </>
-          ) : (
-            <>
-              <Smartphone className="w-4 h-4 text-blue-500" />
-              <h3 className="text-base font-bold text-gray-900">Online</h3>
-            </>
-          )}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            {order.tableId ? (
+              <>
+                <MdRestaurant className="w-4 h-4 text-orange-500" />
+                <h3 className="text-base font-bold text-gray-900">
+                  Bàn {order.table?.tableNumber || order.tableId}
+                </h3>
+              </>
+            ) : (
+              <>
+                <Smartphone className="w-4 h-4 text-blue-500" />
+                <h3 className="text-base font-bold text-gray-900">Online</h3>
+              </>
+            )}
+          </div>
+
+          {/* Status Badge */}
+          <Badge className={cn(
+            "w-fit border",
+            order.status === OrderStatus.PENDING && "bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100",
+            order.status === OrderStatus.ACCEPTED && "bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-100",
+            order.status === OrderStatus.PREPARING && "bg-indigo-100 text-indigo-800 border-indigo-200 hover:bg-indigo-100",
+            order.status === OrderStatus.READY && "bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-100",
+            order.status === OrderStatus.SERVED && "bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-100",
+            order.status === OrderStatus.COMPLETED && "bg-green-100 text-green-800 border-green-200 hover:bg-green-100",
+            order.status === OrderStatus.CANCELLED && "bg-red-100 text-red-800 border-red-200 hover:bg-red-100"
+          )}>
+            {order.status === OrderStatus.PENDING && "Chờ xác nhận"}
+            {order.status === OrderStatus.ACCEPTED && "Đã nhận"}
+            {order.status === OrderStatus.PREPARING && "Đang làm"}
+            {order.status === OrderStatus.READY && "Sẵn sàng"}
+            {order.status === OrderStatus.SERVED && "Đã phục vụ"}
+            {order.status === OrderStatus.COMPLETED && "Hoàn thành"}
+            {order.status === OrderStatus.CANCELLED && "Đã hủy"}
+          </Badge>
         </div>
         
         {/* Time Badge */}
         {isUrgent && isPending ? (
-          <div className="flex items-center gap-1 text-red-600 bg-red-100 px-2 py-0.5 rounded-md">
+          <div className="flex items-center gap-1 text-red-600 bg-red-100 px-2 py-0.5 rounded-md self-start">
             <Clock className="w-3.5 h-3.5" />
             <span className="text-sm font-bold">{minutesSinceOrder} phút</span>
           </div>
         ) : isNew && isPending ? (
-          <div className="flex items-center gap-1 text-green-600 bg-green-50 px-2 py-0.5 rounded-md font-bold">
+          <div className="flex items-center gap-1 text-green-600 bg-green-50 px-2 py-0.5 rounded-md font-bold self-start">
             <span className="text-sm">⚡ Vừa xong</span>
           </div>
         ) : (
-          <div className="flex items-center gap-1 text-gray-500">
+          <div className="flex items-center gap-1 text-gray-500 self-start">
             <Clock className="w-3.5 h-3.5" />
             <span className="text-sm font-medium">{timeAgo}</span>
           </div>
@@ -196,18 +217,13 @@ function OrderCard({
         )}
 
         {/* Order Notes - Yellow Background Style */}
-        {order.notes ? (
+        {order.notes && (
           <div className="mt-1 p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
             <div className="flex items-center gap-2 mb-1 text-yellow-700">
               <span className="text-sm">📝</span>
               <span className="text-xs font-bold uppercase">Ghi chú</span>
             </div>
             <p className="text-sm text-gray-800">{order.notes}</p>
-          </div>
-        ) : (
-          <div className="mt-1 p-2 bg-gray-50 border border-dashed border-gray-200 rounded-lg flex items-center justify-center gap-2 text-gray-400">
-            <span className="text-sm">—</span>
-            <p className="text-sm italic">Không có ghi chú</p>
           </div>
         )}
       </div>
@@ -216,8 +232,8 @@ function OrderCard({
       <div className="px-4 py-3 border-t bg-gray-50">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-gray-600">Tổng cộng</span>
-          <span className="text-base font-bold text-gray-900">
-            {Number(order.totalAmount).toLocaleString()}₫
+          <span className="text-base font-bold text-orange-600">
+            {Number(order.totalAmount).toLocaleString()}đ
           </span>
         </div>
       </div>
@@ -371,15 +387,11 @@ export default function OrdersPage() {
         ? readyOrders
         : activeOrders;
 
-  const breadcrumbs = [
-    { label: 'Dashboard', href: paths.dashboard.home },
-    { label: 'Waiter Board', href: paths.staff.waiterOrders }, // Keep it simple or use redirects
-    { label: 'Orders' },
-  ];
+
 
   return (
     <Page title="Quản lý đơn hàng">
-      <PageHeader title="Quản lý đơn hàng" breadcrumbs={breadcrumbs} />
+
 
       {/* Tab Navigation */}
       <div className="border-b mb-6">
