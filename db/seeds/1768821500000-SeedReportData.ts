@@ -6,8 +6,8 @@ export class SeedReportData1768821500000 implements MigrationInterface {
 
     // Get existing menu items
     const menuItems = await queryRunner.query(`
-      SELECT id, name, price, category_id 
-      FROM menu_items 
+      SELECT id, name, price, category_id
+      FROM menu_items
       WHERE is_deleted = false AND status = 'available'
       LIMIT 20
     `);
@@ -38,7 +38,7 @@ export class SeedReportData1768821500000 implements MigrationInterface {
     let users = await queryRunner.query(`
       SELECT id FROM users WHERE email = 'customer@test.com'
     `);
-    
+
     let userId: string;
     if (users.length === 0) {
       const result = await queryRunner.query(`
@@ -71,7 +71,7 @@ export class SeedReportData1768821500000 implements MigrationInterface {
 
       const tableId = tables[Math.floor(Math.random() * tables.length)].id;
       const orderStatus = Math.random() > 0.1 ? 'completed' : 'cancelled'; // 90% completed
-      
+
       // Random number of items per order (1-5)
       const itemCount = Math.floor(Math.random() * 4) + 1;
       const selectedItems: any[] = [];
@@ -83,7 +83,7 @@ export class SeedReportData1768821500000 implements MigrationInterface {
         const quantity = Math.floor(Math.random() * 3) + 1; // 1-3 quantity
         const itemTotal = Number(item.price) * quantity;
         orderTotal += itemTotal;
-        
+
         selectedItems.push({
           menuItemId: item.id,
           quantity,
@@ -152,15 +152,15 @@ export class SeedReportData1768821500000 implements MigrationInterface {
 
         await queryRunner.query(`
           INSERT INTO bills (
-            id, 
-            order_id, 
-            table_id, 
-            subtotal, 
-            tax, 
-            discount, 
+            id,
+            order_id,
+            table_id,
+            subtotal,
+            tax,
+            discount,
             discount_percentage,
-            total, 
-            payment_method, 
+            total,
+            payment_method,
             status,
             created_at,
             updated_at
@@ -213,24 +213,24 @@ export class SeedReportData1768821500000 implements MigrationInterface {
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     console.log('🗑️  Reverting report seed data...');
-    
+
     // Delete bills created by this seed
     await queryRunner.query(`
-      DELETE FROM bills 
+      DELETE FROM bills
       WHERE created_at >= NOW() - INTERVAL '60 days'
       AND created_at <= NOW()
     `);
 
     // Delete order items
     await queryRunner.query(`
-      DELETE FROM order_items 
+      DELETE FROM order_items
       WHERE created_at >= NOW() - INTERVAL '60 days'
       AND created_at <= NOW()
     `);
 
     // Delete orders
     await queryRunner.query(`
-      DELETE FROM orders 
+      DELETE FROM orders
       WHERE created_at >= NOW() - INTERVAL '60 days'
       AND created_at <= NOW()
       AND order_number LIKE 'ORD%'
