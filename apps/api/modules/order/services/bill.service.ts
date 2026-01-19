@@ -35,9 +35,7 @@ export class BillService {
       throw new NotFoundException('Order not found');
     }
 
-    if (order.status !== OrderStatus.SERVED && order.status !== OrderStatus.COMPLETED) {
-      throw new BadRequestException('Can only create bill for served or completed orders');
-    }
+
 
     // Check if bill already exists for this order
     const existingBill = await this.billRepository.findOne({
@@ -50,7 +48,7 @@ export class BillService {
 
     // Calculate totals
     const subtotal = Number(createBillDto.subtotal);
-    const tax = createBillDto.tax ? Number(createBillDto.tax) : subtotal * 0.1; // 10% tax
+    const tax = createBillDto.tax !== undefined ? Number(createBillDto.tax) : subtotal * 0.1; // 10% tax
     const discount = createBillDto.discount || 0;
     const discountPercentage = createBillDto.discountPercentage || 0;
 

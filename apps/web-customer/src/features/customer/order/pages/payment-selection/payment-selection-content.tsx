@@ -76,7 +76,9 @@ export function PaymentSelectionContent() {
 
     const subtotal = Number(order.totalAmount);
     const serviceCharge = subtotal * 0.05;
-    const grandTotal = subtotal + serviceCharge;
+
+    const vat = (subtotal + serviceCharge) * 0.1;
+    const grandTotal = subtotal + serviceCharge + vat;
 
     const variables = {
       method: selectedMethod,
@@ -141,7 +143,9 @@ export function PaymentSelectionContent() {
 
   const subtotal = Number(order.totalAmount);
   const serviceCharge = subtotal * 0.05;
-  const grandTotal = subtotal + serviceCharge;
+
+  const vat = (subtotal + serviceCharge) * 0.1;
+  const grandTotal = subtotal + serviceCharge + vat;
 
   const paymentMethods: Array<{
     id: PaymentMethod;
@@ -167,7 +171,7 @@ export function PaymentSelectionContent() {
     <>
       <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
         <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
-          <MenuHeader showBack={true} title="Chọn phương thức thanh toán" />
+          <MenuHeader />
 
           <div className="flex-1 overflow-x-hidden overflow-y-auto">
             {/* Header with Table */}
@@ -247,6 +251,12 @@ export function PaymentSelectionContent() {
                 <span className="text-gray-500 dark:text-gray-400">Phí dịch vụ (5%)</span>
                 <span className="font-medium text-gray-900 dark:text-gray-100">
                   {serviceCharge.toLocaleString()} ₫
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500 dark:text-gray-400">VAT (10%)</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">
+                  {vat.toLocaleString()} ₫
                 </span>
               </div>
               <div className="flex justify-between border-t border-gray-200 pt-3 dark:border-gray-700">

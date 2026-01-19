@@ -9,6 +9,7 @@ import { AuthLayout } from './auth/layout/auth-layout';
 
 export const paths = {
   root: '/customer',
+  welcome: '/customer/welcome',
   language: '/customer/language',
   qrScanner: '/customer/qr-scanner',
   auth: {
@@ -49,7 +50,11 @@ export const Routes = {
     {
       index: true,
       path: paths.root,
-      element: <Navigate to={paths.language} replace />,
+      element: <Navigate to={paths.welcome} replace />,
+    },
+    {
+      path: paths.welcome,
+      element: LazyPage(() => import('./auth/pages/welcome')),
     },
     {
       path: paths.language,
@@ -153,15 +158,15 @@ export const Routes = {
     },
     {
       path: paths.order.checkout,
-      element: <AuthGuard>{LazyPage(() => import('./order/pages/checkout'))}</AuthGuard>,
+      element: LazyPage(() => import('./order/pages/checkout')),
     },
     {
       path: paths.order.paymentSelection,
-      element: <AuthGuard>{LazyPage(() => import('./order/pages/payment-selection'))}</AuthGuard>,
+      element: LazyPage(() => import('./order/pages/payment-selection')),
     },
     {
       path: paths.order.paymentProcessing,
-      element: <AuthGuard>{LazyPage(() => import('./order/pages/payment-processing'))}</AuthGuard>,
+      element: LazyPage(() => import('./order/pages/payment-processing')),
     },
     {
       path: paths.order.paymentResult,
@@ -169,7 +174,7 @@ export const Routes = {
     },
     {
       path: paths.order.rating,
-      element: <AuthGuard>{LazyPage(() => import('./order/pages/rating'))}</AuthGuard>,
+      element: LazyPage(() => import('./order/pages/rating')),
     },
     {
       path: '*',

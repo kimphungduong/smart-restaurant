@@ -245,7 +245,7 @@ export function TrackingContent() {
     <>
       <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
         <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
-          <MenuHeader showBack={true} title="Theo dõi đơn" />
+          <MenuHeader />
 
           <div className="flex-1 overflow-y-auto pb-36">
             <div className="px-5 pb-2 pt-6">

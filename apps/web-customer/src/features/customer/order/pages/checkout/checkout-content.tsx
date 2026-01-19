@@ -122,7 +122,7 @@ export function CheckoutContent() {
     <>
       <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
         <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
-          <MenuHeader showBack={true} title="Thanh toán" />
+          <MenuHeader />
 
           <div className="flex-1 overflow-x-hidden overflow-y-auto">
             <div className="border-b border-gray-200 bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-800">

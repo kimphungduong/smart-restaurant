@@ -290,12 +290,37 @@ export function MenuContent() {
           showSearch={true}
         />
 
+        {/* QR Code Warning Banner - Only when no table selected */}
+        {!session?.tableId && (
+          <div className="border-b border-orange-100 bg-orange-50 px-4 py-3 dark:border-orange-900/30 dark:bg-orange-900/10">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-orange-100 text-primary-orange dark:bg-orange-900/30">
+                  <span className="material-symbols-outlined text-lg">qr_code_scanner</span>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-gray-900 dark:text-white">Chưa chọn bàn</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">Vui lòng quét mã QR tại bàn để đặt món</p>
+                </div>
+              </div>
+              <button
+                onClick={() => navigate(paths.qrScanner)}
+                className="flex shrink-0 items-center gap-2 rounded-xl bg-primary-orange px-4 py-2 text-sm font-bold text-white shadow-sm transition-transform active:scale-95"
+              >
+                <span className="material-symbols-outlined text-lg">qr_code_2</span>
+                Quét QR
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* 2. Category Tabs - ngay dưới Header */}
         <CategoryTabs
           categories={categories}
           selectedCategoryId={categoryId}
           onCategoryChange={handleCategoryChange}
         />
+
 
         {/* 3. Featured Carousel - 5 món đề xuất (hero style) */}
         {showFeaturedCarousel && (
