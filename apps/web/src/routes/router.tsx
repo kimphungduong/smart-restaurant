@@ -95,6 +95,28 @@ const router = createBrowserRouter([
         element: LazyPage(() => import('@/pages/dashboard/home')),
       },
       {
+        path: paths.dashboard.reports.root,
+        children: [
+          {
+            index: true,
+            path: paths.dashboard.reports.root,
+            element: <Navigate to={paths.dashboard.reports.revenue} replace />,
+          },
+          {
+            path: paths.dashboard.reports.revenue,
+            element: LazyPage(() => import('@/pages/dashboard/reports/revenue')),
+          },
+          {
+            path: paths.dashboard.reports.topItems,
+            element: LazyPage(() => import('@/pages/dashboard/reports/top-items')),
+          },
+          {
+            path: paths.dashboard.reports.analytics,
+            element: LazyPage(() => import('@/pages/dashboard/reports/analytics')),
+          },
+        ],
+      },
+      {
         path: paths.dashboard.management.root,
         children: [
           {
