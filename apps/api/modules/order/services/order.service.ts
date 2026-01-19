@@ -1,5 +1,7 @@
-import { Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
+
+import { Repository } from 'typeorm';
+import { Between } from 'typeorm';
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -37,7 +39,7 @@ export class OrderService {
         ],
         relations: ['items', 'table'],
       });
-      
+
       if (order) {
         isExistingOrder = true;
         console.log(`📝 Appending items to existing order ${order.id} for table ${tableId}`);
@@ -53,7 +55,9 @@ export class OrderService {
       order.status = OrderStatus.PENDING;
       order.items = [];
       order.totalAmount = 0;
-      console.log(`🆕 Creating new order for table ${tableId || 'no table'}, userId: ${userId || 'guest'}`);
+      console.log(
+        `🆕 Creating new order for table ${tableId || 'no table'}, userId: ${userId || 'guest'}`,
+      );
     } else {
       // If appending to existing order, append notes if provided
       if (notes) {
@@ -113,10 +117,14 @@ export class OrderService {
     });
 
     // Get pending items info for the notification
-    const pendingItems = orderWithRelations.items.filter(item => item.status === OrderItemStatus.PENDING);
-    
+    const pendingItems = orderWithRelations.items.filter(
+      item => item.status === OrderItemStatus.PENDING,
+    );
+
     // Notify waiters - always send as new items to confirm
-    console.log(`🔔 Notifying waiters: order:items-pending for order ${orderWithRelations.id} with ${pendingItems.length} pending items`);
+    console.log(
+      `🔔 Notifying waiters: order:items-pending for order ${orderWithRelations.id} with ${pendingItems.length} pending items`,
+    );
     this.eventsGateway.notifyWaiters('order:items-pending', {
       order: orderWithRelations,
       batchId,
@@ -224,5 +232,85 @@ export class OrderService {
       relations: ['items', 'items.menuItem', 'table'],
       order: { createdAt: 'DESC' },
     });
+  }
+
+  /**
+   * Get completed orders within date range with items and menu items
+   */
+  async getCompletedOrdersInDateRange(startDate: Date, endDate: Date): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      where: {
+        status: OrderStatus.COMPLETED,
+        createdAt: Between(startDate, endDate),
+      },
+      relations: ['items', 'items.menuItem'],
+    });
+  }
+
+  /**
+   * Get all orders within date range
+   */
+  async getOrdersInDateRange(startDate: Date, endDate: Date): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      where: {
+        createdAt: Between(startDate, endDate),
+      },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  /**
+   * Count orders within date range
+   */
+  async countOrdersInDateRange(startDate: Date, endDate: Date): Promise<number> {
+    return this.orderRepository.count({
+      where: {
+        createdAt: Between(startDate, endDate),
+      },
+    });
+  }
+
+  /**
+   * Count completed orders within date range
+   */
+  async countCompletedOrdersInDateRange(startDate: Date, endDate: Date): Promise<number> {
+    return this.orderRepository.count({
+      where: {
+        status: OrderStatus.COMPLETED,
+        createdAt: Between(startDate, endDate),
+      },
+    });
+  }
+
+  /**
+   * Get recent orders with table relation
+   */
+  async getRecentOrders(limit: number = 5): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      take: limit,
+      order: { createdAt: 'DESC' },
+      relations: ['table'],
+    });
+  }
+
+  /**
+   * Get order status distribution within date range
+   */
+  async getOrderStatusDistribution(
+    startDate: Date,
+    endDate: Date,
+  ): Promise<Array<{ name: string; value: number }>> {
+    const statusCounts = await this.orderRepository
+      .createQueryBuilder('order')
+      .select('order.status', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .where('order.createdAt BETWEEN :startDate AND :endDate', { startDate, endDate })
+      .groupBy('order.status')
+      .getRawMany();
+
+    return statusCounts.map(item => ({
+      name: item.status,
+      value: parseInt(item.count),
+    }));
   }
 }

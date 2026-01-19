@@ -1,4 +1,5 @@
 import { Repository } from 'typeorm';
+import { Between } from 'typeorm';
 
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -181,6 +182,52 @@ export class BillService {
       where: { status: BillStatus.PENDING },
       relations: ['order', 'order.items', 'order.items.menuItem'],
       order: { createdAt: 'DESC' },
+    });
+  }
+
+  /**
+   * Get all paid bills within a date range
+   */
+  async getPaidBillsInDateRange(startDate: Date, endDate: Date): Promise<BillEntity[]> {
+    return this.billRepository.find({
+      where: {
+        status: BillStatus.PAID,
+        createdAt: Between(startDate, endDate),
+      },
+      relations: ['order'],
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  /**
+   * Get all paid bills within a date range (without relations)
+   */
+  async getPaidBillsInDateRangeSimple(startDate: Date, endDate: Date): Promise<BillEntity[]> {
+    return this.billRepository.find({
+      where: {
+        status: BillStatus.PAID,
+        createdAt: Between(startDate, endDate),
+      },
+    });
+  }
+
+  /**
+   * Get total revenue from paid bills in date range
+   */
+  async getTotalRevenueInDateRange(startDate: Date, endDate: Date): Promise<number> {
+    const bills = await this.getPaidBillsInDateRangeSimple(startDate, endDate);
+    return bills.reduce((sum, bill) => sum + Number(bill.total), 0);
+  }
+
+  /**
+   * Get bills count in date range
+   */
+  async getBillsCountInDateRange(startDate: Date, endDate: Date): Promise<number> {
+    return this.billRepository.count({
+      where: {
+        status: BillStatus.PAID,
+        createdAt: Between(startDate, endDate),
+      },
     });
   }
 }

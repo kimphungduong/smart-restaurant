@@ -15,15 +15,36 @@ import { OrderItemEntity } from './entities/order-item.entity';
 import { OrderEntity } from './entities/order.entity';
 import { BillService } from './services/bill.service';
 import { KitchenService } from './services/kitchen.service';
+import { OrderItemService } from './services/order-item.service';
 import { OrderService } from './services/order.service';
 import { WaiterService } from './services/waiter.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([OrderEntity, OrderItemEntity, MenuItemEntity, BillEntity, ReviewEntity]),
+    TypeOrmModule.forFeature([
+      OrderEntity,
+      OrderItemEntity,
+      MenuItemEntity,
+      BillEntity,
+      ReviewEntity,
+    ]),
     TableModule,
   ],
-  controllers: [OrderController, CustomerOrderController, WaiterController, KitchenController, BillController],
-  providers: [OrderService, WaiterService, KitchenService, BillService, EventsGateway],
+  controllers: [
+    OrderController,
+    CustomerOrderController,
+    WaiterController,
+    KitchenController,
+    BillController,
+  ],
+  providers: [
+    OrderService,
+    WaiterService,
+    KitchenService,
+    BillService,
+    OrderItemService,
+    EventsGateway,
+  ],
+  exports: [OrderService, BillService, OrderItemService],
 })
 export class OrderModule {}
