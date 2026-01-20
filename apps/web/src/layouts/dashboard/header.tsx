@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Menu, Search } from 'lucide-react';
 import { CommandSearch } from '@/components/command-search';
-import { Divider } from '@/components/divider';
 import { ModeThemeToggle } from '@/components/mode-theme-toggle';
-import { NotificationBell } from '@/components/notification-bell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UserMenu } from '@/components/user-menu';
@@ -54,11 +52,6 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
 
       {/* Right Section */}
       <div className="flex items-center gap-4">
-        {/* Notification Button */}
-        {/* <Divider orientation="vertical" variant="line" height="24px" /> */}
-
-        <NotificationBell />
-        <Divider orientation="vertical" variant="line" height="24px" />
         <ModeThemeToggle />
         {/* User Menu */}
         <UserMenu />

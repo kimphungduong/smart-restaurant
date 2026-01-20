@@ -5,7 +5,6 @@ import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
 import { MdDashboard, MdKitchen, MdReceiptLong, MdRestaurantMenu } from 'react-icons/md';
 import { RiTeamFill } from 'react-icons/ri';
-
 import { SiModin } from 'react-icons/si';
 import { TbChartBar, TbPicnicTable } from 'react-icons/tb';
 import { Link, useLocation } from 'react-router-dom';
@@ -17,16 +16,97 @@ import { paths } from '@/routes/paths';
 
 const menuItems = [
   {
-    title: 'Dashboard',
+    title: 'Trang chủ',
     href: paths.dashboard.home,
     icon: MdDashboard,
-    section: 'OVERVIEW',
+    section: 'TỔNG QUAN',
+  },
+  // Management section
+  {
+    title: 'Người dùng',
+    icon: FaUsers,
+    section: 'QUẢN LÝ',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Danh sách',
+        href: paths.dashboard.management.users.list,
+      },
+    ],
+  },
+  {
+    title: 'Danh mục',
+    icon: BiSolidCategory,
+    section: 'QUẢN LÝ',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Danh sách',
+        href: paths.dashboard.management.categories.list,
+      },
+    ],
+  },
+  {
+    title: 'Bổ sung',
+    icon: SiModin,
+    section: 'QUẢN LÝ',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Danh sách',
+        href: paths.dashboard.management.modifiers.list,
+      },
+    ],
+  },
+  {
+    title: 'Món ăn',
+    icon: IoFastFood,
+    section: 'QUẢN LÝ',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Danh sách',
+        href: paths.dashboard.management.menu.list,
+      },
+      {
+        title: 'Thêm',
+        href: paths.dashboard.management.menu.add,
+      },
+    ],
+  },
+  {
+    title: 'Đơn hàng',
+    icon: MdReceiptLong,
+    section: 'QUẢN LÝ',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Danh sách',
+        href: paths.dashboard.management.orders.list,
+      },
+    ],
+  },
+  {
+    title: 'Bàn',
+    icon: TbPicnicTable,
+    section: 'QUẢN LÝ',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Danh sách',
+        href: paths.dashboard.management.tables.list,
+      },
+      {
+        title: 'In QR',
+        href: paths.dashboard.management.tables.qrPrints,
+      },
+    ],
   },
   // Staff Apps - Direct links (không có menu con)
   {
     title: 'Báo cáo',
     icon: TbChartBar,
-    section: 'OVERVIEW',
+    section: 'BÁO CÁO',
     isExpandable: true,
     children: [
       {
@@ -46,100 +126,18 @@ const menuItems = [
   {
     title: 'Nhân viên',
     icon: RiTeamFill,
-    section: 'OVERVIEW',
+    section: 'NHÂN VIÊN',
     isExpandable: true,
     children: [
       {
-        title: 'Waiter',
+        title: 'Phục vụ',
         href: paths.staff.waiter,
         icon: MdRestaurantMenu,
       },
       {
-        title: 'Kitchen',
+        title: 'Bếp',
         href: paths.staff.kitchen,
         icon: MdKitchen,
-      },
-    ],
-
-  },
-  // Management section
-  {
-    title: 'Users',
-    icon: FaUsers,
-    section: 'MANAGEMENT',
-    isExpandable: true,
-    children: [
-      {
-        title: 'List',
-        href: paths.dashboard.management.users.list,
-      },
-    ],
-  },
-  {
-    title: 'Categories',
-    icon: BiSolidCategory,
-    section: 'MANAGEMENT',
-    isExpandable: true,
-    children: [
-      {
-        title: 'List',
-        href: paths.dashboard.management.categories.list,
-      },
-    ],
-  },
-  {
-    title: 'Modifiers',
-    icon: SiModin,
-    section: 'MANAGEMENT',
-    isExpandable: true,
-    children: [
-      {
-        title: 'List',
-        href: paths.dashboard.management.modifiers.list,
-      },
-    ],
-  },
-  {
-    title: 'Menu Items',
-    icon: IoFastFood,
-    section: 'MANAGEMENT',
-    isExpandable: true,
-    children: [
-      {
-        title: 'List',
-        href: paths.dashboard.management.menu.list,
-      },
-      {
-        title: 'Add',
-        href: paths.dashboard.management.menu.add,
-      },
-    ],
-  },
-  {
-    title: 'Đơn hàng',
-    icon: MdReceiptLong,
-    section: 'MANAGEMENT',
-    isExpandable: true,
-    children: [
-      {
-        title: 'Danh sách',
-        href: paths.dashboard.management.orders.list,
-      },
-    ],
-  },
-  {
-    title: 'Tables',
-    icon: TbPicnicTable,
-    section: 'MANAGEMENT',
-    isExpandable: true,
-    children: [
-      {
-        title: 'List',
-        href: paths.dashboard.management.tables.list,
-      },
-      {
-        title: 'QR Prints',
-        href: paths.dashboard.management.tables.qrPrints,
       },
     ],
   },
@@ -251,7 +249,9 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                   }
 
                   // Handle regular items (direct links)
-                  const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
+                  const isActive =
+                    location.pathname === item.href ||
+                    location.pathname.startsWith(item.href + '/');
 
                   return (
                     <div key={item.href}>
