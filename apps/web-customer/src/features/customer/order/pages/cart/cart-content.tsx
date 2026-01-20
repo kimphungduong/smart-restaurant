@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { app } from '@/config';
+
 import { paths } from '@/features/customer';
 import { useAuth } from '@/hooks/use-auth';
 import { useCart } from '@/providers/cart-context';
@@ -11,10 +11,9 @@ import { MenuHeader } from '../../../menu/pages/menu/components/menu-header';
 
 export function CartContent() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const { items, updateQuantity, removeItem, clearCart, subtotal, getItemTotal } = useCart();
   const { session, refreshActiveOrder } = useTableSession();
-  const { isAuthenticated, user } = useAuth();
+  const { user } = useAuth();
 
   const [orderNotes, setOrderNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,18 +26,18 @@ export function CartContent() {
   const handleCreateOrder = async () => {
     if (items.length === 0) return;
 
-    // Check authentication - redirect to login if not logged in
-    if (!isAuthenticated) {
-      toast.info('Vui lòng đăng nhập để gọi món');
-      navigate(`${paths.auth.login}?${app.redirectQueryParamName}=${pathname}`);
+    // Check if table is selected - require scanning QR first
+    if (!session?.tableId) {
+      toast.info('Vui lòng quét mã QR trên bàn để bắt đầu đặt món');
+      navigate(paths.qrScanner);
       return;
     }
 
     try {
       setIsSubmitting(true);
       const orderData = {
-        tableId: session?.tableId,
-        userId: user?.id, // Link order to logged-in customer
+        tableId: session.tableId,
+        userId: user?.id, // Optional - undefined for guest orders
         items: items.map((item) => ({
           itemId: item.itemId,
           name: item.name,
@@ -79,10 +78,9 @@ export function CartContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50/30 to-gray-100 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       {/* Header */}
-      <MenuHeader showBack={true} title="Giỏ hàng" />
+      <MenuHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Giỏ hàng</h1>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
         {items.length === 0 ? (
           /* Empty Cart State */
@@ -111,8 +109,9 @@ export function CartContent() {
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Left Column - Cart Items */}
             <div className="lg:col-span-2">
+              {/* Title Row */}
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Món đã chọn</h2>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Giỏ hàng</h1>
                 <button
                   onClick={() => clearCart()}
                   className="text-sm font-medium text-red-500 transition-colors hover:text-red-600"
@@ -218,21 +217,11 @@ export function CartContent() {
             </div>
 
             {/* Right Column - Order Summary (Sticky) */}
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 lg:w-11/12 lg:ml-auto">
               <div className="sticky top-24 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
                 {/* Invoice Header */}
-                <div className="border-b border-dashed border-gray-300 bg-gradient-to-r from-primary-orange to-orange-500 px-6 py-4 dark:border-gray-600">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-lg font-bold text-white">Hóa đơn tạm tính</h3>
-                      <p className="text-xs text-orange-100">Smart Restaurant</p>
-                    </div>
-                    {session?.tableNumber && (
-                      <div className="rounded-lg bg-white/20 px-3 py-1.5 text-sm font-bold text-white">
-                        Bàn {session.tableNumber}
-                      </div>
-                    )}
-                  </div>
+                <div className="border-b border-gray-200 bg-gray-50 px-6 py-4 dark:border-gray-700 dark:bg-gray-800">
+                  <h3 className="text-lg font-bold uppercase text-gray-700 dark:text-gray-200">Tóm tắt đơn hàng</h3>
                 </div>
 
                 {/* Invoice Body */}
@@ -329,22 +318,22 @@ export function CartContent() {
                   <button
                     onClick={handleCreateOrder}
                     disabled={isSubmitting}
-                    className="mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-orange to-orange-500 font-bold text-white shadow-lg shadow-orange-500/30 transition-all hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+                    className="mb-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-primary-orange bg-white text-sm font-semibold text-primary-orange shadow-sm transition-colors hover:bg-orange-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 dark:bg-gray-800 dark:hover:bg-gray-700"
                   >
                     {isSubmitting ? (
-                      <div className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                      <div className="size-5 animate-spin rounded-full border-2 border-primary-orange border-t-transparent"></div>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined">send</span>
+                        <span className="material-symbols-outlined text-lg">send</span>
                         Gửi yêu cầu gọi món
                       </>
                     )}
                   </button>
                   <button
                     onClick={() => navigate(paths.menu)}
-                    className="flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-gray-600 transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 hover:text-primary-orange dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                   >
-                    <span className="material-symbols-outlined text-lg">add_circle</span>
+                    <span className="material-symbols-outlined text-lg">add</span>
                     Thêm món khác
                   </button>
                 </div>

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, LayoutGrid, Receipt } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { LayoutGrid, Receipt, Users, Check, Clock, MapPin } from 'lucide-react';
+// import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { billApi, CreateBillData } from '@/api/bill.api';
 import { TableWithOrders, waiterApi } from '@/api/waiter.api';
 import { Button } from '@/components/ui/button';
+
+import { Page } from '@/components/page';
 import {
   Dialog,
   DialogContent,
@@ -15,36 +17,84 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { paths } from '@/routes/paths';
+import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+type TableFilter = 'all' | 'occupied' | 'empty';
 
 export default function TablesPage() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate(); // Removed unused
   const [selectedTable, setSelectedTable] = useState<TableWithOrders | null>(null);
   const [createBillDialogOpen, setCreateBillDialogOpen] = useState(false);
   const [isCreatingBill, setIsCreatingBill] = useState(false);
+  const [filter, setFilter] = useState<TableFilter>('all');
+  const [zoneFilter, setZoneFilter] = useState<string>('all');
 
-  const {
-    data: tables = [],
-    isLoading,
-    refetch,
-  } = useQuery({
+  // Get all tables
+  const { data: allTables = [], isLoading: isLoadingTables } = useQuery({
+    queryKey: ['all-tables'],
+    queryFn: waiterApi.getAllTables,
+    refetchInterval: 10000,
+  });
+
+  // Get tables with active orders
+  const { data: activeTables = [], refetch } = useQuery({
     queryKey: ['assigned-tables'],
     queryFn: waiterApi.getAssignedTables,
     refetchInterval: 5000,
   });
 
-  const handleCreateBill = async (table: TableWithOrders) => {
-    if (table.activeOrders.length === 0) {
+  // Map to quickly check which tables have orders
+  const activeTableMap = new Map(
+    activeTables.map((t) => [t.tableId, t])
+  );
+
+  const occupiedCount = allTables.filter((t) => t.status === 'occupied' || t.status === 'reserved').length;
+  const emptyCount = allTables.filter((t) => t.status === 'available').length;
+
+  // Get unique zones from tables
+  const uniqueZones = Array.from(new Set(
+    allTables
+      .filter((t) => t.location)
+      .map((t) => t.location)
+  )).sort();
+
+  // Filter tables based on status AND zone
+  const filteredTables = allTables
+    .filter((t) => t.status !== 'inactive')
+    .filter((table) => {
+      // Status filter
+      if (filter === 'occupied') {
+        const isOccupied = table.status === 'occupied' || table.status === 'reserved';
+        if (!isOccupied) return false;
+      } else if (filter === 'empty') {
+        const isOccupied = table.status === 'occupied' || table.status === 'reserved';
+        if (isOccupied) return false;
+      }
+      // Zone filter
+      if (zoneFilter !== 'all' && table.location !== zoneFilter) return false;
+      return true;
+    });
+
+  const handleCreateBill = async (tableData: TableWithOrders) => {
+    if (tableData.activeOrders.length === 0) {
       toast.error('Không có đơn hàng nào để tạo hóa đơn');
       return;
     }
 
-    const servedOrders = table.activeOrders.filter((order) => order.status === 'served');
+    const servedOrders = tableData.activeOrders.filter((order) => order.status === 'served');
     if (servedOrders.length === 0) {
       toast.error('Chưa có đơn hàng nào đã phục vụ xong');
       return;
     }
 
-    setSelectedTable(table);
+    setSelectedTable(tableData);
     setCreateBillDialogOpen(true);
   };
 
@@ -54,9 +104,6 @@ export default function TablesPage() {
     setIsCreatingBill(true);
     try {
       const servedOrders = selectedTable.activeOrders.filter((order) => order.status === 'served');
-
-      // Create bill for the first served order only
-      // Each order gets its own bill
       const order = servedOrders[0];
       const subtotal = Number(order.totalAmount);
       const tax = subtotal * 0.1;
@@ -80,136 +127,204 @@ export default function TablesPage() {
     }
   };
 
+  const isLoading = isLoadingTables;
+  
+
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-4">
+    <Page title="Quản lý bàn ăn">
+
+
+      {/* Filter Section */}
+      <div className="mb-6 space-y-3">
+        {/* Status Tabs */}
+        <div className="border-b">
+          <div className="flex gap-1">
             <button
-              onClick={() => navigate(paths.staff.waiter)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              onClick={() => setFilter('all')}
+              className={cn(
+                'relative px-4 py-3 text-sm font-semibold transition-colors',
+                filter === 'all'
+                  ? 'text-purple-600 bg-purple-50 rounded-t-lg'
+                  : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+              )}
             >
-              <ArrowLeft className="w-5 h-5 text-gray-700" />
+              Tất cả ({allTables.filter((t) => t.status !== 'inactive').length})
+              {filter === 'all' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-600"></div>
+              )}
             </button>
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Quản lý bàn ăn</h1>
-              <p className="text-sm text-gray-600 mt-0.5">
-                Theo dõi bàn ăn và tạo hóa đơn thanh toán
-              </p>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-lg">
-              <LayoutGrid className="w-4 h-4 text-purple-600" />
-              <span className="text-sm font-semibold text-purple-900">{tables.length} bàn</span>
-            </div>
+            <button
+              onClick={() => setFilter('occupied')}
+              className={cn(
+                'relative px-4 py-3 text-sm font-semibold transition-colors flex items-center gap-2',
+                filter === 'occupied'
+                  ? 'text-orange-600 bg-orange-50 rounded-t-lg'
+                  : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+              )}
+            >
+              <Users className="w-4 h-4" />
+              Có khách ({occupiedCount})
+              {filter === 'occupied' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-600"></div>
+              )}
+            </button>
+            <button
+              onClick={() => setFilter('empty')}
+              className={cn(
+                'relative px-4 py-3 text-sm font-semibold transition-colors flex items-center gap-2',
+                filter === 'empty'
+                  ? 'text-green-600 bg-green-50 rounded-t-lg'
+                  : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+              )}
+            >
+              <Check className="w-4 h-4" />
+              Trống ({emptyCount})
+              {filter === 'empty' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-600"></div>
+              )}
+            </button>
           </div>
         </div>
+
+        {/* Zone Filter - Separate Row */}
+        {uniqueZones.length > 0 && (
+          <div className="flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-gray-400" />
+            <span className="text-sm text-gray-500">Khu vực:</span>
+            <Select value={zoneFilter} onValueChange={setZoneFilter}>
+              <SelectTrigger className="w-[160px] h-9 text-sm font-medium">
+                <SelectValue placeholder="Tất cả khu vực" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả khu vực</SelectItem>
+                {uniqueZones.map((zone) => (
+                  <SelectItem key={zone} value={zone!}>{zone}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="space-y-6">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin rounded-full h-12 w-12 border-4 border-purple-600 border-t-transparent"></div>
           </div>
-        ) : tables.length === 0 ? (
+        ) : filteredTables.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 px-4 bg-white rounded-2xl border border-dashed border-gray-300">
             <LayoutGrid className="w-16 h-16 text-gray-400 mb-4" />
-            <p className="text-lg font-semibold text-gray-900 mb-2">Không có bàn đang hoạt động</p>
-            <p className="text-sm text-gray-500">Bàn có đơn hàng sẽ hiển thị tại đây</p>
+            <p className="text-lg font-semibold text-gray-900 mb-2">
+              {filter === 'occupied' && 'Không có bàn nào đang có khách'}
+              {filter === 'empty' && 'Không có bàn trống'}
+              {filter === 'all' && 'Không có bàn nào'}
+            </p>
+            <p className="text-sm text-gray-500">
+              {filter === 'occupied' && 'Các bàn có đơn hàng sẽ hiển thị tại đây'}
+              {filter === 'empty' && 'Các bàn trống sẽ hiển thị tại đây'}
+              {filter === 'all' && 'Vui lòng thêm bàn trong phần quản lý'}
+            </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tables.map((table) => (
-              <div
-                key={table.tableId}
-                className="bg-white rounded-2xl border border-gray-200 hover:shadow-xl transition-all overflow-hidden"
-              >
-                {/* Table Header */}
-                <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-6 text-white relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16" />
-                  <div className="relative">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="inline-flex p-2 bg-white/20 backdrop-blur-sm rounded-lg">
-                        <LayoutGrid className="w-5 h-5" />
-                      </div>
-                      <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold">
-                        {table.orderCount} đơn
-                      </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            {filteredTables.map((table) => {
+              const tableData = activeTableMap.get(table.id);
+              const isOccupied = table.status === 'occupied' || table.status === 'reserved';
+              const hasOrders = !!tableData;
+              const canCreateBill = tableData?.activeOrders.some((o) => o.status === 'served');
+
+              return (
+                <div
+                  key={table.id}
+                  className={cn(
+                    'group relative bg-white rounded-xl border-2 overflow-hidden transition-all hover:shadow-lg cursor-pointer',
+                    isOccupied ? 'border-orange-300 bg-orange-50' : 'border-gray-200 hover:border-green-300'
+                  )}
+                >
+                  {/* Status Indicator */}
+                  <div
+                    className={cn(
+                      'absolute top-2 right-2 w-3 h-3 rounded-full',
+                      isOccupied ? 'bg-orange-500 animate-pulse' : 'bg-green-500'
+                    )}
+                  />
+
+                  {/* Table Content */}
+                  <div className="p-4 text-center">
+                    <div
+                      className={cn(
+                        'w-16 h-16 mx-auto rounded-xl flex items-center justify-center mb-3',
+                        isOccupied ? 'bg-orange-100' : 'bg-gray-100'
+                      )}
+                    >
+                      <LayoutGrid
+                        className={cn(
+                          'w-8 h-8',
+                          isOccupied ? 'text-orange-600' : 'text-gray-400'
+                        )}
+                      />
                     </div>
-                    <h3 className="text-2xl font-bold mb-1">Bàn {table.tableNumber}</h3>
-                    <p className="text-white/90 text-sm">Đang phục vụ</p>
+                    <h3 className="text-lg font-bold text-gray-900">Bàn {table.tableNumber}</h3>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {table.capacity} chỗ {table.location && `• ${table.location}`}
+                    </p>
+
+                    {/* Status Badge */}
+                    <div
+                      className={cn(
+                        'inline-flex items-center gap-1 mt-3 px-2.5 py-1 rounded-full text-xs font-semibold',
+                        isOccupied
+                          ? 'bg-orange-100 text-orange-700'
+                          : 'bg-green-100 text-green-700'
+                      )}
+                    >
+                      {isOccupied ? (
+                        <>
+                          <Users className="w-3 h-3" />
+                          {hasOrders ? `${tableData?.orderCount} đơn` : 'Có khách'}
+                        </>
+                      ) : (
+                        <>
+                          <Check className="w-3 h-3" />
+                          Trống
+                        </>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Actions for occupied tables */}
+                  {isOccupied && hasOrders && tableData && (
+                    <div className="px-3 pb-3">
+                      <Button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCreateBill(tableData);
+                        }}
+                        disabled={!canCreateBill}
+                        size="sm"
+                        className={cn(
+                          'w-full text-xs',
+                          canCreateBill
+                            ? 'bg-purple-600 hover:bg-purple-700'
+                            : 'bg-gray-300 cursor-not-allowed'
+                        )}
+                      >
+                        <Receipt className="w-3 h-3 mr-1" />
+                        Tạo hóa đơn
+                      </Button>
+                      {!canCreateBill && (
+                        <p className="text-[10px] text-gray-400 text-center mt-1 flex items-center justify-center gap-1">
+                          <Clock className="w-2.5 h-2.5" />
+                          Đang chờ phục vụ
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
-
-                {/* Table Stats */}
-                <div className="p-6 space-y-4">
-                  <div className="flex items-center justify-between pb-4 border-b">
-                    <span className="text-sm text-gray-600">Số đơn hàng</span>
-                    <span className="text-lg font-bold text-gray-900">{table.orderCount}</span>
-                  </div>
-
-                  {/* Order List with individual totals */}
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-gray-500 uppercase">Danh sách đơn</p>
-                    {table.activeOrders.map((order) => (
-                      <div key={order.id} className="p-3 bg-gray-50 rounded-lg space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-semibold text-gray-700">
-                            #{order.id.slice(0, 8)}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded text-xs font-medium ${
-                              order.status === 'served'
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : order.status === 'ready'
-                                  ? 'bg-blue-100 text-blue-700'
-                                  : order.status === 'preparing'
-                                    ? 'bg-orange-100 text-orange-700'
-                                    : 'bg-amber-100 text-amber-700'
-                            }`}
-                          >
-                            {order.status === 'served'
-                              ? 'Đã phục vụ'
-                              : order.status === 'ready'
-                                ? 'Sẵn sàng'
-                                : order.status === 'preparing'
-                                  ? 'Đang nấu'
-                                  : 'Đang xử lý'}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500">Tổng tiền</span>
-                          <span className="text-sm font-bold text-purple-600">
-                            {Number(order.totalAmount).toLocaleString()}₫
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Total for all orders */}
-                  <div className="pt-4 border-t flex items-center justify-between">
-                    <span className="text-sm font-semibold text-gray-900">Tổng cộng</span>
-                    <span className="text-2xl font-bold text-purple-600">
-                      {table.totalAmount.toLocaleString()}₫
-                    </span>
-                  </div>
-                </div>
-
-                {/* Action Button */}
-                <div className="px-6 pb-6">
-                  <Button
-                    onClick={() => handleCreateBill(table)}
-                    className="w-full bg-purple-600 hover:bg-purple-700 h-11"
-                    disabled={!table.activeOrders.some((o) => o.status === 'served')}
-                  >
-                    <Receipt className="w-4 h-4 mr-2" />
-                    Tạo hóa đơn cho đơn đã phục vụ
-                  </Button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -258,8 +373,8 @@ export default function TablesPage() {
                     </div>
                     <div className="pt-2 border-t flex justify-between">
                       <span className="font-semibold text-gray-900">Tổng cộng</span>
-                      <span className="text-xl font-bold text-purple-600">
-                        {(orderTotal * 1.1).toLocaleString()}₫
+                      <span className="text-xl font-bold text-orange-600">
+                        {(orderTotal * 1.1).toLocaleString()}đ
                       </span>
                     </div>
                   </div>
@@ -280,6 +395,6 @@ export default function TablesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

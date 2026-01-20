@@ -12,13 +12,18 @@ import {
 import { JwtAuthGuard } from '../../auth/guards';
 import { GetTransactionsDto, InitiatePaymentDto } from '../dtos';
 import { PaymentMethod } from '../interfaces';
+import { BillService } from '../../order/services/bill.service';
+
 import { PaymentService } from '../services';
 
 @ApiTags('Payment')
 @Controller('/api/payments')
-@UseGuards(JwtAuthGuard)
+
 export class PaymentController {
-  constructor(private readonly paymentService: PaymentService) {}
+  constructor(
+    private readonly paymentService: PaymentService,
+    private readonly billService: BillService,
+  ) {}
 
   /**
    * Get current user's transaction history
@@ -58,7 +63,7 @@ export class PaymentController {
   @ApiBody({ type: InitiatePaymentDto })
   @ApiOkResponse({ description: 'Payment initiated successfully' })
   @Post('initiate')
-  async initiatePayment(@Body() dto: InitiatePaymentDto, @UserSession() user: TokenPayload) {
+  async initiatePayment(@Body() dto: InitiatePaymentDto, @UserSession() user?: TokenPayload) {
     const result = await this.paymentService.initiatePayment({
       orderId: dto.orderId,
       amount: dto.amount,
@@ -66,8 +71,23 @@ export class PaymentController {
       description: dto.description,
       redirectUrl: dto.redirectUrl,
       customerInfo: dto.customerInfo,
-      metadata: { ...dto.metadata, method: dto.method, userId: user.sub },
+      metadata: { ...dto.metadata, method: dto.method, userId: user?.sub },
+
     });
+
+    // Auto-create bill if it doesn't exist, so waiter can see it
+    try {
+      await this.billService.createBill({
+        orderId: dto.orderId,
+        subtotal: dto.amount, // Using total amount as subtotal
+        tax: 0, // Set tax to 0 to avoid double calculation, as dto.amount is final
+        notes: 'Auto-created from Guest Payment',
+      });
+    } catch (error) {
+      // Ignore if bill already exists or order not found (though order should exist)
+      // We just want to ensure a bill exists
+      console.log('Bill creation skipped (likely exists):', error.message);
+    }
 
     return ResponseBuilder.createResponse({ data: result });
   }
@@ -95,6 +115,7 @@ export class PaymentController {
   })
   @ApiQuery({ name: 'staffId', required: false, description: 'Staff ID who confirms the payment' })
   @ApiOkResponse({ description: 'Cash payment confirmed' })
+  @UseGuards(JwtAuthGuard)
   @Post(':transactionId/confirm')
   async confirmCashPayment(
     @Param('transactionId') transactionId: string,

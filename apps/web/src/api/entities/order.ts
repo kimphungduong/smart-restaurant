@@ -29,6 +29,7 @@ export interface OrderItem {
     description?: string;
     price: number;
     imageUrl?: string;
+    prepTimeMinutes?: number;
   };
 }
 

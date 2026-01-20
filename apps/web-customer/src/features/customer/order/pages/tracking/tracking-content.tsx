@@ -17,6 +17,7 @@ interface OrderItem {
   price: number;
   modifiers: any[];
   notes?: string;
+  status: string;
 }
 
 interface Order {
@@ -118,9 +119,31 @@ export function TrackingContent() {
     };
   }, []);
 
+  // Compute effective status based on items
+  // If there are pending items, show Validating.
+  // If there are accepted items, show Accepted.
+  // Prioritize active states over Served state.
+  const computedStatus = (() => {
+    if (!order) return 'pending';
+    
+    // If order has pending items, show Pending state
+    if (order.items.some(i => i.status === 'pending')) return 'pending';
+    
+    // If order has accepted items (and not pending), show Accepted state
+    if (order.items.some(i => i.status === 'accepted')) return 'accepted';
+    
+    // If order has preparing items, show Preparing state
+    if (order.items.some(i => i.status === 'preparing')) return 'preparing';
+
+     // If order has ready items, show Preparing/Ready state
+    if (order.items.some(i => i.status === 'ready')) return 'ready';
+
+    return order.status;
+  })();
+
   const getStepStatus = (step: string) => {
     if (!order) return 'pending';
-    const status = order.status;
+    const status = computedStatus; // Use computed status for timeline
     const steps = ['pending', 'accepted', 'preparing', 'ready', 'served', 'completed'];
     const currentIndex = steps.indexOf(status);
     const stepIndex = steps.indexOf(step);
@@ -222,25 +245,25 @@ export function TrackingContent() {
     <>
       <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
         <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
-          <MenuHeader showBack={true} title="Theo dõi đơn" />
+          <MenuHeader />
 
           <div className="flex-1 overflow-y-auto pb-36">
             <div className="px-5 pb-2 pt-6">
               <div className="flex flex-col gap-2">
                 <p className="text-[28px] font-bold leading-tight tracking-tight text-[#181411] dark:text-white">
-                  {order.status === 'served' || order.status === 'completed'
+                  {computedStatus === 'served' || computedStatus === 'completed'
                     ? 'Chúc ngon miệng!'
                     : 'Đang xử lý...'}
                 </p>
                 <p className="text-sm font-normal leading-normal text-[#8c725f] dark:text-gray-400">
-                  {order.status === 'pending' && '⏳ Đang chờ nhân viên xác nhận đơn hàng...'}
-                  {order.status === 'accepted' &&
+                  {computedStatus === 'pending' && '⏳ Đang chờ nhân viên xác nhận đơn hàng...'}
+                  {computedStatus === 'accepted' &&
                     '✅ Đơn hàng đã được chấp nhận! Bếp đang chuẩn bị...'}
-                  {order.status === 'preparing' && '👨‍🍳 Món ăn đang được chế biến.'}
-                  {order.status === 'ready' && '🍽️ Món ăn đã sẵn sàng, nhân viên sẽ mang đến ngay!'}
-                  {(order.status === 'served' || order.status === 'completed') &&
+                  {computedStatus === 'preparing' && '👨‍🍳 Món ăn đang được chế biến.'}
+                  {computedStatus === 'ready' && '🍽️ Món ăn đã sẵn sàng, nhân viên sẽ mang đến ngay!'}
+                  {(computedStatus === 'served' || computedStatus === 'completed') &&
                     '✨ Tất cả các món đã được phục vụ.'}
-                  {order.status === 'cancelled' && '❌ Đơn hàng đã bị hủy.'}
+                  {computedStatus === 'cancelled' && '❌ Đơn hàng đã bị hủy.'}
                 </p>
               </div>
             </div>
@@ -269,14 +292,14 @@ export function TrackingContent() {
 
                 {/* Served Step */}
                 <div className="relative flex flex-col items-center">
-                  {(order.status === 'served' || order.status === 'completed') && (
+                  {(computedStatus === 'served' || computedStatus === 'completed') && (
                     <span className="absolute top-0 flex h-8 w-8">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-orange opacity-50" />
                     </span>
                   )}
                   <div
                     className={`relative z-10 flex size-8 items-center justify-center rounded-full ${
-                      order.status === 'served' || order.status === 'completed'
+                      computedStatus === 'served' || computedStatus === 'completed'
                         ? 'bg-primary-orange text-white shadow-lg shadow-primary-orange/40'
                         : 'bg-gray-100 text-gray-400 dark:bg-gray-700'
                     }`}
@@ -287,7 +310,7 @@ export function TrackingContent() {
                 <div className="pt-1">
                   <p
                     className={`text-base font-bold leading-none ${
-                      order.status === 'served' || order.status === 'completed'
+                      computedStatus === 'served' || computedStatus === 'completed'
                         ? 'text-primary-orange'
                         : 'text-gray-400'
                     }`}
@@ -295,7 +318,7 @@ export function TrackingContent() {
                     Đã phục vụ
                   </p>
                   <p className="mt-1 text-xs text-primary-orange/80">
-                    {order.status === 'served' || order.status === 'completed'
+                    {computedStatus === 'served' || computedStatus === 'completed'
                       ? 'Thưởng thức món ăn!'
                       : ''}
                   </p>
@@ -337,9 +360,17 @@ export function TrackingContent() {
                         SL: {item.quantity}
                       </p>
                       <div className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-white/10 dark:text-gray-400">
-                        {order.status === 'served' || order.status === 'completed'
+                        {item.status === 'served' || item.status === 'completed' || order.status === 'completed'
                           ? 'Đã xong'
-                          : 'Đang ra'}
+                          : item.status === 'cancelled'
+                          ? 'Đã hủy'
+                          : item.status === 'ready'
+                          ? 'Sẵn sàng'
+                          : item.status === 'preparing'
+                          ? 'Đang nấu'
+                          : item.status === 'accepted'
+                          ? 'Chờ bếp'
+                          : 'Chờ xác nhận'}
                       </div>
                     </div>
                     {item.notes && (
@@ -368,7 +399,7 @@ export function TrackingContent() {
           </div>
 
           {/* Bottom Action Buttons - Only show when order is served/completed */}
-          {(order.status === 'served' || order.status === 'completed') && (
+          {(computedStatus === 'served' || computedStatus === 'completed') && (
             <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
               <div className="flex gap-3">
                 <button
@@ -389,15 +420,15 @@ export function TrackingContent() {
           )}
 
           {/* Loading/Waiting State - Show when order is not yet served */}
-          {order.status !== 'served' && order.status !== 'completed' && (
+          {computedStatus !== 'served' && computedStatus !== 'completed' && (
             <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
               <div className="flex items-center justify-center gap-2 py-2">
                 <div className="size-2 animate-pulse rounded-full bg-primary-orange"></div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  {order.status === 'pending' && 'Đang chờ nhân viên xác nhận...'}
-                  {order.status === 'accepted' && 'Đơn hàng đã được chấp nhận, đang chuẩn bị...'}
-                  {order.status === 'preparing' && 'Đang chế biến món ăn...'}
-                  {order.status === 'ready' && 'Món đã sẵn sàng, chờ phục vụ...'}
+                  {computedStatus === 'pending' && 'Đang chờ nhân viên xác nhận...'}
+                  {computedStatus === 'accepted' && 'Đơn hàng đã được chấp nhận, đang chuẩn bị...'}
+                  {computedStatus === 'preparing' && 'Đang chế biến món ăn...'}
+                  {computedStatus === 'ready' && 'Món đã sẵn sàng, chờ phục vụ...'}
                 </p>
               </div>
               <button

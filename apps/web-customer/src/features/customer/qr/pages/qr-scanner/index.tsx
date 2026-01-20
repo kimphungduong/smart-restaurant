@@ -162,7 +162,7 @@ export default function QrScannerPage() {
         <div className="mx-auto max-w-md px-4 py-4">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate(paths.language)}
+              onClick={() => navigate(paths.menu)}
               className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
               <span className="material-symbols-outlined text-gray-600 dark:text-gray-300">

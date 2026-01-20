@@ -156,8 +156,8 @@ export function TablesView() {
               <div className="px-4 pb-3 border-t">
                 <div className="pt-3 flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-600">Tổng cộng</span>
-                  <span className="text-xl font-bold text-purple-600">
-                    {table.totalAmount.toLocaleString()}₫
+                  <span className="text-xl font-bold text-orange-600">
+                    {table.totalAmount.toLocaleString()}đ
                   </span>
                 </div>
               </div>

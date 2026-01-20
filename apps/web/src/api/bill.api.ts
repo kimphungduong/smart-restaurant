@@ -11,7 +11,7 @@ export interface Bill {
   discount: number;
   discountPercentage: number;
   total: number;
-  paymentMethod?: 'cash' | 'card' | 'e-wallet';
+  paymentMethod?: 'cash' | 'card' | 'transfer' | 'e-wallet';
   status: 'pending' | 'paid' | 'cancelled';
   paidAt?: string;
   notes?: string;
@@ -37,7 +37,7 @@ export interface ApplyDiscountData {
 }
 
 export interface ProcessPaymentData {
-  paymentMethod: 'cash' | 'card' | 'e-wallet';
+  paymentMethod: 'cash' | 'card' | 'transfer' | 'e-wallet';
 }
 
 const getAuthHeaders = () => ({
@@ -82,6 +82,13 @@ export const billApi = {
 
   processPayment: async (billId: string, data: ProcessPaymentData): Promise<Bill> => {
     const response = await axios.patch(`${API_URL}/api/bill/${billId}/payment`, data, {
+      headers: getAuthHeaders(),
+    });
+    return response.data.data || response.data;
+  },
+
+  confirmPayment: async (billId: string): Promise<Bill> => {
+    const response = await axios.post(`${API_URL}/api/bill/${billId}/confirm-payment`, {}, {
       headers: getAuthHeaders(),
     });
     return response.data.data || response.data;

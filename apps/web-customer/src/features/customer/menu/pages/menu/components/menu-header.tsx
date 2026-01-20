@@ -2,29 +2,22 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
 import { useCart } from '@/providers/cart-context';
-import { useTableSession } from '@/providers/table-session-context';
 import { useAuth } from '@/hooks';
 
 export interface CustomerHeaderProps {
   searchInput?: string;
   onSearchChange?: (value: string) => void;
   showSearch?: boolean;
-  showBack?: boolean;
-  title?: string;
 }
 
 export function CustomerHeader({ 
   searchInput = '', 
   onSearchChange, 
   showSearch = false,
-  showBack = false,
-  title,
 }: CustomerHeaderProps) {
   const navigate = useNavigate();
   const { totalItems } = useCart();
-  const { session, activeOrder } = useTableSession();
   const { user, logout, isAuthenticated } = useAuth();
-  const tableNumber = session?.tableNumber;
   
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -39,10 +32,6 @@ export function CustomerHeader({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const handleBack = () => {
-    navigate(-1);
-  };
 
   const handleLogout = () => {
     logout({
@@ -62,33 +51,24 @@ export function CustomerHeader({
     <>
       <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-gray-800 dark:bg-[#2c2019]/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          {/* Left Side: Back Button OR Logo */}
-          {showBack ? (
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                onClick={handleBack}
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
-                aria-label="Quay lại"
-              >
-                <span className="material-symbols-outlined">arrow_back</span>
-              </button>
-              <h2 className="text-lg font-bold leading-none text-gray-900 dark:text-white">
-                {title || 'Smart Restaurant'}
-              </h2>
+          {/* Left Side: Logo + Restaurant Name */}
+          <div 
+            className="flex min-w-0 items-center gap-3 cursor-pointer" 
+            onClick={() => navigate(paths.menu)}
+          >
+            {/* Logo */}
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
+              <span className="material-symbols-outlined text-2xl">restaurant</span>
             </div>
-          ) : (
-            <div className="flex min-w-0 items-center gap-3 cursor-pointer" onClick={() => navigate(paths.menu)}>
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
-                <span className="material-symbols-outlined text-2xl">restaurant</span>
-              </div>
-              <div>
-                <h2 className="text-lg font-bold leading-none text-gray-900 dark:text-white">Smart Restaurant</h2>
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Mở cửa đến 10:00 PM
-                </span>
-              </div>
+            
+            {/* Restaurant Name */}
+            <div className="flex flex-col">
+              <span className="text-lg font-bold leading-tight text-gray-900 dark:text-white">
+                Smart Restaurant
+              </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">Mở cửa đến 10:00 PM</span>
             </div>
-          )}
+          </div>
 
           {/* Desktop Search Bar */}
           {showSearch && onSearchChange && (
@@ -115,18 +95,6 @@ export function CustomerHeader({
           )}
 
           <div className="flex shrink-0 items-center gap-3">
-            {tableNumber && (
-              <div className="flex items-center gap-2">
-                <div className="whitespace-nowrap rounded-full bg-primary-orange/10 px-3 py-1.5 text-xs font-bold text-primary-orange">
-                  Bàn {tableNumber}
-                </div>
-                {activeOrder && (
-                  <div className="whitespace-nowrap rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                    Đang phục vụ
-                  </div>
-                )}
-              </div>
-            )}
 
             {/* Account/Login Button - Dropdown for authenticated, Login button for guests */}
             {isAuthenticated ? (

@@ -1,143 +1,230 @@
 import { useEffect, useState } from 'react';
-import { differenceInMinutes, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { toast } from 'sonner';
-import { Order, OrderItem, OrderStatus } from '@/api/entities';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Clock } from 'lucide-react';
+import { MdRestaurant } from 'react-icons/md';
+import { Order, OrderStatus } from '@/api/entities';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { useKitchenOrders } from '@/hooks';
 import { cn } from '@/lib/utils';
 
+import { Page } from '@/components/page';
+import { paths } from '@/routes/paths';
+
+// Display statuses type
+type DisplayStatus = 'accepted' | 'preparing' | 'ready' | 'pending' | 'served' | 'cancelled' | 'completed';
+
 function KitchenOrderCard({
   order,
+  displayStatuses,
   onStartPreparing,
   onMarkReady,
   isLoading,
 }: {
   order: Order;
+  displayStatuses?: DisplayStatus[]; // Filter which items to show
   onStartPreparing?: (id: string) => void;
   onMarkReady?: (id: string) => void;
   isLoading?: boolean;
 }) {
-  const [elapsedTime, setElapsedTime] = useState(0);
+  const [timeLeft, setTimeLeft] = useState<{ m: number; s: number } | null>(null);
+  const [isOverdue, setIsOverdue] = useState(false);
+  const [isTimerLoading, setIsTimerLoading] = useState(true); // Track if timer is loading
+
+  // Filter items based on displayStatuses if provided
+  const visibleItems = order.items.filter((item) => {
+     if (!displayStatuses) {
+        // Default: show active items (not served/cancelled/completed)
+        return !['served', 'completed', 'cancelled'].includes(item.status as string);
+     }
+     return displayStatuses.includes(item.status as DisplayStatus);
+  });
+
+  // Calculate prep time only for visible items
+  const totalPrepTimeMinutes = visibleItems.reduce(
+    (acc, item) => acc + (item.quantity * (item.menuItem?.prepTimeMinutes || 15)), 
+    0
+  );
 
   useEffect(() => {
-    if (order.status === OrderStatus.PREPARING) {
-      const interval = setInterval(() => {
-        const minutes = differenceInMinutes(new Date(), new Date(order.updatedAt));
-        setElapsedTime(minutes);
-      }, 1000);
+    // Only run timer if we are showing PREPARING items
+    const viewingPreparing = !displayStatuses || displayStatuses.includes('preparing');
+    if (viewingPreparing && order.status === OrderStatus.PREPARING) {
+      // Calculate immediately on mount to avoid flicker
+      const calculateTime = () => {
+        const startTime = new Date(order.updatedAt).getTime();
+        const durationMs = totalPrepTimeMinutes * 60 * 1000;
+        const endTime = startTime + durationMs;
+        const now = new Date().getTime();
+        const diff = endTime - now;
+
+        if (diff <= 0) {
+          setIsOverdue(true);
+          setTimeLeft({ m: 0, s: 0 });
+        } else {
+          setIsOverdue(false);
+          setTimeLeft({
+            m: Math.floor(diff / 60000),
+            s: Math.floor((diff % 60000) / 1000),
+          });
+        }
+        setIsTimerLoading(false); // Timer loaded
+      };
+
+      // Calculate immediately
+      calculateTime();
+
+      // Then update every second
+      const interval = setInterval(calculateTime, 1000);
 
       return () => clearInterval(interval);
+    } else {
+      // Not viewing preparing, no need for timer loading
+      setIsTimerLoading(false);
     }
-  }, [order.status, order.updatedAt]);
+  }, [order.status, order.updatedAt, totalPrepTimeMinutes, displayStatuses]);
 
-  const timeAgo = formatDistanceToNow(new Date(order.createdAt), {
+  const timeAgo = formatDistanceToNow(new Date(order.updatedAt || order.createdAt), { // Use most recent update
     addSuffix: true,
     locale: vi,
   });
 
-  const isUrgent = order.status === OrderStatus.PREPARING && elapsedTime > 15;
-  const isWarning = order.status === OrderStatus.PREPARING && elapsedTime > 10;
+  const tableName = order.table?.tableNumber 
+    ? `Bàn ${order.table.tableNumber}` 
+    : order.tableId 
+      ? `Bàn ${order.tableId.slice(0, 4)}...` 
+      : 'Đơn Mang Về';
+
+  // Determine styling based on what we are viewing
+  const isViewingAccepted = displayStatuses?.includes('accepted');
+  const isViewingPreparing = displayStatuses?.includes('preparing');
+
+  const cardBorderColor = isViewingAccepted ? 'border-blue-500' : (isViewingPreparing && isOverdue ? 'border-red-500 ring-2 ring-red-100' : isViewingPreparing ? 'border-orange-500' : 'border-gray-200');
+  const headerBg = isViewingAccepted ? 'bg-blue-50 border-blue-100' : (isViewingPreparing && isOverdue ? 'bg-red-50 border-red-200' : isViewingPreparing ? 'bg-orange-50 border-orange-100' : 'bg-gray-50 border-gray-100');
+  const iconColor = isViewingAccepted ? 'text-blue-500' : 'text-orange-500';
+
+  if (visibleItems.length === 0) return null;
 
   return (
-    <Card
-      className={cn(
-        'hover:shadow-lg transition-all border-2',
-        isUrgent && 'border-red-500 animate-pulse',
-        isWarning && !isUrgent && 'border-orange-500',
-        order.status === OrderStatus.ACCEPTED && 'border-blue-500',
-        order.status === OrderStatus.READY && 'border-green-500'
-      )}
-    >
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <CardTitle className="text-2xl font-black">BÀN {order.tableId}</CardTitle>
-            <p className="text-sm text-muted-foreground">{timeAgo}</p>
-          </div>
-          {order.status === OrderStatus.PREPARING && (
-            <div
-              className={cn(
-                'text-center px-4 py-2 rounded-lg font-bold text-lg',
-                isUrgent && 'bg-red-100 text-red-700',
-                isWarning && !isUrgent && 'bg-orange-100 text-orange-700',
-                !isWarning && 'bg-blue-100 text-blue-700'
-              )}
-            >
-              {elapsedTime} phút
-            </div>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Order Items */}
-        <div className="space-y-3">
-          {order.items.map((item, index) => (
-            <div
-              key={`${item.id}-${index}`}
-              className="p-3 bg-gray-50 rounded-lg border border-gray-200"
-            >
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center font-black text-xl">
-                    {item.quantity}
-                  </div>
-                  <p className="font-bold text-lg">{item.menuItem?.name || 'Unknown Item'}</p>
-                </div>
-              </div>
-              {item.modifiers && item.modifiers.length > 0 && (
-                <div className="ml-13 space-y-1">
-                  {item.modifiers.map((mod, idx) => (
-                    <p key={idx} className="text-sm text-muted-foreground">
-                      • {mod.name}
-                    </p>
-                  ))}
-                </div>
-              )}
-              {item.notes && (
-                <div className="ml-13 mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded">
-                  <p className="text-sm font-medium text-yellow-800">📝 {item.notes}</p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* General Notes */}
-        {order.notes && (
-          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-            <p className="text-sm font-bold text-yellow-800 mb-1">Ghi chú chung:</p>
-            <p className="text-sm text-yellow-700">{order.notes}</p>
-          </div>
+    <div className={cn(
+      "flex flex-col bg-white rounded-xl border shadow-sm hover:shadow-md transition-all overflow-hidden relative",
+      cardBorderColor
+    )}>
+      {/* Header */}
+      <div className={cn(
+          'flex items-center justify-between p-4 border-b',
+          headerBg
         )}
+      >
+        <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+                <MdRestaurant className={cn("w-4 h-4", iconColor)} />
+                <h3 className="text-base font-bold text-gray-900">{tableName}</h3>
+            </div>
+            
+            {/* Status Badge - Consistent with Waiter */}
+            <Badge className={cn(
+                "w-fit border",
+                order.status === 'accepted' && "bg-blue-100 text-blue-800 border-blue-200",
+                order.status === 'preparing' && "bg-orange-100 text-orange-800 border-orange-200", // Kitchen uses orange/preparing
+                order.status === 'ready' && "bg-emerald-100 text-emerald-800 border-emerald-200"
+            )}>
+                {order.status === 'accepted' && "Chờ chế biến"}
+                {order.status === 'preparing' && "Đang chế biến"}
+                {order.status === 'ready' && "Sẵn sàng"}
+            </Badge>
+        </div>
+        
+        {/* Timer / TimeAgo */}
+        {isViewingPreparing && isTimerLoading ? (
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md text-sm border self-start bg-gray-100 text-gray-400 border-gray-200">
+               <Clock className="w-3.5 h-3.5 animate-pulse" />
+               <span className="animate-pulse">--:--</span>
+            </div>
+        ) : isViewingPreparing && timeLeft ? (
+            <div className={cn(
+               "flex items-center gap-1 px-2 py-0.5 rounded-md font-bold font-mono text-sm border self-start",
+               isOverdue ? "bg-red-100 text-red-600 border-red-200 animate-pulse" : "bg-white text-orange-600 border-orange-200"
+            )}>
+               <Clock className="w-3.5 h-3.5" />
+               {timeLeft.m}:{timeLeft.s.toString().padStart(2, '0')}
+            </div>
+        ) : (
+            <div className="flex items-center gap-1 text-gray-500 text-sm font-medium self-start">
+               <Clock className="w-3.5 h-3.5" />
+               <span>{timeAgo}</span>
+            </div>
+        )}
+      </div>
 
-        {/* Actions */}
-        <div className="flex gap-2 pt-2">
-          {order.status === OrderStatus.ACCEPTED && onStartPreparing && (
+      {/* Content */}
+      <div className="flex-1 p-3 flex flex-col gap-2 max-h-[400px] overflow-y-auto">
+         {visibleItems.map((item, idx) => (
+            <div key={`${item.id}-${idx}`} className="flex flex-col text-gray-800 bg-gray-50 p-2 rounded-lg border border-gray-100">
+               <div className="flex justify-between items-start">
+                  <span className="font-medium text-sm">{item.quantity}x {item.menuItem?.name}</span>
+                  {item.menuItem?.prepTimeMinutes && (
+                     <span className="text-xs text-gray-400 mt-0.5">{item.menuItem.prepTimeMinutes}p</span>
+                  )}
+               </div>
+               
+               {/* Modifiers */}
+               {item.modifiers && item.modifiers.length > 0 && (
+                  <div className="mt-1 flex flex-wrap gap-1">
+                     {item.modifiers.map((mod: any, i: number) => (
+                        <span key={i} className="text-xs bg-white px-1.5 py-0 rounded text-gray-600 border border-gray-200">
+                           {mod.name || mod.optionName}
+                        </span>
+                     ))}
+                  </div>
+               )}
+               
+               {/* Notes */}
+               {item.notes && (
+                  <div className="mt-1 text-sm text-amber-700 italic border-l-2 border-amber-300 pl-2">
+                     {item.notes}
+                  </div>
+               )}
+            </div>
+         ))}
+
+         {order.notes && (
+            <div className="mt-1 p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
+               <div className="flex items-center gap-2 mb-1 text-yellow-700">
+                  <span className="text-xs font-bold uppercase">Ghi chú đơn:</span>
+               </div>
+               <p className="text-sm text-gray-800">{order.notes}</p>
+            </div>
+         )}
+      </div>
+
+      {/* Action Footer */}
+      <div className="p-4 pt-3 border-t bg-gray-50/50">
+         {isViewingAccepted && onStartPreparing && (
             <Button
               onClick={() => onStartPreparing(order.id)}
               disabled={isLoading}
-              className="w-full h-14 text-lg font-bold bg-blue-600 hover:bg-blue-700"
+              className="w-full h-11 bg-blue-600 hover:bg-blue-700 font-bold shadow-sm text-base"
             >
-              <span className="material-symbols-outlined text-2xl mr-2">play_arrow</span>
-              BẮT ĐẦU CHẾ BIẾN
+               Bắt đầu chế biến
             </Button>
-          )}
-          {order.status === OrderStatus.PREPARING && onMarkReady && (
+         )}
+         {isViewingPreparing && onMarkReady && (
             <Button
               onClick={() => onMarkReady(order.id)}
               disabled={isLoading}
-              className="w-full h-14 text-lg font-bold bg-green-600 hover:bg-green-700"
+              className={cn(
+                 "w-full h-11 font-bold shadow-sm text-base",
+                 isOverdue ? "bg-red-600 hover:bg-red-700 animate-pulse" : "bg-green-600 hover:bg-green-700"
+              )}
             >
-              <span className="material-symbols-outlined text-2xl mr-2">check_circle</span>
-              HOÀN THÀNH
+               Hoàn thành
             </Button>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+         )}
+      </div>
+    </div>
   );
 }
 
@@ -145,132 +232,155 @@ export default function KitchenDashboard() {
   const {
     queueOrders,
     preparingOrders,
-    activeOrders,
     isQueueLoading,
     startPreparing,
     markAsReady,
   } = useKitchenOrders();
+
+  const [activeTab, setActiveTab] = useState<'queue' | 'preparing' | 'all'>('queue');
 
   const handleStartPreparing = async (orderId: string) => {
     try {
       await startPreparing.mutateAsync(orderId);
       toast.success('Đã bắt đầu chế biến!');
     } catch (error) {
-      toast.error('Không thể bắt đầu chế biến');
-      console.error(error);
+      toast.error('Có lỗi xảy ra');
     }
   };
 
   const handleMarkAsReady = async (orderId: string) => {
     try {
       await markAsReady.mutateAsync(orderId);
-      toast.success('Món ăn đã sẵn sàng!');
+      toast.success('Đã hoàn thành!');
     } catch (error) {
-      toast.error('Không thể đánh dấu hoàn thành');
-      console.error(error);
+      toast.error('Có lỗi xảy ra');
     }
   };
 
+
+
+  // Logic to split orders
+  const allActiveOrders = [...queueOrders, ...preparingOrders];
+  // Deduplicate if needed? Backend queries shouldn't overlap on Status, but let's be safe if we rely on IDs.
+  // Actually, queueOrders checks status=ACCEPTED. preparingOrders checks status=PREPARING.
+  // So no ID overlap. A single Order ID corresponds to ONE Status.
+  // BUT: We want to show the Order in the QUEUE tab if it has ACCEPTED items, even if Status is PREPARING.
+  
+  // So "Queue Display" = Orders that have any 'accepted' items.
+  const queueDisplay = allActiveOrders.filter(o => o.items.some(i => i.status === 'accepted'))
+    .sort((a,b) => new Date(a.updatedAt || a.createdAt).getTime() - new Date(b.updatedAt || b.createdAt).getTime()); // Oldest update first
+
+  // "Preparing Display" = Orders that have any 'preparing' items.
+  const preparingDisplay = allActiveOrders.filter(o => o.items.some(i => i.status === 'preparing'))
+    .sort((a,b) => new Date(a.updatedAt || a.createdAt).getTime() - new Date(b.updatedAt || b.createdAt).getTime());
+
+  // "All Display" = Show everything normally
+  const allDisplay = allActiveOrders
+    .sort((a,b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+
+  const displayedOrders = activeTab === 'queue' ? queueDisplay : activeTab === 'preparing' ? preparingDisplay : allDisplay;
+  const isLoading = isQueueLoading;
+
   return (
-    <div className="p-4 md:p-8 scroll-smooth min-h-screen bg-gray-900">
-      <div className="mx-auto max-w-[1600px] flex flex-col gap-6">
-        {/* Page Header */}
-        <div className="flex items-center justify-between text-white">
-          <div>
-            <h1 className="text-4xl font-black tracking-tight">🍳 BẾP - KITCHEN DISPLAY</h1>
-            <p className="text-gray-400 mt-2 text-lg">
-              Hệ thống hiển thị đơn hàng cho nhân viên bếp
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="size-3 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-lg text-gray-300">Đang kết nối</span>
-          </div>
-        </div>
+    <Page title="Kitchen">
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-blue-600 border-0 text-white">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium opacity-90">Đang chờ</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-4xl font-black">{queueOrders.length}</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-orange-600 border-0 text-white">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium opacity-90">Đang chế biến</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-4xl font-black">{preparingOrders.length}</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-green-600 border-0 text-white">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium opacity-90">
-                Tổng đơn đang hoạt động
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-4xl font-black">{activeOrders.length}</p>
-            </CardContent>
-          </Card>
-        </div>
 
-        {/* Preparing Orders - Priority */}
-        {preparingOrders.length > 0 && (
-          <div>
-            <h2 className="text-2xl font-black text-white mb-4 flex items-center gap-2">
-              <span className="material-symbols-outlined text-3xl">restaurant</span>
-              ĐANG CHẾ BIẾN ({preparingOrders.length})
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {preparingOrders.map((order) => (
-                <KitchenOrderCard
-                  key={order.id}
-                  order={order}
-                  onMarkReady={handleMarkAsReady}
-                  isLoading={markAsReady.isPending}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Queue Orders */}
-        <div>
-          <h2 className="text-2xl font-black text-white mb-4 flex items-center gap-2">
-            <span className="material-symbols-outlined text-3xl">schedule</span>
-            HÀNG CHỜ ({queueOrders.length})
-          </h2>
-          {isQueueLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-white"></div>
-            </div>
-          ) : queueOrders.length === 0 ? (
-            <Alert className="bg-gray-800 border-gray-700">
-              <AlertDescription className="text-center py-8 text-gray-300">
-                <span className="material-symbols-outlined text-6xl text-gray-600 mb-4 block">
-                  inbox
-                </span>
-                <p className="text-xl">Không có đơn hàng trong hàng chờ</p>
-              </AlertDescription>
-            </Alert>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {queueOrders.map((order) => (
-                <KitchenOrderCard
-                  key={order.id}
-                  order={order}
-                  onStartPreparing={handleStartPreparing}
-                  isLoading={startPreparing.isPending}
-                />
-              ))}
-            </div>
-          )}
+      {/* Tab Navigation (Waiter Style) */}
+      <div className="border-b mb-6">
+        <div className="flex gap-1">
+          <button
+            onClick={() => setActiveTab('queue')}
+            className={cn(
+              'relative px-5 py-3 text-sm font-bold transition-colors',
+              activeTab === 'queue'
+                ? 'text-blue-600 bg-blue-50 rounded-t-lg'
+                : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+            )}
+          >
+            Chờ chế biến
+            {queueDisplay.length > 0 && (
+              <Badge className="ml-2 bg-blue-600 text-white hover:bg-blue-600 h-5 px-1.5 text-xs">
+                {queueDisplay.length}
+              </Badge>
+            )}
+            {activeTab === 'queue' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('preparing')}
+            className={cn(
+              'relative px-5 py-3 text-sm font-bold transition-colors',
+              activeTab === 'preparing'
+                ? 'text-orange-600 bg-orange-50 rounded-t-lg'
+                : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+            )}
+          >
+            Đang chế biến
+            {preparingDisplay.length > 0 && (
+              <Badge className="ml-2 bg-orange-600 text-white hover:bg-orange-600 h-5 px-1.5 text-xs">
+                {preparingDisplay.length}
+              </Badge>
+            )}
+            {activeTab === 'preparing' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-600"></div>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('all')}
+            className={cn(
+              'relative px-5 py-3 text-sm font-bold transition-colors',
+              activeTab === 'all'
+                ? 'text-gray-900 bg-gray-100 rounded-t-lg'
+                : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+            )}
+          >
+            Tất cả ({allDisplay.length})
+            {activeTab === 'all' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-900"></div>
+            )}
+          </button>
         </div>
       </div>
-    </div>
+
+      {/* Content */}
+      <div className="space-y-6">
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+             <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+          </div>
+        ) : displayedOrders.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-24 bg-white rounded-xl border border-dashed border-gray-200">
+             <span className="material-symbols-outlined text-gray-300 text-6xl mb-4">
+                {activeTab === 'preparing' ? 'skillet' : 'inbox'}
+             </span>
+             <p className="text-xl font-semibold text-gray-800">
+                {activeTab === 'queue' && 'Không có đơn chờ'}
+                {activeTab === 'preparing' && 'Không có đơn đang làm'}
+                {activeTab === 'all' && 'Không có đơn hàng nào'}
+             </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+             {displayedOrders.map(order => (
+                <KitchenOrderCard
+                   key={order.id}
+                   order={order}
+                   displayStatuses={
+                       activeTab === 'queue' ? ['accepted'] : 
+                       activeTab === 'preparing' ? ['preparing'] : 
+                       undefined
+                   }
+                   onStartPreparing={handleStartPreparing}
+                   onMarkReady={handleMarkAsReady}
+                   isLoading={startPreparing.isPending || markAsReady.isPending}
+                />
+             ))}
+          </div>
+        )}
+      </div>
+
+    </Page>
   );
 }

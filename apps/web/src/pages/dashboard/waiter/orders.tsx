@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
-import { ArrowLeft, Check, Clock, MapPin, Smartphone, X } from 'lucide-react';
+import { Check, Clock, Smartphone } from 'lucide-react';
 import { MdRestaurant } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Order, OrderItem, OrderStatus } from '@/api/entities';
+import { Order, OrderStatus } from '@/api/entities';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Page } from '@/components/page';
 import {
   Dialog,
   DialogContent,
@@ -21,81 +22,7 @@ import { useWaiterOrders } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { paths } from '@/routes/paths';
 
-// Order Item Card Component
-function OrderItemCard({ item, isNew }: { item: OrderItem; isNew: boolean }) {
-  return (
-    <div
-      className={cn(
-        'flex gap-3 p-3 rounded-lg transition-colors mb-2',
-        isNew ? 'bg-amber-50 border border-amber-200' : 'bg-gray-50 hover:bg-gray-100'
-      )}
-    >
-      {/* Food Image */}
-      <div className="relative w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-gray-200">
-        {item.menuItem?.imageUrl ? (
-          <>
-            <img
-              src={item.menuItem.imageUrl}
-              alt={item.menuItem.name}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute -top-1 -right-1 bg-gray-900 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold">
-              {item.quantity}
-            </div>
-          </>
-        ) : (
-          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-            <MdRestaurant className="w-6 h-6 text-gray-400" />
-          </div>
-        )}
-      </div>
 
-      {/* Item Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1">
-            <p className="font-semibold text-gray-900 text-sm">
-              {item.menuItem?.name || 'Món ăn'}
-            </p>
-            {item.menuItem?.description && (
-              <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
-                {item.menuItem.description}
-              </p>
-            )}
-          </div>
-          <div className="text-right shrink-0">
-            <p className="font-semibold text-gray-900">
-              {(Number(item.price) * item.quantity).toLocaleString()}₫
-            </p>
-            {item.quantity > 1 && (
-              <p className="text-xs text-gray-500">
-                {Number(item.price).toLocaleString()}₫ × {item.quantity}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Modifiers */}
-        {item.modifiers && item.modifiers.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {item.modifiers.map((mod: any, i: number) => (
-              <span key={i} className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">
-                {mod.optionName}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Notes */}
-        {item.notes && (
-          <div className="mt-1.5 px-2 py-1 bg-amber-50 rounded text-xs text-amber-800">
-            Ghi chú: {item.notes}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function OrderCard({
   order,
@@ -112,12 +39,17 @@ function OrderCard({
   onAcceptItems?: (id: string) => void;
   isLoading?: boolean;
 }) {
-  // Backend returns UTC time, but we need to handle it properly
-  const orderDate = new Date(order.createdAt);
+  // Backend returns UTC time, use updatedAt to show most recent activity
+  const orderDate = new Date(order.updatedAt || order.createdAt);
   const timeAgo = formatDistanceToNow(orderDate, {
     addSuffix: true,
     locale: vi,
   });
+
+  // Calculate minutes since order was placed
+  const minutesSinceOrder = Math.floor((Date.now() - orderDate.getTime()) / 60000);
+  const isUrgent = minutesSinceOrder >= 10;
+  const isNew = minutesSinceOrder < 2;
 
   const isPending = order.status === OrderStatus.PENDING;
   const isReady = order.status === OrderStatus.READY;
@@ -126,73 +58,122 @@ function OrderCard({
 
   return (
     <div className={cn(
-      "bg-white rounded-xl border hover:shadow-lg transition-all overflow-hidden",
-      isExistingOrderWithNewItems ? "border-amber-400 ring-2 ring-amber-200" : "border-gray-200"
+      "flex flex-col bg-white rounded-xl border shadow-sm hover:shadow-md transition-all overflow-hidden relative",
+      isUrgent && isPending && "border-red-300",
+      !isUrgent && "border-gray-200"
     )}>
-      {/* New Items Banner */}
-      {isExistingOrderWithNewItems && (
-        <div className="bg-amber-500 text-white px-4 py-2 flex items-center gap-2 animate-pulse">
-          <span className="text-lg">🔔</span>
-          <span className="font-semibold text-sm">Có món mới được thêm!</span>
+      {/* New Order Indicator */}
+      {isNew && isPending && (
+        <div className="absolute top-3 right-3">
+          <span className="flex size-3">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+            <span className="relative inline-flex rounded-full size-3 bg-orange-500"></span>
+          </span>
         </div>
       )}
-      
+
       {/* Header */}
       <div
         className={cn(
-          'px-4 py-3 border-b',
-          isPending && 'bg-amber-50 border-amber-200',
+          'flex items-center justify-between p-4 border-b',
+          isUrgent && isPending && 'bg-red-50 border-red-200',
+          !isUrgent && isPending && 'bg-amber-50 border-amber-200',
           isReady && 'bg-emerald-50 border-emerald-200',
           !isPending && !isReady && 'bg-gray-50 border-gray-200'
         )}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2">
             {order.tableId ? (
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-gray-600" />
-                <span className="font-semibold text-gray-900">
+              <>
+                <MdRestaurant className="w-4 h-4 text-orange-500" />
+                <h3 className="text-base font-bold text-gray-900">
                   Bàn {order.table?.tableNumber || order.tableId}
-                </span>
-              </div>
+                </h3>
+              </>
             ) : (
-              <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-blue-600" />
-                <span className="font-semibold text-gray-900">Online</span>
-              </div>
+              <>
+                <Smartphone className="w-4 h-4 text-blue-500" />
+                <h3 className="text-base font-bold text-gray-900">Online</h3>
+              </>
             )}
-            <span className="text-sm text-gray-500">•</span>
-            <div className="flex items-center gap-1.5 text-sm text-gray-600">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{timeAgo}</span>
-            </div>
           </div>
-          {isPending && (
-            <Badge variant="outline" className="bg-amber-100 text-amber-700 border-amber-300">
-              Chờ xác nhận
-            </Badge>
-          )}
-          {isReady && (
-            <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-emerald-300">
-              Sẵn sàng
-            </Badge>
-          )}
+
+          {/* Status Badge */}
+          <Badge className={cn(
+            "w-fit border",
+            order.status === OrderStatus.PENDING && "bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100",
+            order.status === OrderStatus.ACCEPTED && "bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-100",
+            order.status === OrderStatus.PREPARING && "bg-indigo-100 text-indigo-800 border-indigo-200 hover:bg-indigo-100",
+            order.status === OrderStatus.READY && "bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-100",
+            order.status === OrderStatus.SERVED && "bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-100",
+            order.status === OrderStatus.COMPLETED && "bg-green-100 text-green-800 border-green-200 hover:bg-green-100",
+            order.status === OrderStatus.CANCELLED && "bg-red-100 text-red-800 border-red-200 hover:bg-red-100"
+          )}>
+            {order.status === OrderStatus.PENDING && "Chờ xác nhận"}
+            {order.status === OrderStatus.ACCEPTED && "Đã nhận"}
+            {order.status === OrderStatus.PREPARING && "Đang làm"}
+            {order.status === OrderStatus.READY && "Sẵn sàng"}
+            {order.status === OrderStatus.SERVED && "Đã phục vụ"}
+            {order.status === OrderStatus.COMPLETED && "Hoàn thành"}
+            {order.status === OrderStatus.CANCELLED && "Đã hủy"}
+          </Badge>
         </div>
+        
+        {/* Time Badge */}
+        {isUrgent && isPending ? (
+          <div className="flex items-center gap-1 text-red-600 bg-red-100 px-2 py-0.5 rounded-md self-start">
+            <Clock className="w-3.5 h-3.5" />
+            <span className="text-sm font-bold">{minutesSinceOrder} phút</span>
+          </div>
+        ) : isNew && isPending ? (
+          <div className="flex items-center gap-1 text-green-600 bg-green-50 px-2 py-0.5 rounded-md font-bold self-start">
+            <span className="text-sm">⚡ Vừa xong</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1 text-gray-500 self-start">
+            <Clock className="w-3.5 h-3.5" />
+            <span className="text-sm font-medium">{timeAgo}</span>
+          </div>
+        )}
       </div>
 
-      {/* Items - Group by status */}
-      <div className="p-4 space-y-2 max-h-96 overflow-y-auto">
+      {/* Items List - Max height 300px with scroll */}
+      <div className="flex-1 p-3 flex flex-col gap-2 max-h-[300px] overflow-y-auto">
         {/* Pending items (new items need confirmation) */}
         {order.items.filter(item => item.status === 'pending').length > 0 && (
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
-                ⏳ Món mới - Chờ xác nhận
+                Món mới - Chờ xác nhận
               </span>
             </div>
-            {order.items.filter(item => item.status === 'pending').map((item, idx) => (
-              <OrderItemCard key={`pending-${item.id}-${idx}`} item={item} isNew={true} />
-            ))}
+            <div className="space-y-1.5">
+              {order.items.filter(item => item.status === 'pending').map((item, idx) => (
+                <div key={`pending-${item.id}-${idx}`} className="flex flex-col text-gray-800 bg-amber-50 p-2 rounded-lg border border-amber-200">
+                  <div className="flex justify-between items-start">
+                    <span className="font-medium text-sm">{item.quantity}x {item.menuItem?.name || 'Món ăn'}</span>
+                    <span className="text-sm font-bold text-gray-600">{(Number(item.price) * item.quantity / 1000).toFixed(0)}k</span>
+                  </div>
+                  {/* Modifiers */}
+                  {item.modifiers && item.modifiers.length > 0 && (
+                     <div className="mt-1.5 flex flex-wrap gap-1">
+                        {item.modifiers.map((mod: any, i: number) => (
+                           <span key={i} className="text-xs bg-white px-1.5 py-0.5 rounded text-amber-800 border border-amber-100">
+                              {mod.optionName}
+                           </span>
+                        ))}
+                     </div>
+                  )}
+                  {/* Notes */}
+                  {item.notes && (
+                     <div className="mt-1 text-xs text-amber-700 italic border-l-2 border-amber-300 pl-2">
+                        {item.notes}
+                     </div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         )}
         
@@ -202,67 +183,88 @@ function OrderCard({
             {order.items.filter(item => item.status === 'pending').length > 0 && (
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
-                  ✓ Đã xác nhận
+                  Đã xác nhận
                 </span>
               </div>
             )}
-            {order.items.filter(item => item.status !== 'pending').map((item, idx) => (
-              <OrderItemCard key={`accepted-${item.id}-${idx}`} item={item} isNew={false} />
-            ))}
+            <div className="space-y-1.5">
+              {order.items.filter(item => item.status !== 'pending').map((item, idx) => (
+                <div key={`accepted-${item.id}-${idx}`} className="flex flex-col text-gray-700 p-1 border-b border-dashed last:border-0 border-gray-100">
+                  <div className="flex justify-between items-start">
+                    <span className="font-medium text-sm">{item.quantity}x {item.menuItem?.name || 'Món ăn'}</span>
+                    <span className="text-sm font-bold text-gray-500">{(Number(item.price) * item.quantity / 1000).toFixed(0)}k</span>
+                  </div>
+                  {/* Modifiers */}
+                  {item.modifiers && item.modifiers.length > 0 && (
+                     <div className="mt-1 flex flex-wrap gap-1">
+                        {item.modifiers.map((mod: any, i: number) => (
+                           <span key={i} className="text-xs bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">
+                              {mod.optionName}
+                           </span>
+                        ))}
+                     </div>
+                  )}
+                  {/* Notes */}
+                  {item.notes && (
+                     <div className="mt-1 text-xs text-gray-500 italic pl-2 border-l-2 border-gray-200">
+                        {item.notes}
+                     </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Order Notes - Yellow Background Style */}
+        {order.notes && (
+          <div className="mt-1 p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div className="flex items-center gap-2 mb-1 text-yellow-700">
+              <span className="text-sm">📝</span>
+              <span className="text-xs font-bold uppercase">Ghi chú</span>
+            </div>
+            <p className="text-sm text-gray-800">{order.notes}</p>
           </div>
         )}
       </div>
 
-      {/* Order Notes */}
-      {order.notes && (
-        <div className="px-4 pb-3">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5">
-            <p className="text-xs text-blue-900">
-              <span className="font-semibold">Ghi chú:</span> {order.notes}
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Total */}
-      <div className="px-4 pb-3 border-t">
-        <div className="pt-3 flex items-center justify-between">
+      <div className="px-4 py-3 border-t bg-gray-50">
+        <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-gray-600">Tổng cộng</span>
-          <span className="text-xl font-bold text-gray-900">
-            {Number(order.totalAmount).toLocaleString()}₫
+          <span className="text-base font-bold text-orange-600">
+            {Number(order.totalAmount).toLocaleString()}đ
           </span>
         </div>
       </div>
 
       {/* Actions */}
       {isPending && onAccept && onReject && (
-        <div className="px-4 pb-4 flex gap-2 border-t bg-gray-50">
+        <div className="p-4 pt-0 grid grid-cols-2 gap-3 bg-gray-50">
           <Button
             onClick={() => onReject(order.id)}
             disabled={isLoading}
             variant="outline"
-            className="flex-1 h-10 mt-3 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
+            className="h-11 bg-gray-100 border-gray-200 text-gray-700 font-bold hover:bg-gray-200"
           >
-            <X className="w-4 h-4 mr-1.5" />
             Từ chối
           </Button>
           <Button
             onClick={() => onAccept(order.id)}
             disabled={isLoading}
-            className="flex-1 h-10 mt-3 bg-emerald-600 hover:bg-emerald-700"
+            className="h-11 bg-orange-500 hover:bg-orange-600 text-white font-bold shadow-sm"
           >
-            <Check className="w-4 h-4 mr-1.5" />
             Chấp nhận
           </Button>
         </div>
       )}
 
       {isReady && onServe && (
-        <div className="px-4 pb-4 border-t bg-gray-50">
+        <div className="p-4 pt-0 bg-gray-50">
           <Button
             onClick={() => onServe(order.id)}
             disabled={isLoading}
-            className="w-full h-10 mt-3 bg-blue-600 hover:bg-blue-700"
+            className="w-full h-11 bg-blue-600 hover:bg-blue-700 font-bold"
           >
             <Check className="w-4 h-4 mr-1.5" />
             Đánh dấu đã phục vụ
@@ -272,14 +274,21 @@ function OrderCard({
 
       {/* Accept New Items Button - for existing orders with new pending items */}
       {isExistingOrderWithNewItems && onAcceptItems && (
-        <div className="px-4 pb-4 border-t bg-amber-50">
+        <div className="p-4 pt-0 grid grid-cols-2 gap-3 bg-gray-50">
+          <Button
+            onClick={() => onReject?.(order.id)}
+            disabled={isLoading}
+            variant="outline"
+            className="h-11 bg-gray-100 border-gray-200 text-gray-700 font-bold hover:bg-gray-200"
+          >
+            Từ chối
+          </Button>
           <Button
             onClick={() => onAcceptItems(order.id)}
             disabled={isLoading}
-            className="w-full h-10 mt-3 bg-amber-600 hover:bg-amber-700"
+            className="h-11 bg-orange-500 hover:bg-orange-600 text-white font-bold shadow-sm"
           >
-            <Check className="w-4 h-4 mr-1.5" />
-            Xác nhận món mới ({order.items.filter(i => i.status === 'pending').length} món)
+            Chấp nhận
           </Button>
         </div>
       )}
@@ -288,7 +297,7 @@ function OrderCard({
 }
 
 export default function OrdersPage() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate(); // Removed unused
   const {
     orders = [],
     isPending: isPendingLoading,
@@ -305,7 +314,9 @@ export default function OrdersPage() {
   const pendingOrders = orders.filter((o) => o.status === OrderStatus.PENDING);
   const readyOrders = orders.filter((o) => o.status === OrderStatus.READY);
   const activeOrders = orders.filter(
-    (o) => ![OrderStatus.COMPLETED, OrderStatus.CANCELLED].includes(o.status)
+    (o) => !(
+      [OrderStatus.COMPLETED, OrderStatus.CANCELLED] as string[]
+    ).includes(o.status)
   );
   
   // Orders with new pending items (not in pending status but have pending items)
@@ -376,88 +387,72 @@ export default function OrdersPage() {
         ? readyOrders
         : activeOrders;
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate(paths.staff.waiter)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-700" />
-            </button>
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Quản lý đơn hàng</h1>
-              <p className="text-sm text-gray-600 mt-0.5">Xác nhận và phục vụ đơn hàng</p>
-            </div>
-          </div>
-        </div>
 
-        {/* Tab Navigation */}
-        <div className="border-t">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex gap-1">
-              <button
-                onClick={() => setOrderFilter('pending')}
-                className={cn(
-                  'relative px-4 py-3 text-sm font-semibold transition-colors',
-                  orderFilter === 'pending'
-                    ? 'text-amber-600 bg-amber-50'
-                    : 'text-gray-600 hover:bg-gray-50'
-                )}
-              >
-                Chờ xác nhận
-                {(pendingOrders.length > 0 || ordersWithNewItems.length > 0) && (
-                  <Badge className="ml-2 bg-amber-600 text-white hover:bg-amber-600 h-5 px-1.5 text-xs">
-                    {pendingOrders.length + ordersWithNewItems.length}
-                  </Badge>
-                )}
-                {orderFilter === 'pending' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-600"></div>
-                )}
-              </button>
-              <button
-                onClick={() => setOrderFilter('ready')}
-                className={cn(
-                  'relative px-4 py-3 text-sm font-semibold transition-colors',
-                  orderFilter === 'ready'
-                    ? 'text-emerald-600 bg-emerald-50'
-                    : 'text-gray-600 hover:bg-gray-50'
-                )}
-              >
-                Sẵn sàng
-                {readyOrders.length > 0 && (
-                  <Badge className="ml-2 bg-emerald-600 text-white hover:bg-emerald-600 h-5 px-1.5 text-xs">
-                    {readyOrders.length}
-                  </Badge>
-                )}
-                {orderFilter === 'ready' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600"></div>
-                )}
-              </button>
-              <button
-                onClick={() => setOrderFilter('all')}
-                className={cn(
-                  'relative px-4 py-3 text-sm font-semibold transition-colors',
-                  orderFilter === 'all'
-                    ? 'text-blue-600 bg-blue-50'
-                    : 'text-gray-600 hover:bg-gray-50'
-                )}
-              >
-                Tất cả ({activeOrders.length})
-                {orderFilter === 'all' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
-                )}
-              </button>
-            </div>
+
+  return (
+    <Page title="Quản lý đơn hàng">
+
+
+      {/* Tab Navigation */}
+      <div className="border-b mb-6">
+          <div className="flex gap-1">
+            <button
+              onClick={() => setOrderFilter('pending')}
+              className={cn(
+                'relative px-4 py-3 text-sm font-semibold transition-colors',
+                orderFilter === 'pending'
+                  ? 'text-amber-600 bg-amber-50 rounded-t-lg'
+                  : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+              )}
+            >
+              Chờ xác nhận
+              {(pendingOrders.length > 0 || ordersWithNewItems.length > 0) && (
+                <Badge className="ml-2 bg-amber-600 text-white hover:bg-amber-600 h-5 px-1.5 text-xs">
+                  {pendingOrders.length + ordersWithNewItems.length}
+                </Badge>
+              )}
+              {orderFilter === 'pending' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-600"></div>
+              )}
+            </button>
+            <button
+              onClick={() => setOrderFilter('ready')}
+              className={cn(
+                'relative px-4 py-3 text-sm font-semibold transition-colors',
+                orderFilter === 'ready'
+                  ? 'text-emerald-600 bg-emerald-50 rounded-t-lg'
+                  : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+              )}
+            >
+              Sẵn sàng
+              {readyOrders.length > 0 && (
+                <Badge className="ml-2 bg-emerald-600 text-white hover:bg-emerald-600 h-5 px-1.5 text-xs">
+                  {readyOrders.length}
+                </Badge>
+              )}
+              {orderFilter === 'ready' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600"></div>
+              )}
+            </button>
+            <button
+              onClick={() => setOrderFilter('all')}
+              className={cn(
+                'relative px-4 py-3 text-sm font-semibold transition-colors',
+                orderFilter === 'all'
+                  ? 'text-blue-600 bg-blue-50 rounded-t-lg'
+                  : 'text-gray-600 hover:bg-gray-50 rounded-t-lg'
+              )}
+            >
+              Tất cả ({activeOrders.length})
+              {orderFilter === 'all' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+              )}
+            </button>
           </div>
-        </div>
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="space-y-6">
         {isPendingLoading ? (
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
@@ -477,7 +472,7 @@ export default function OrdersPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {displayedOrders.map((order) => (
               <OrderCard
                 key={order.id}
@@ -529,6 +524,6 @@ export default function OrdersPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

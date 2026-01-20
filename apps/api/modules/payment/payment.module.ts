@@ -1,6 +1,7 @@
-import { DynamicModule, Module, type Provider } from '@nestjs/common';
+import { DynamicModule, forwardRef, Module, type Provider } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { OrderModule } from '../order/order.module';
 import { PAYMENT_STRATEGIES } from './constants';
 import { PaymentController } from './controllers';
 import { PaymentCallbackEntity, PaymentLogEntity, PaymentTransactionEntity } from './entities';
@@ -14,44 +15,46 @@ export interface PaymentModuleOptions {
   strategies?: Provider<BasePaymentStrategy>[];
 }
 
-@Module({})
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      PaymentTransactionEntity,
+      PaymentLogEntity,
+      PaymentCallbackEntity,
+    ]),
+    forwardRef(() => OrderModule),
+  ],
+  controllers: [PaymentController],
+  providers: [
+    PaymentService,
+    CashPaymentStrategy,
+    MomoPaymentStrategy,
+    BankTransferPaymentStrategy,
+    {
+      provide: PAYMENT_STRATEGIES,
+      useFactory: (
+        cash: CashPaymentStrategy,
+        momo: MomoPaymentStrategy,
+        transfer: BankTransferPaymentStrategy,
+      ) => [cash, momo, transfer],
+      inject: [CashPaymentStrategy, MomoPaymentStrategy, BankTransferPaymentStrategy],
+    },
+  ],
+  exports: [
+    TypeOrmModule,
+    PAYMENT_STRATEGIES,
+    PaymentService,
+    CashPaymentStrategy,
+    MomoPaymentStrategy,
+    BankTransferPaymentStrategy,
+  ],
+})
 export class PaymentModule {
   static forRoot(options: PaymentModuleOptions = {}): DynamicModule {
-    const strategies = options.strategies || [
-      CashPaymentStrategy,
-      MomoPaymentStrategy,
-      BankTransferPaymentStrategy,
-    ];
-
+    // Return self, as we are now static. 
+    // Options support is removed for simplicity as it wasn't used effectively.
     return {
       module: PaymentModule,
-      imports: [
-        TypeOrmModule.forFeature([
-          PaymentTransactionEntity,
-          PaymentLogEntity,
-          PaymentCallbackEntity,
-        ]),
-      ],
-      controllers: [PaymentController],
-      providers: [
-        PaymentService,
-        CashPaymentStrategy,
-        MomoPaymentStrategy,
-        BankTransferPaymentStrategy,
-        {
-          provide: PAYMENT_STRATEGIES,
-          useFactory: (...strategies: BasePaymentStrategy[]) => strategies,
-          inject: [...(strategies as any)],
-        },
-      ],
-      exports: [
-        TypeOrmModule,
-        PAYMENT_STRATEGIES,
-        PaymentService,
-        CashPaymentStrategy,
-        MomoPaymentStrategy,
-        BankTransferPaymentStrategy,
-      ],
     };
   }
 

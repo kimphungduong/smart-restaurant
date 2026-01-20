@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { apiClient } from '@/services/api-client';
 import { useCart } from '@/providers/cart-context';
-import { useAuth } from '@/hooks/use-auth';
-import { app } from '@/config';
+
 import { paths } from '@/features/customer';
 import { reviewApi, Review, ReviewStats } from '@/api/review.api';
 import { MenuHeader } from '../menu/components/menu-header';
@@ -20,9 +19,7 @@ import {
 export function ItemDetailContent() {
   const { itemId } = useParams<{ itemId: string }>();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const { addItem } = useCart();
-  const { isAuthenticated } = useAuth();
 
   const [item, setItem] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,7 +31,7 @@ export function ItemDetailContent() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewStats, setReviewStats] = useState<ReviewStats | null>(null);
   const [reviewsLoading, setReviewsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
 
   // Fetch item details
   useEffect(() => {
@@ -43,7 +40,7 @@ export function ItemDetailContent() {
     const fetchItemDetails = async () => {
       try {
         setLoading(true);
-        setError(null);
+
         
         // Fetch single item details directly (includes all photos)
         const fetchedItem = await apiClient.getGuestMenuItem(itemId);
@@ -75,7 +72,7 @@ export function ItemDetailContent() {
         }
       } catch (err) {
         console.error('Error fetching item details:', err);
-        setError('Failed to load item details');
+
       } finally {
         setLoading(false);
       }
@@ -235,11 +232,11 @@ export function ItemDetailContent() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <MenuHeader showBack={true} title="Chi tiết món" />
+      <MenuHeader />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Title */}
-        <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
+        <h1 className="mb-6 text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">
           {item.name}
         </h1>
 

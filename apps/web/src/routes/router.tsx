@@ -4,6 +4,7 @@ import { GuestGuard } from '@/guards/guest-guard';
 import { AuthLayout } from '@/layouts/auth';
 import { BasicLayout } from '@/layouts/basic-layout';
 import { AdminLayout } from '@/layouts/dashboard';
+import { StaffLayout } from '@/layouts/staff';
 import { LazyPage } from './lazy-page';
 import { paths } from './paths';
 
@@ -33,31 +34,37 @@ const router = createBrowserRouter([
         path: paths.auth.googleCallback,
         element: LazyPage(() => import('@/pages/auth/google-callback')),
       },
-      // {
-      //   path: paths.auth.register,
-      //   element: LazyPage(() => import('@/pages/auth/register')),
-      // },
     ],
   },
+  // Staff Apps - Separate layout without dashboard sidebar
   {
-    path: paths.staff.waiter,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.waiterOrders,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/orders'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.waiterTables,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/tables'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.waiterBills,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/waiter/bills-view'))}</AuthGuard>,
-  },
-  {
-    path: paths.staff.kitchen,
-    element: <AuthGuard>{LazyPage(() => import('@/pages/dashboard/kitchen'))}</AuthGuard>,
+    element: (
+      <AuthGuard>
+        <StaffLayout />
+      </AuthGuard>
+    ),
+    children: [
+      {
+        path: paths.staff.waiter,
+        element: <Navigate to={paths.staff.waiterOrders} replace />,
+      },
+      {
+        path: paths.staff.waiterOrders,
+        element: LazyPage(() => import('@/pages/dashboard/waiter/orders')),
+      },
+      {
+        path: paths.staff.waiterTables,
+        element: LazyPage(() => import('@/pages/dashboard/waiter/tables')),
+      },
+      {
+        path: paths.staff.waiterBills,
+        element: LazyPage(() => import('@/pages/dashboard/waiter/bills')),
+      },
+      {
+        path: paths.staff.kitchen,
+        element: LazyPage(() => import('@/pages/dashboard/kitchen')),
+      },
+    ],
   },
   {
     path: paths.account.root,
@@ -226,34 +233,6 @@ const router = createBrowserRouter([
           },
         ],
       },
-      // {
-      //   path: paths.admin.users.list,
-      //   element: LazyPage(() => import('@/pages/admin/users/list')),
-      // },
-      // {
-      //   path: paths.admin.audit.root,
-      //   element: <Navigate to={paths.admin.audit.list} replace />,
-      // },
-      // {
-      //   path: paths.admin.audit.list,
-      //   element: LazyPage(() => import('@/pages/admin/audit/list')),
-      // },
-      // {
-      //   path: paths.admin.examples.root,
-      //   element: LazyPage(() => import('@/pages/admin/examples/blank')),
-      // },
-      // {
-      //   path: paths.admin.examples.blank,
-      //   element: LazyPage(() => import('@/pages/admin/examples/blank')),
-      // },
-      // {
-      //   path: paths.admin.examples.metrics,
-      //   element: LazyPage(() => import('@/pages/admin/examples/metrics')),
-      // },
-      // {
-      //   path: paths.admin.examples.tables,
-      //   element: LazyPage(() => import('@/pages/admin/examples/tables')),
-      // },
     ],
   },
 ]);

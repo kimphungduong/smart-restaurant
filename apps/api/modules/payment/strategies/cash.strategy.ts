@@ -13,6 +13,8 @@ import {
   PaymentVerification,
 } from '../interfaces';
 import { BasePaymentStrategy } from './base.strategy';
+import { BillService } from '../../order/services/bill.service';
+import { PaymentMethod as BillPaymentMethod } from '../../order/entities/bill.entity';
 
 /**
  * Cash payment strategy
@@ -27,6 +29,7 @@ export class CashPaymentStrategy extends BasePaymentStrategy {
     private readonly transactionRepo: Repository<PaymentTransactionEntity>,
     @InjectRepository(PaymentLogEntity)
     private readonly logRepo: Repository<PaymentLogEntity>,
+    private readonly billService: BillService,
   ) {
     super('CashPaymentStrategy');
   }
@@ -34,6 +37,40 @@ export class CashPaymentStrategy extends BasePaymentStrategy {
   async initiatePayment(request: PaymentRequest): Promise<PaymentResult> {
     try {
       this.validatePaymentRequest(request);
+
+      // --- Integration with Bill Service ---
+      // Try to find existing bill or create one
+      let bill;
+      try {
+        bill = await this.billService.getBillByOrderId(request.orderId);
+      } catch (error) {
+        // Bill not found, try to create it
+        // We need to calculate tax/discount?
+        // Basic creation based on request amount.
+        // Actually createBillDto requires details.
+        // For now, if bill doesn't exist, we might fail or try simple creation.
+        // But assuming Order is SERVED, createBill works.
+        // Simplified: We assume Invoice is created by Waiter OR auto-created here.
+        // Note: createBill needs items details.
+        // If we can't create efficiently, we rely on 'processPayment' logic which usually expects bill.
+        // But wait, the user flow: Customer clicks Pay. Bill might not exist.
+        // We should try to create it using Order details.
+        // BUT BillService.createBill() fetches order details itself. Perfect.
+        
+         try {
+             bill = await this.billService.createBill({
+                 orderId: request.orderId,
+                 subtotal: request.amount, // Approximate
+                 // let service calc tax/total based on Order items
+             });
+         } catch(createError) {
+             throw new BadRequestException('Cannot initiate payment: Order not ready for billing or Bill creation failed.');
+         }
+      }
+      
+      // Update Bill status/method
+      await this.billService.processPayment(bill.id, BillPaymentMethod.CASH);
+      // -------------------------------------
 
       const transactionId = this.generateTransactionId('CASH');
 
