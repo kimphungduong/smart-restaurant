@@ -68,7 +68,7 @@ export function TopItemsReport({ dateRange }: TopItemsReportProps) {
   const [viewType, setViewType] = useState<'revenue' | 'quantity'>('revenue');
   const [chartType, setChartType] = useState<'bar' | 'pie'>('bar');
   const [data, setData] = useState<TopMenuItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
 
   // Fetch data when dateRange changes
   useEffect(() => {
@@ -101,32 +101,58 @@ export function TopItemsReport({ dateRange }: TopItemsReportProps) {
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-3">
         <MetricCard.Root>
-          <MetricCard.Icon className="bg-orange-500/10">
-            <DollarSign className="h-5 w-5 text-orange-500" />
-          </MetricCard.Icon>
-          <MetricCard.TextMuted>Tổng doanh thu món bán chạy</MetricCard.TextMuted>
-          <MetricCard.TextEmphasis>{formatCurrency(totalRevenue)}</MetricCard.TextEmphasis>
-          <div className="text-xs text-muted-foreground">Top {data.length} món ăn</div>
+          <div className="flex items-center gap-4">
+            <MetricCard.Icon className="shrink-0">
+              <DollarSign className="h-6 w-6 text-orange-500" />
+            </MetricCard.Icon>
+            <div className="flex-1 min-w-0 space-y-1">
+              <MetricCard.TextMuted className="text-sm  text-gray-600 dark:text-gray-300">
+                Tổng doanh thu món bán chạy
+              </MetricCard.TextMuted>
+              <MetricCard.TextEmphasis className="text-xl font-bold text-gray-900 dark:text-white">
+                {formatCurrency(totalRevenue)}
+              </MetricCard.TextEmphasis>
+              <div className="text-xs text-gray-500 dark:text-gray-400">
+                Top {data.length} món ăn
+              </div>
+            </div>
+          </div>
         </MetricCard.Root>
 
         <MetricCard.Root>
-          <MetricCard.Icon className="bg-blue-500/10">
-            <ShoppingCart className="h-5 w-5 text-blue-500" />
-          </MetricCard.Icon>
-          <MetricCard.TextMuted>Tổng số lượng bán</MetricCard.TextMuted>
-          <MetricCard.TextEmphasis>{totalQuantity.toLocaleString()}</MetricCard.TextEmphasis>
-          <div className="text-xs text-muted-foreground">Món</div>
+          <div className="flex items-center gap-4">
+            <MetricCard.Icon className="shrink-0">
+              <ShoppingCart className="h-6 w-6 text-blue-500" />
+            </MetricCard.Icon>
+            <div className="flex-1 min-w-0 space-y-1">
+              <MetricCard.TextMuted className="text-sm  text-gray-600 dark:text-gray-300">
+                Tổng số lượng bán
+              </MetricCard.TextMuted>
+              <MetricCard.TextEmphasis className="text-xl font-bold text-gray-900 dark:text-white">
+                {totalQuantity.toLocaleString()}
+              </MetricCard.TextEmphasis>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Món</div>
+            </div>
+          </div>
         </MetricCard.Root>
 
         <MetricCard.Root>
-          <MetricCard.Icon className="bg-green-500/10">
-            <TrendingUp className="h-5 w-5 text-green-500" />
-          </MetricCard.Icon>
-          <MetricCard.TextMuted>Món bán chạy nhất</MetricCard.TextMuted>
-          <MetricCard.TextEmphasis className="line-clamp-1">
-            {data[0]?.name}
-          </MetricCard.TextEmphasis>
-          <div className="text-xs text-muted-foreground">{formatCurrency(data[0]?.revenue)}</div>
+          <div className="flex items-center gap-4">
+            <MetricCard.Icon className="shrink-0">
+              <TrendingUp className="h-6 w-6 text-green-500" />
+            </MetricCard.Icon>
+            <div className="flex-1 min-w-0 space-y-1">
+              <MetricCard.TextMuted className="text-sm  text-gray-600 dark:text-gray-300">
+                Món bán chạy nhất
+              </MetricCard.TextMuted>
+              <MetricCard.TextEmphasis className="text-lg font-bold text-gray-900 dark:text-white line-clamp-2">
+                {data[0]?.name}
+              </MetricCard.TextEmphasis>
+              <div className="text-xs text-gray-500 dark:text-gray-400">
+                {formatCurrency(data[0]?.revenue)}
+              </div>
+            </div>
+          </div>
         </MetricCard.Root>
       </div>
 
@@ -204,7 +230,7 @@ export function TopItemsReport({ dateRange }: TopItemsReportProps) {
                   <XAxis
                     type="number"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     tickFormatter={(value) =>
                       viewType === 'revenue' ? `${(value / 1000000).toFixed(0)}M` : value
                     }
@@ -213,7 +239,7 @@ export function TopItemsReport({ dateRange }: TopItemsReportProps) {
                     type="category"
                     dataKey="name"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     width={100}
                   />
                   <Tooltip content={<CustomTooltip />} />
@@ -229,7 +255,7 @@ export function TopItemsReport({ dateRange }: TopItemsReportProps) {
               ) : (
                 <PieChart>
                   <Pie
-                    data={data}
+                    data={data as any[]}
                     cx="50%"
                     cy="50%"
                     labelLine={false}
