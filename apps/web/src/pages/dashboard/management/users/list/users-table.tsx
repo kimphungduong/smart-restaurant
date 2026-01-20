@@ -89,23 +89,28 @@ export function UsersTable() {
       tabs: [
         {
           value: '*',
-          label: 'All Users',
+          label: 'Tất cả',
         },
         {
           value: 'ADMIN',
-          label: 'Admins',
+          label: 'Admin',
           color: 'blue',
         },
         {
           value: 'BASIC',
-          label: 'Basic Users',
+          label: 'Basic',
           color: 'teal',
         },
-        // {
-        //   value: 'SUPER_ADMIN',
-        //   label: 'Super Admins',
-        //   color: 'violet',
-        // },
+        {
+          value: 'WAITER',
+          label: 'Phục vụ',
+          color: 'orange',
+        },
+        {
+          value: 'KITCHEN_STAFF',
+          label: 'Bếp',
+          color: 'red',
+        },
       ],
     },
     createFilterJson: (tabValue) =>

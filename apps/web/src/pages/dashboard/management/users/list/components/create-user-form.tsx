@@ -23,9 +23,10 @@ export interface CreateUserFormProps {
 }
 
 const roleOptions = [
-  { value: 'BASIC', label: 'Basic User' },
+  { value: 'BASIC', label: 'Basic' },
+  { value: 'WAITER', label: 'Phục vụ' },
+  { value: 'KITCHEN_STAFF', label: 'Bếp' },
   { value: 'ADMIN', label: 'Admin' },
-  { value: 'SUPER_ADMIN', label: 'Super Admin' },
 ] satisfies Array<{ value: UserRole; label: string }>;
 
 const statusOptions = [
@@ -43,6 +44,7 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
     username: '',
     email: '',
     fullName: '',
+    password: '',
     role: 'BASIC',
     status: 'ACTIVE',
   });
@@ -74,6 +76,7 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
         username: '',
         email: '',
         fullName: '',
+        password: '',
         role: 'BASIC',
         status: 'ACTIVE',
       });
@@ -130,6 +133,22 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
           aria-invalid={!!errors.fullName}
         />
         {errors.fullName && <p className="text-sm text-red-500">{errors.fullName}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="password">
+          Password <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          id="password"
+          type="password"
+          placeholder="Nhập mật khẩu"
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          disabled={createUser.isPending}
+          aria-invalid={!!errors.password}
+        />
+        {errors.password && <p className="text-sm text-red-500">{errors.password}</p>}
       </div>
 
       <div className="space-y-2">

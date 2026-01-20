@@ -8,11 +8,10 @@ interface UserRoleBadgeProps {
 }
 
 const roleConfig: Record<UserRole, { label: string; className: string }> = {
-  SUPER_ADMIN: { label: 'Super Admin', className: 'bg-violet-500 text-white border-violet-500' },
   ADMIN: { label: 'Admin', className: 'bg-blue-500 text-white border-blue-500' },
   BASIC: { label: 'Basic', className: 'bg-teal-500 text-white border-teal-500' },
-  ANONYMOUS: { label: 'Anonymous', className: 'bg-gray-500 text-white border-gray-500' },
-  SYSTEM: { label: 'System', className: 'bg-gray-900 text-white border-gray-900' },
+  WAITER: { label: 'Phục vụ', className: 'bg-orange-500 text-white border-orange-500' },
+  KITCHEN_STAFF: { label: 'Bếp', className: 'bg-red-500 text-white border-red-500' },
 };
 
 export function UserRoleBadge({ role, className }: UserRoleBadgeProps) {

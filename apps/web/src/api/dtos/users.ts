@@ -6,6 +6,7 @@ export const CreateUserDtoSchema = z.object({
   username: z.string().min(1, 'Username is required'),
   email: z.string().email('Invalid email address'),
   fullName: z.string().min(1, 'Full name is required'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
   role: UserRoleSchema.default('BASIC'),
   status: UserStatusSchema.default('ACTIVE'),
 });

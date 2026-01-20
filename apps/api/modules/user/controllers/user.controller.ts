@@ -5,6 +5,7 @@ import {
   ApiResponse as ApiResponseCommon,
   ApiResponseDto,
   PaginatedApiResponseDto,
+  PasswordHash,
   ResponseBuilder,
   TokenRole,
   TokenRoles,
@@ -108,7 +109,13 @@ export class UserController {
   @ApiBody({ type: CreateUserDto })
   @ApiBearerAuth()
   async create(@Body() body: CreateUserDto) {
-    const data = await this.userService.create(plainToInstance(UserEntity, body));
+    const data = await this.userService.create(
+      UserEntity.create({
+        ...body,
+        password: PasswordHash.hashPassword(body.password),
+        emailVerified: true,
+      }),
+    );
     return ResponseBuilder.createResponse({
       data: plainToInstance(UserDto, data, {
         excludeExtraneousValues: true,

@@ -26,7 +26,6 @@ export class UserService {
     if (existingUser) {
       throw new BadRequestException('Username or email already exists');
     }
-
     return this.userRepo.save(user);
   }
 

@@ -27,9 +27,10 @@ export interface EditUserFormProps {
 }
 
 const roleOptions = [
-  { value: 'BASIC', label: 'Basic User' },
+  { value: 'BASIC', label: 'Basic' },
+  { value: 'WAITER', label: 'Phục vụ' },
+  { value: 'KITCHEN_STAFF', label: 'Bếp' },
   { value: 'ADMIN', label: 'Admin' },
-  { value: 'SUPER_ADMIN', label: 'Super Admin' },
 ] satisfies Array<{ value: UserRole; label: string }>;
 
 const statusOptions = [

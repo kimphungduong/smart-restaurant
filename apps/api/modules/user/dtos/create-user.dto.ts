@@ -8,4 +8,5 @@ export class CreateUserDto extends PickType(UserDto, [
   'fullName',
   'role',
   'status',
+  'password',
 ] as const) {}

@@ -1,5 +1,18 @@
 import { Expose, Type } from 'class-transformer';
-import { IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Length, Matches, Max, Min, ValidateNested } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 import { BaseEntityDto, UserRole, UserStatus } from '@app/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -61,11 +74,22 @@ export class UserDto extends BaseEntityDto {
   @ApiPropertyOptional({ example: '0912345678', description: 'Phone number of the user' })
   @IsOptional()
   @IsString()
-  @Matches(/^[0-9+\-\s()]*$/, { message: 'Phone number can only contain digits, +, -, spaces, and parentheses' })
+  @Matches(/^[0-9+\-\s()]*$/, {
+    message: 'Phone number can only contain digits, +, -, spaces, and parentheses',
+  })
   @Expose()
   phone?: string;
 
-  @ApiPropertyOptional({ example: 'https://example.com/avatar.jpg', description: 'Avatar URL or base64 data' })
+  @Expose()
+  @ApiProperty({ example: 'StrongP@ssw0rd!', description: 'The password of the user' })
+  @IsString()
+  @Length(6, 100)
+  password: string;
+
+  @ApiPropertyOptional({
+    example: 'https://example.com/avatar.jpg',
+    description: 'Avatar URL or base64 data',
+  })
   @IsOptional()
   @IsString()
   @Expose()
