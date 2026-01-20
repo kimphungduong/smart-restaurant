@@ -3,9 +3,11 @@ import { ChevronRight } from 'lucide-react';
 import { BiSolidCategory } from 'react-icons/bi';
 import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
-import { MdDashboard, MdKitchen, MdRestaurantMenu, MdReceiptLong } from 'react-icons/md';
+import { MdDashboard, MdKitchen, MdReceiptLong, MdRestaurantMenu } from 'react-icons/md';
+import { RiTeamFill } from 'react-icons/ri';
+
 import { SiModin } from 'react-icons/si';
-import { TbPicnicTable } from 'react-icons/tb';
+import { TbChartBar, TbPicnicTable } from 'react-icons/tb';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/logo';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -22,16 +24,43 @@ const menuItems = [
   },
   // Staff Apps - Direct links (không có menu con)
   {
-    title: 'Waiter ',
-    href: paths.staff.waiterOrders,
-    icon: MdRestaurantMenu,
-    section: 'STAFF APPS',
+    title: 'Báo cáo',
+    icon: TbChartBar,
+    section: 'OVERVIEW',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Doanh thu',
+        href: paths.dashboard.reports.revenue,
+      },
+      {
+        title: 'Món bán chạy',
+        href: paths.dashboard.reports.topItems,
+      },
+      {
+        title: 'Phân tích',
+        href: paths.dashboard.reports.analytics,
+      },
+    ],
   },
   {
-    title: 'Kitchen',
-    href: paths.staff.kitchen,
-    icon: MdKitchen,
-    section: 'STAFF APPS',
+    title: 'Nhân viên',
+    icon: RiTeamFill,
+    section: 'OVERVIEW',
+    isExpandable: true,
+    children: [
+      {
+        title: 'Waiter',
+        href: paths.staff.waiter,
+        icon: MdRestaurantMenu,
+      },
+      {
+        title: 'Kitchen',
+        href: paths.staff.kitchen,
+        icon: MdKitchen,
+      },
+    ],
+
   },
   // Management section
   {

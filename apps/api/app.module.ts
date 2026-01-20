@@ -8,6 +8,7 @@ import { MenuModule } from './modules/menu/menu.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment';
+import { ReportModule } from './modules/report/report.module';
 import { ReviewModule } from './modules/review/review.module';
 import { TableModule } from './modules/table/table.module';
 import { UserSettingsModule } from './modules/user-settings/user-settings.module';
@@ -29,6 +30,7 @@ import { UserModule } from './modules/user/user.module';
     ReviewModule,
     PaymentModule.forRoot(),
     NotificationModule,
+    ReportModule,
   ],
 })
 export class AppModule {}

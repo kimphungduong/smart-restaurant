@@ -85,40 +85,44 @@ export default function CustomerOrdersPage() {
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [reviewingOrder, setReviewingOrder] = useState<Order | null>(null);
+  const [viewingReviewOrder, setViewingReviewOrder] = useState<Order | null>(null);
 
   // Fetch orders from API
-  const fetchOrders = async () => {
+  const fetchOrders = async (showLoading = false) => {
     if (!user) {
       setLoading(false);
+      setIsInitialLoad(false);
       return;
     }
     
     try {
-      // Only show loading on first load
-      if (orders.length === 0) setLoading(true);
+      // Only show loading on initial load
+      if (showLoading) setLoading(true);
       const response = await client.get('customer/orders');
       setOrders(response.data?.data || []);
       setError(null);
     } catch (err) {
       console.error('Failed to fetch orders:', err);
-      setError('Không thể tải đơn hàng');
+      if (isInitialLoad) setError('Không thể tải đơn hàng');
     } finally {
       setLoading(false);
+      setIsInitialLoad(false);
     }
   };
 
-  // Initial fetch and auto-refresh every 10 seconds
+  // Initial fetch and auto-refresh every 30 seconds (reduced frequency)
   useEffect(() => {
-    fetchOrders();
+    fetchOrders(true); // Show loading only on initial load
     
-    // Auto-refresh interval
+    // Auto-refresh interval - increased to 30 seconds for better UX
     const intervalId = setInterval(() => {
-      if (user) fetchOrders();
-    }, 10000); // Refresh every 10 seconds
+      if (user) fetchOrders(false); // Silent refresh
+    }, 30000);
 
     return () => clearInterval(intervalId);
   }, [user]);
@@ -254,6 +258,7 @@ export default function CustomerOrdersPage() {
                     isExpanded={expandedOrderId === order.id}
                     onToggle={() => toggleExpand(order.id)}
                     onReview={() => setReviewingOrder(order)}
+                    onViewReview={() => setViewingReviewOrder(order)}
                   />
                 ))}
               </div>
@@ -273,16 +278,25 @@ export default function CustomerOrdersPage() {
           }}
         />
       )}
+
+      {/* View Review Modal */}
+      {viewingReviewOrder && (
+        <ViewReviewModal
+          order={viewingReviewOrder}
+          onClose={() => setViewingReviewOrder(null)}
+        />
+      )}
     </div>
   );
 }
 
 // --- OrderHistoryCard Component ---
-function OrderHistoryCard({ order, isExpanded, onToggle, onReview }: { 
+function OrderHistoryCard({ order, isExpanded, onToggle, onReview, onViewReview }: { 
   order: Order; 
   isExpanded: boolean; 
   onToggle: () => void;
   onReview?: () => void;
+  onViewReview?: () => void;
 }) {
   const statusInfo = ORDER_STATUS_CONFIG[order.status] || ORDER_STATUS_CONFIG.pending;
   const isCancelled = order.status === 'cancelled';
@@ -424,12 +438,18 @@ function OrderHistoryCard({ order, isExpanded, onToggle, onReview }: {
         </button>
       )}
 
-      {/* Already Reviewed Badge */}
+      {/* Already Reviewed Badge - Clickable to view review */}
       {isCompleted && order.hasReviewed && (
-        <div className="flex items-center justify-center gap-2 border-t border-gray-100 bg-gray-50 px-4 py-2 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800/50">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onViewReview?.();
+          }}
+          className="flex w-full items-center justify-center gap-2 border-t border-gray-100 bg-gradient-to-r from-emerald-50 to-teal-50 px-4 py-3 text-sm font-semibold text-emerald-600 transition-all hover:from-emerald-100 hover:to-teal-100 dark:border-gray-700 dark:from-emerald-900/20 dark:to-teal-900/20"
+        >
           <span className="material-symbols-outlined text-base text-emerald-500">verified</span>
-          Đã đánh giá
-        </div>
+          Xem đánh giá của bạn
+        </button>
       )}
     </div>
   );
@@ -598,6 +618,166 @@ function ReviewModal({ order, onClose, onSuccess }: {
                 Gửi đánh giá
               </>
             )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- ViewReviewModal Component ---
+interface ReviewData {
+  id: string;
+  rating: number;
+  comment?: string;
+  createdAt: string;
+  menuItem?: {
+    id: string;
+    name: string;
+    imageUrl?: string;
+  };
+}
+
+function ViewReviewModal({ order, onClose }: { 
+  order: Order; 
+  onClose: () => void; 
+}) {
+  const [reviews, setReviews] = useState<ReviewData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        setLoading(true);
+        const response = await client.get(`reviews/order/${order.id}`);
+        // Handle different response structures
+        const reviewData = response.data;
+        if (Array.isArray(reviewData)) {
+          setReviews(reviewData);
+        } else if (reviewData?.data && Array.isArray(reviewData.data)) {
+          setReviews(reviewData.data);
+        } else if (reviewData?.reviews && Array.isArray(reviewData.reviews)) {
+          setReviews(reviewData.reviews);
+        } else {
+          setReviews([]);
+        }
+        setError(null);
+      } catch (err) {
+        console.error('Failed to fetch reviews:', err);
+        setError('Không thể tải đánh giá');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReviews();
+  }, [order.id]);
+
+  const orderNumber = order.orderNumber || order.id.slice(-6).toUpperCase();
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-200 bg-gradient-to-r from-emerald-500 to-teal-500 p-4 dark:border-gray-700">
+          <div>
+            <h3 className="text-lg font-bold text-white">Đánh giá của bạn</h3>
+            <p className="text-sm text-emerald-100">#{orderNumber}</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="flex size-8 items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
+          >
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        {/* Body - Scrollable */}
+        <div className="max-h-[60vh] overflow-y-auto p-4">
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-10">
+              <div className="size-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent"></div>
+              <p className="mt-3 text-sm text-gray-500">Đang tải đánh giá...</p>
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              <span className="material-symbols-outlined text-4xl text-red-400">error</span>
+              <p className="mt-2 text-gray-500">{error}</p>
+            </div>
+          ) : reviews.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              <span className="material-symbols-outlined text-4xl text-gray-300">rate_review</span>
+              <p className="mt-2 text-gray-500">Chưa có đánh giá nào</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {reviews.map(review => (
+                <div key={review.id} className="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                  {/* Menu Item Info */}
+                  <div className="mb-3 flex items-center gap-3">
+                    {review.menuItem?.imageUrl && (
+                      <img 
+                        src={review.menuItem.imageUrl} 
+                        alt={review.menuItem?.name} 
+                        className="size-14 rounded-lg object-cover" 
+                      />
+                    )}
+                    <div className="flex-1">
+                      <p className="font-semibold text-gray-900 dark:text-white">
+                        {review.menuItem?.name || 'Món ăn'}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {new Date(review.createdAt).toLocaleDateString('vi-VN', {
+                          day: '2-digit',
+                          month: '2-digit', 
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Star Rating Display */}
+                  <div className="mb-2 flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map(star => (
+                      <span 
+                        key={star}
+                        className={`material-symbols-outlined text-xl ${
+                          star <= review.rating ? 'text-amber-400' : 'text-gray-300'
+                        }`}
+                        style={{ fontVariationSettings: "'FILL' 1" }}
+                      >
+                        star
+                      </span>
+                    ))}
+                    <span className="ml-2 text-sm font-medium text-gray-600">
+                      {review.rating}/5
+                    </span>
+                  </div>
+
+                  {/* Comment */}
+                  {review.comment && (
+                    <div className="mt-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-700/50">
+                      <p className="text-sm italic text-gray-600 dark:text-gray-300">
+                        "{review.comment}"
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-gray-200 p-4 dark:border-gray-700">
+          <button
+            onClick={onClose}
+            className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 font-semibold text-white shadow-lg shadow-emerald-500/25 transition-all hover:shadow-xl"
+          >
+            Đóng
           </button>
         </div>
       </div>

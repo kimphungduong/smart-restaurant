@@ -22,6 +22,12 @@ export const paths = {
   dashboard: {
     root: '/dashboard',
     home: '/dashboard/home',
+    reports: {
+      root: '/dashboard/reports',
+      revenue: '/dashboard/reports/revenue',
+      topItems: '/dashboard/reports/top-items',
+      analytics: '/dashboard/reports/analytics',
+    },
     management: {
       root: '/dashboard/management',
       users: {
