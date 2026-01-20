@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Review, ReviewStats } from '@/api/review.api';
 import { paths } from '@/features/customer';
-import { useState } from 'react';
 
 interface ReviewSectionProps {
   itemId: string;
@@ -40,10 +39,45 @@ function RatingBar({ rating, count, maxCount }: { rating: number; count: number;
 
 // Single review card component
 function ReviewCard({ review }: { review: Review }) {
-  const [helpfulClicked, setHelpfulClicked] = useState(false);
-  
   const userName = review.user?.fullName || 'Khách ẩn danh';
   const userAvatar = getAvatarUrl(review.user?.fullName, review.user?.avatar);
+
+  // Safe date formatting - handle various date formats
+  const formatReviewDate = (dateValue: string | Date | undefined | null): string => {
+    if (!dateValue) return '';
+    try {
+      // Handle both string and Date objects
+      const date = typeof dateValue === 'string' ? new Date(dateValue) : dateValue;
+      if (isNaN(date.getTime())) {
+        // Try parsing as timestamp if string is a number
+        if (typeof dateValue === 'string' && /^\d+$/.test(dateValue)) {
+          const timestampDate = new Date(parseInt(dateValue));
+          if (!isNaN(timestampDate.getTime())) {
+            return timestampDate.toLocaleDateString('vi-VN', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric'
+            });
+          }
+        }
+        return '';
+      }
+      return date.toLocaleDateString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+    } catch {
+      return '';
+    }
+  };
+
+  // Get date from review - check multiple possible field names
+  const reviewDate = review.createdAt 
+    || (review as any).created_at 
+    || (review as any).review_createdAt 
+    || (review as any).date 
+    || '';
 
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
@@ -81,26 +115,9 @@ function ReviewCard({ review }: { review: Review }) {
           </div>
         </div>
         <span className="text-xs text-gray-400">
-          {new Date(review.createdAt).toLocaleDateString('vi-VN')}
+          {formatReviewDate(reviewDate)}
         </span>
       </div>
-
-      {/* Tags */}
-      {review.tags && review.tags.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {review.tags.map((tag, idx) => (
-            <span
-              key={idx}
-              className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-50 to-amber-50 px-2.5 py-1 text-[11px] font-medium text-orange-600 dark:from-orange-900/30 dark:to-amber-900/30 dark:text-orange-400"
-            >
-              <span className="material-symbols-outlined text-[12px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                thumb_up
-              </span>
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
 
       {/* Comment */}
       {review.comment && (
@@ -122,26 +139,6 @@ function ReviewCard({ review }: { review: Review }) {
           ))}
         </div>
       )}
-
-      {/* Helpful Button */}
-      <div className="flex items-center justify-end pt-2">
-        <button
-          onClick={() => setHelpfulClicked(!helpfulClicked)}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
-            helpfulClicked
-              ? 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400'
-              : 'bg-gray-100 text-gray-500 hover:bg-orange-50 hover:text-orange-600 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-orange-900/20 dark:hover:text-orange-400'
-          }`}
-        >
-          <span
-            className="material-symbols-outlined text-sm"
-            style={{ fontVariationSettings: `'FILL' ${helpfulClicked ? 1 : 0}` }}
-          >
-            thumb_up
-          </span>
-          Hữu ích
-        </button>
-      </div>
     </div>
   );
 }
