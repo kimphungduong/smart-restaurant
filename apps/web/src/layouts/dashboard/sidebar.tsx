@@ -1,9 +1,15 @@
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, TrendingUp } from 'lucide-react';
 import { BiSolidCategory } from 'react-icons/bi';
 import { FaUsers } from 'react-icons/fa';
 import { IoFastFood } from 'react-icons/io5';
-import { MdDashboard, MdKitchen, MdReceiptLong, MdRestaurantMenu } from 'react-icons/md';
+import {
+  MdAttachMoney,
+  MdDashboard,
+  MdKitchen,
+  MdReceiptLong,
+  MdRestaurantMenu,
+} from 'react-icons/md';
 import { RiTeamFill } from 'react-icons/ri';
 import { SiModin } from 'react-icons/si';
 import { TbChartBar, TbPicnicTable } from 'react-icons/tb';
@@ -104,24 +110,22 @@ const menuItems = [
   },
   // Staff Apps - Direct links (không có menu con)
   {
-    title: 'Báo cáo',
+    title: 'Doanh thu',
+    href: paths.dashboard.reports.revenue,
+    icon: MdAttachMoney,
+    section: 'BÁO CÁO',
+  },
+  {
+    title: 'Món bán chạy',
+    href: paths.dashboard.reports.topItems,
     icon: TbChartBar,
     section: 'BÁO CÁO',
-    isExpandable: true,
-    children: [
-      {
-        title: 'Doanh thu',
-        href: paths.dashboard.reports.revenue,
-      },
-      {
-        title: 'Món bán chạy',
-        href: paths.dashboard.reports.topItems,
-      },
-      {
-        title: 'Phân tích',
-        href: paths.dashboard.reports.analytics,
-      },
-    ],
+  },
+  {
+    title: 'Phân tích',
+    href: paths.dashboard.reports.analytics,
+    icon: TrendingUp,
+    section: 'BÁO CÁO',
   },
   {
     title: 'Nhân viên',
