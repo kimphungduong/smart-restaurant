@@ -4,16 +4,16 @@ import { paths } from '@/routes';
 import { CategoryFormContent } from './category-form-content';
 
 const breadcrumbs = [
-  { label: 'Dashboard', href: paths.dashboard.home },
-  { label: 'Management', href: paths.dashboard.management.categories.root },
-  { label: 'Categories', href: paths.dashboard.management.categories.root },
-  { label: 'Add' },
+  { label: 'Trang chủ', href: paths.dashboard.home },
+  { label: 'Quản lý', href: paths.dashboard.management.categories.root },
+  { label: 'Danh mục', href: paths.dashboard.management.categories.root },
+  { label: 'Thêm mới' },
 ];
 
 export default function AddCategory() {
   return (
-    <Page title="Add Category">
-      <PageHeader title="Add Category" breadcrumbs={breadcrumbs} />
+    <Page title="Thêm danh mục">
+      <PageHeader title="Thêm danh mục" breadcrumbs={breadcrumbs} />
       <CategoryFormContent />
     </Page>
   );

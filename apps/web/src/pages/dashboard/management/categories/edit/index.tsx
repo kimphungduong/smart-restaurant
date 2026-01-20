@@ -14,10 +14,10 @@ interface CategoryFormData {
 }
 
 const breadcrumbs = [
-  { label: 'Dashboard', href: paths.dashboard.home },
-  { label: 'Management', href: paths.dashboard.management.categories.root },
-  { label: 'Categories', href: paths.dashboard.management.categories.list },
-  { label: 'Edit' },
+  { label: 'Trang chủ', href: paths.dashboard.home },
+  { label: 'Quản lý', href: paths.dashboard.management.categories.root },
+  { label: 'Danh mục', href: paths.dashboard.management.categories.list },
+  { label: 'Chỉnh sửa' },
 ];
 
 export default function EditCategory() {
@@ -90,16 +90,16 @@ export default function EditCategory() {
 
   if (loading) {
     return (
-      <Page title="Edit Category">
-        <PageHeader title="Edit Category" breadcrumbs={breadcrumbs} />
+      <Page title="Chỉnh sửa danh mục">
+        <PageHeader title="Chỉnh sửa danh mục" breadcrumbs={breadcrumbs} />
         <div className="p-8 text-center text-[#8c725f]">Đang tải dữ liệu...</div>
       </Page>
     );
   }
 
   return (
-    <Page title="Edit Category">
-      <PageHeader title="Edit Category" breadcrumbs={breadcrumbs} />
+    <Page title="Chỉnh sửa danh mục">
+      <PageHeader title="Chỉnh sửa danh mục" breadcrumbs={breadcrumbs} />
       <div className="p-4">
         <div className="mx-auto max-w-2xl flex flex-col gap-6">
           {error && (

@@ -45,16 +45,16 @@ export function CategoryFormContent() {
           const categories = await apiClient.getCategories();
           if (Array.isArray(categories) && categories.length > 0) {
             const maxOrder = Math.max(...categories.map((c: any) => c.displayOrder || 0));
-            setFormData(prev => ({ ...prev, displayOrder: maxOrder + 1 }));
+            setFormData((prev) => ({ ...prev, displayOrder: maxOrder + 1 }));
           } else {
-             setFormData(prev => ({ ...prev, displayOrder: 0 }));
+            setFormData((prev) => ({ ...prev, displayOrder: 0 }));
           }
         }
       } catch (err: any) {
         if (isEditMode) {
-           setError(err.message || 'Không thể tải thông tin danh mục');
+          setError(err.message || 'Không thể tải thông tin danh mục');
         } else {
-           console.warn('Could not fetch categories for max order calculation', err);
+          console.warn('Could not fetch categories for max order calculation', err);
         }
       } finally {
         setLoading(false);
@@ -187,7 +187,7 @@ export function CategoryFormContent() {
                     />
                     <div className="w-12 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                     <span className="ml-3 text-sm font-medium text-[#181411]">
-                      {formData.isActive ? 'Active' : 'Inactive'}
+                      {formData.isActive ? 'Hoạt động' : 'Không hoạt động'}
                     </span>
                   </label>
                 </div>

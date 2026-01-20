@@ -4,16 +4,16 @@ import { paths } from '@/routes';
 import { CategoryTable } from './category-table';
 
 const breadcrumbs = [
-  { label: 'Dashboard', href: paths.dashboard.home },
-  { label: 'Management', href: paths.dashboard.management.categories.root },
-  { label: 'Categories', href: paths.dashboard.management.categories.root },
-  { label: 'List' },
+  { label: 'Trang chủ', href: paths.dashboard.home },
+  { label: 'Quản lý', href: paths.dashboard.management.categories.root },
+  { label: 'Danh mục', href: paths.dashboard.management.categories.root },
+  { label: 'Danh sách' },
 ];
 
 export default function CategoriesList() {
   return (
-    <Page title="Categories List">
-      <PageHeader title="Categories List" breadcrumbs={breadcrumbs} />
+    <Page title="Danh sách danh mục">
+      <PageHeader title="Danh sách danh mục" breadcrumbs={breadcrumbs} />
       <CategoryTable />
     </Page>
   );
