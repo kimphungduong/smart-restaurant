@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { createContext, ReactNode, useEffect, useMemo, useState } from 'react';
 import { checkClientAccessToken, client, loadAccessToken } from '@/api/axios';
 import { BaseResponseSchema } from '@/api/common';

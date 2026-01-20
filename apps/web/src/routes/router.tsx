@@ -1,6 +1,9 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { AdminGuard } from '@/guards/admin-guard';
 import { AuthGuard } from '@/guards/auth-guard';
 import { GuestGuard } from '@/guards/guest-guard';
+import { KitchenGuard } from '@/guards/kitchen-guard';
+import { WaiterGuard } from '@/guards/waiter-guard';
 import { AuthLayout } from '@/layouts/auth';
 import { BasicLayout } from '@/layouts/basic-layout';
 import { AdminLayout } from '@/layouts/dashboard';
@@ -36,12 +39,16 @@ const router = createBrowserRouter([
       },
     ],
   },
-  // Staff Apps - Separate layout without dashboard sidebar
+  {
+    path: '/unauthorized',
+    element: LazyPage(() => import('@/pages/unauthorized')),
+  },
+  // Waiter App
   {
     element: (
-      <AuthGuard>
+      <WaiterGuard>
         <StaffLayout />
-      </AuthGuard>
+      </WaiterGuard>
     ),
     children: [
       {
@@ -60,6 +67,16 @@ const router = createBrowserRouter([
         path: paths.staff.waiterBills,
         element: LazyPage(() => import('@/pages/dashboard/waiter/bills')),
       },
+    ],
+  },
+  // Kitchen App
+  {
+    element: (
+      <KitchenGuard>
+        <StaffLayout />
+      </KitchenGuard>
+    ),
+    children: [
       {
         path: paths.staff.kitchen,
         element: LazyPage(() => import('@/pages/dashboard/kitchen')),
@@ -87,9 +104,9 @@ const router = createBrowserRouter([
   {
     path: paths.dashboard.root,
     element: (
-      <AuthGuard>
+      <AdminGuard>
         <AdminLayout />
-      </AuthGuard>
+      </AdminGuard>
     ),
     children: [
       {
