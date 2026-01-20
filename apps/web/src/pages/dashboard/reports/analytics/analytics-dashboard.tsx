@@ -98,6 +98,17 @@ export function AnalyticsDashboard({ dateRange }: AnalyticsDashboardProps) {
   }));
 
   // Add fill colors to order status
+  const STATUS_MAPPING: Record<string, string> = {
+    completed: 'Hoàn thành',
+    processing: 'Đang xử lý',
+    cancelled: 'Đã hủy',
+    pending: 'Chờ xác nhận',
+    confirmed: 'Đã xác nhận',
+    preparing: 'Đang chuẩn bị',
+    ready: 'Sẵn sàng',
+    served: 'Đã phục vụ',
+  };
+
   const STATUS_COLORS: Record<string, string> = {
     'Hoàn thành': '#22c55e',
     'Đang xử lý': '#f59e0b',
@@ -110,7 +121,8 @@ export function AnalyticsDashboard({ dateRange }: AnalyticsDashboardProps) {
   };
   const orderStatusWithColors = data.orderStatus.map((item) => ({
     ...item,
-    fill: STATUS_COLORS[item.name] || '#64748b',
+    name: STATUS_MAPPING[item.name] || item.name,
+    fill: STATUS_COLORS[STATUS_MAPPING[item.name] || item.name] || '#64748b',
   }));
 
   return (
@@ -120,39 +132,73 @@ export function AnalyticsDashboard({ dateRange }: AnalyticsDashboardProps) {
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-4">
         <MetricCard.Root>
-          <MetricCard.Icon className="bg-orange-500/10">
-            <ShoppingCart className="h-5 w-5 text-orange-500" />
-          </MetricCard.Icon>
-          <MetricCard.TextMuted>Tổng đơn hàng</MetricCard.TextMuted>
-          <MetricCard.TextEmphasis>{totalOrders.toLocaleString()}</MetricCard.TextEmphasis>
-          <div className="text-xs text-muted-foreground">30 ngày qua</div>
+          <div className="flex items-center gap-4">
+            <MetricCard.Icon className="shrink-0">
+              <ShoppingCart className="h-6 w-6 text-orange-500" />
+            </MetricCard.Icon>
+            <div className="flex-1 min-w-0 space-y-1">
+              <MetricCard.TextMuted className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                Tổng đơn hàng
+              </MetricCard.TextMuted>
+              <MetricCard.TextEmphasis className="text-xl font-bold text-gray-900 dark:text-white">
+                {totalOrders.toLocaleString()}
+              </MetricCard.TextEmphasis>
+              <div className="text-xs text-gray-500 dark:text-gray-400">30 ngày qua</div>
+            </div>
+          </div>
         </MetricCard.Root>
 
         <MetricCard.Root>
-          <MetricCard.Icon className="bg-blue-500/10">
-            <BarChart3 className="h-5 w-5 text-blue-500" />
-          </MetricCard.Icon>
-          <MetricCard.TextMuted>Trung bình/ngày</MetricCard.TextMuted>
-          <MetricCard.TextEmphasis>{avgOrdersPerDay}</MetricCard.TextEmphasis>
-          <div className="text-xs text-muted-foreground">Đơn hàng mỗi ngày</div>
+          <div className="flex items-center gap-4">
+            <MetricCard.Icon className="shrink-0">
+              <BarChart3 className="h-6 w-6 text-blue-500" />
+            </MetricCard.Icon>
+            <div className="flex-1 min-w-0 space-y-1">
+              <MetricCard.TextMuted className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                Trung bình/ngày
+              </MetricCard.TextMuted>
+              <MetricCard.TextEmphasis className="text-xl font-bold text-gray-900 dark:text-white">
+                {avgOrdersPerDay}
+              </MetricCard.TextEmphasis>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Đơn hàng mỗi ngày</div>
+            </div>
+          </div>
         </MetricCard.Root>
 
         <MetricCard.Root>
-          <MetricCard.Icon className="bg-green-500/10">
-            <TrendingUp className="h-5 w-5 text-green-500" />
-          </MetricCard.Icon>
-          <MetricCard.TextMuted>Cao nhất</MetricCard.TextMuted>
-          <MetricCard.TextEmphasis>{maxOrdersDay}</MetricCard.TextEmphasis>
-          <div className="text-xs text-muted-foreground">Đơn trong 1 ngày</div>
+          <div className="flex items-center gap-4">
+            <MetricCard.Icon className="shrink-0">
+              <TrendingUp className="h-6 w-6 text-green-500" />
+            </MetricCard.Icon>
+            <div className="flex-1 min-w-0 space-y-1">
+              <MetricCard.TextMuted className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                Cao nhất
+              </MetricCard.TextMuted>
+              <MetricCard.TextEmphasis className="text-xl font-bold text-gray-900 dark:text-white">
+                {maxOrdersDay}
+              </MetricCard.TextEmphasis>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Đơn trong 1 ngày</div>
+            </div>
+          </div>
         </MetricCard.Root>
 
         <MetricCard.Root>
-          <MetricCard.Icon className="bg-purple-500/10">
-            <Clock className="h-5 w-5 text-purple-500" />
-          </MetricCard.Icon>
-          <MetricCard.TextMuted>Giờ cao điểm</MetricCard.TextMuted>
-          <MetricCard.TextEmphasis>{peakHour.hour}</MetricCard.TextEmphasis>
-          <div className="text-xs text-muted-foreground">{peakHour.orders} đơn hàng</div>
+          <div className="flex items-center gap-4">
+            <MetricCard.Icon className="shrink-0">
+              <Clock className="h-6 w-6 text-purple-500" />
+            </MetricCard.Icon>
+            <div className="flex-1 min-w-0 space-y-1">
+              <MetricCard.TextMuted className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                Giờ cao điểm
+              </MetricCard.TextMuted>
+              <MetricCard.TextEmphasis className="text-xl font-bold text-gray-900 dark:text-white">
+                {peakHour.hour}
+              </MetricCard.TextEmphasis>
+              <div className="text-xs text-gray-500 dark:text-gray-400">
+                {peakHour.orders} đơn hàng
+              </div>
+            </div>
+          </div>
         </MetricCard.Root>
       </div>
 
@@ -177,9 +223,12 @@ export function AnalyticsDashboard({ dateRange }: AnalyticsDashboardProps) {
                   <XAxis
                     dataKey="date"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                   />
-                  <YAxis className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  />
                   <Tooltip content={<CustomTooltip />} />
                   <Area
                     type="monotone"
@@ -209,9 +258,12 @@ export function AnalyticsDashboard({ dateRange }: AnalyticsDashboardProps) {
                   <XAxis
                     dataKey="hour"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                   />
-                  <YAxis className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="orders" radius={[8, 8, 0, 0]} name="Đơn hàng">
                     {data.peakHours.map((entry, index) => (
@@ -316,11 +368,11 @@ export function AnalyticsDashboard({ dateRange }: AnalyticsDashboardProps) {
                   <XAxis
                     dataKey="hour"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                   />
                   <YAxis
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     tickFormatter={formatCurrency}
                   />
                   <Tooltip
