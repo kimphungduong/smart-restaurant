@@ -91,7 +91,7 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
         </Label>
         <Input
           id="username"
-          placeholder="Enter username"
+          placeholder="Nhập tên đăng nhập"
           value={formData.username}
           onChange={(e) => setFormData({ ...formData, username: e.target.value })}
           disabled={createUser.isPending}
@@ -108,7 +108,7 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
         <Input
           id="email"
           type="email"
-          placeholder="Enter email address"
+          placeholder="Nhập địa chỉ email"
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           disabled={createUser.isPending}
@@ -123,7 +123,7 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
         </Label>
         <Input
           id="fullName"
-          placeholder="Enter full name"
+          placeholder="Nhập họ và tên"
           value={formData.fullName}
           onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
           disabled={createUser.isPending}
@@ -142,7 +142,7 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
           disabled={createUser.isPending}
         >
           <SelectTrigger id="role" className="w-full">
-            <SelectValue placeholder="Select user role" />
+            <SelectValue placeholder="Chọn vai trò người dùng" />
           </SelectTrigger>
           <SelectContent>
             {roleOptions.map((option) => (

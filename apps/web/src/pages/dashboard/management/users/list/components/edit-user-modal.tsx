@@ -33,7 +33,7 @@ export function EditUserModal({ opened, onClose, userId }: EditUserModalProps) {
   };
 
   return (
-    <BaseModal opened={opened} onClose={onClose} title="Edit User" size="md">
+    <BaseModal opened={opened} onClose={onClose} title="Chỉnh sửa người dùng" size="md">
       {isLoading && (
         <div className="flex items-center justify-center py-8">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />

@@ -105,7 +105,7 @@ export function EditUserForm({ user, onSuccess, onCancel, className }: EditUserF
           </Label>
           <Input
             id="fullName"
-            placeholder="Enter full name"
+            placeholder="Nhập họ và tên"
             value={formData.fullName}
             onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
             disabled={isPending}
@@ -125,7 +125,7 @@ export function EditUserForm({ user, onSuccess, onCancel, className }: EditUserF
             disabled={isPending}
           >
             <SelectTrigger id="role" className="w-full">
-              <SelectValue placeholder="Select user role" />
+              <SelectValue placeholder="Chọn vai trò người dùng" />
             </SelectTrigger>
             <SelectContent>
               {roleOptions.map((option) => (
@@ -148,7 +148,7 @@ export function EditUserForm({ user, onSuccess, onCancel, className }: EditUserF
             disabled={isPending}
           >
             <SelectTrigger id="status" className="w-full">
-              <SelectValue placeholder="Select status" />
+              <SelectValue placeholder="Chọn trạng thái" />
             </SelectTrigger>
             <SelectContent>
               {statusOptions.map((option) => (

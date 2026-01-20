@@ -352,9 +352,9 @@ export function UsersTable() {
                   variant="outline"
                   className="border-black-250"
                   onClick={openCreateModal}
-                  label="Add new user"
+                  label="Thêm người dùng mới"
                 >
-                  <span className="hidden md:inline">Add new user</span>
+                  <span className="hidden md:inline">Thêm người dùng mới</span>
                 </AddButton>
               </div>
             </div>

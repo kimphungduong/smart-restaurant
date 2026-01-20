@@ -19,31 +19,31 @@ export function UserMetrics() {
   const cards = [
     {
       icon: PiUsersDuotone,
-      title: 'Total',
+      title: 'Tổng số',
       value: metrics?.total ?? 0,
       iconColor: 'text-blue-500',
     },
     {
       icon: PiPulseDuotone,
-      title: 'Active',
+      title: 'Hoạt động',
       value: byStatus.ACTIVE ?? 0,
       iconColor: 'text-teal-500',
     },
     {
       icon: PiProhibitDuotone,
-      title: 'Pending',
+      title: 'Chờ duyệt',
       value: byStatus.PENDING ?? 0,
       iconColor: 'text-orange-500',
     },
     {
       icon: PiProhibitDuotone,
-      title: 'Suspended',
+      title: 'Tạm ngừng',
       value: byStatus.SUSPENDED ?? 0,
       iconColor: 'text-yellow-500',
     },
     {
       icon: PiArchiveDuotone,
-      title: 'Inactive',
+      title: 'Không hoạt động',
       value: byStatus.INACTIVE ?? 0,
       iconColor: 'text-red-500',
     },

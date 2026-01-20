@@ -56,7 +56,7 @@ export function UserDetailDrawer({
     <BaseDrawer
       opened={opened}
       onClose={onClose}
-      title="User Details"
+      title="Chi tiết người dùng"
       size="420px"
       actions={
         user && (

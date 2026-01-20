@@ -5,15 +5,15 @@ import { UserMetrics } from './users-metrics';
 import { UsersTable } from './users-table';
 
 const breadcrumbs = [
-  { label: 'Dashboard', href: paths.dashboard.home },
-  { label: 'Management', href: paths.dashboard.management.users.root },
-  { label: 'Users', href: paths.dashboard.management.users.root },
-  { label: 'List' },
+  { label: 'Trang chủ', href: paths.dashboard.home },
+  { label: 'Quản lý', href: paths.dashboard.management.users.root },
+  { label: 'Người dùng', href: paths.dashboard.management.users.root },
+  { label: 'Danh sách' },
 ];
 export default function ListUsersPage() {
   return (
-    <Page title="List users">
-      <PageHeader title="List users" breadcrumbs={breadcrumbs} />
+    <Page title="Danh sách người dùng">
+      <PageHeader title="Danh sách người dùng" breadcrumbs={breadcrumbs} />
 
       <div className="space-y-6">
         <UserMetrics />

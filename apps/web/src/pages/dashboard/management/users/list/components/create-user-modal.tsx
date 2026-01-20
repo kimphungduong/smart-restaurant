@@ -18,7 +18,7 @@ export function CreateUserModal({ opened, onClose }: CreateUserModalProps) {
   };
 
   return (
-    <BaseModal opened={opened} onClose={onClose} title="Add New User" size="md">
+    <BaseModal opened={opened} onClose={onClose} title="Thêm người dùng mới" size="md">
       <CreateUserForm onSuccess={handleSuccess} onCancel={handleCancel} />
     </BaseModal>
   );
