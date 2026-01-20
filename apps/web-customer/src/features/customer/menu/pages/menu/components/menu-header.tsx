@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paths } from '@/features/customer';
-import { useCart } from '@/providers/cart-context';
 import { useAuth } from '@/hooks';
+import { useCart } from '@/providers/cart-context';
 
 export interface CustomerHeaderProps {
   searchInput?: string;
@@ -10,15 +10,15 @@ export interface CustomerHeaderProps {
   showSearch?: boolean;
 }
 
-export function CustomerHeader({ 
-  searchInput = '', 
-  onSearchChange, 
+export function CustomerHeader({
+  searchInput = '',
+  onSearchChange,
   showSearch = false,
 }: CustomerHeaderProps) {
   const navigate = useNavigate();
   const { totalItems } = useCart();
   const { user, logout, isAuthenticated } = useAuth();
-  
+
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -33,6 +33,8 @@ export function CustomerHeader({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  console.log(isAuthenticated);
+
   const handleLogout = () => {
     logout({
       onSuccess: () => {
@@ -42,9 +44,24 @@ export function CustomerHeader({
   };
 
   const menuItems = [
-    { icon: 'person', label: 'Thông tin cá nhân', path: paths.account.profile, color: 'text-purple-500' },
-    { icon: 'receipt_long', label: 'Đơn hàng của tôi', path: paths.account.orders, color: 'text-orange-500' },
-    { icon: 'lock', label: 'Đổi mật khẩu', path: paths.account.changePassword, color: 'text-green-500' },
+    {
+      icon: 'person',
+      label: 'Thông tin cá nhân',
+      path: paths.account.profile,
+      color: 'text-purple-500',
+    },
+    {
+      icon: 'receipt_long',
+      label: 'Đơn hàng của tôi',
+      path: paths.account.orders,
+      color: 'text-orange-500',
+    },
+    {
+      icon: 'lock',
+      label: 'Đổi mật khẩu',
+      path: paths.account.changePassword,
+      color: 'text-green-500',
+    },
   ];
 
   return (
@@ -52,15 +69,15 @@ export function CustomerHeader({
       <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-gray-800 dark:bg-[#2c2019]/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           {/* Left Side: Logo + Restaurant Name */}
-          <div 
-            className="flex min-w-0 items-center gap-3 cursor-pointer" 
+          <div
+            className="flex min-w-0 items-center gap-3 cursor-pointer"
             onClick={() => navigate(paths.menu)}
           >
             {/* Logo */}
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange">
               <span className="material-symbols-outlined text-2xl">restaurant</span>
             </div>
-            
+
             {/* Restaurant Name */}
             <div className="flex flex-col">
               <span className="text-lg font-bold leading-tight text-gray-900 dark:text-white">
@@ -95,7 +112,6 @@ export function CustomerHeader({
           )}
 
           <div className="flex shrink-0 items-center gap-3">
-
             {/* Account/Login Button - Dropdown for authenticated, Login button for guests */}
             {isAuthenticated ? (
               <div className="relative" ref={menuRef}>
@@ -103,8 +119,8 @@ export function CustomerHeader({
                   aria-label="Tài khoản"
                   onClick={() => setShowAccountMenu(!showAccountMenu)}
                   className={`flex size-10 items-center justify-center rounded-full transition-colors ${
-                    showAccountMenu 
-                      ? 'bg-primary-orange text-white' 
+                    showAccountMenu
+                      ? 'bg-primary-orange text-white'
                       : 'bg-gray-100 text-neutral-600 hover:bg-gray-200 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/20'
                   }`}
                 >
@@ -118,8 +134,11 @@ export function CustomerHeader({
                     {user && (
                       <div className="border-b border-gray-100 p-4 dark:border-gray-700">
                         <div className="flex items-center gap-3">
-                          <img 
-                            src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=f97316&color=fff`}
+                          <img
+                            src={
+                              user.avatar ||
+                              `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=f97316&color=fff`
+                            }
                             alt="Avatar"
                             className="size-10 rounded-full object-cover"
                           />

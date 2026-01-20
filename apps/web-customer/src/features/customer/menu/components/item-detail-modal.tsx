@@ -1,12 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
-import { apiClient } from '@/services/api-client';
 import { useCart } from '@/providers/cart-context';
-import { useAuth } from '@/hooks/use-auth';
-import { app } from '@/config';
-import { paths } from '@/features/customer';
+import { apiClient } from '@/services/api-client';
 
 interface ModifierOption {
   id: string;
@@ -53,10 +49,7 @@ interface SelectedModifiers {
 
 export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
   const { addItem } = useCart();
-  const { isAuthenticated } = useAuth();
 
   const [item, setItem] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(false);
@@ -82,15 +75,19 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
         const response = await apiClient.getGuestMenu({ limit: 100 });
         const items = response.items || response.data || [];
         const foundItem = items.find((i: MenuItem) => i.id === itemId);
-        
+
         if (foundItem) {
           setItem(foundItem);
-          
+
           // Initialize selected modifiers with defaults for required groups
           const initialModifiers: SelectedModifiers = {};
           if (foundItem.modifierGroups) {
             foundItem.modifierGroups.forEach((group: ModifierGroup) => {
-              if (group.isRequired && group.options.length > 0 && group.selectionType === 'single') {
+              if (
+                group.isRequired &&
+                group.options.length > 0 &&
+                group.selectionType === 'single'
+              ) {
                 initialModifiers[group.id] = [group.options[0].id];
               } else {
                 initialModifiers[group.id] = [];
@@ -101,9 +98,9 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
 
           // Fetch related items from same category
           if (foundItem.category?.id) {
-            const relatedResponse = await apiClient.getGuestMenu({ 
+            const relatedResponse = await apiClient.getGuestMenu({
               categoryId: foundItem.category.id,
-              limit: 5 
+              limit: 5,
             });
             const related = (relatedResponse.items || relatedResponse.data || [])
               .filter((i: MenuItem) => i.id !== itemId)
@@ -126,36 +123,40 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
   // Calculate total price
   const calculateTotalPrice = () => {
     if (!item) return 0;
-    
+
     let total = Number(item.price) * quantity;
-    
+
     // Add modifier prices
     Object.entries(selectedModifiers).forEach(([groupId, optionIds]) => {
-      const group = item.modifierGroups?.find(g => g.id === groupId);
+      const group = item.modifierGroups?.find((g) => g.id === groupId);
       if (group) {
-        optionIds.forEach(optionId => {
-          const option = group.options.find(o => o.id === optionId);
+        optionIds.forEach((optionId) => {
+          const option = group.options.find((o) => o.id === optionId);
           if (option) {
             total += Number(option.priceAdjustment) * quantity;
           }
         });
       }
     });
-    
+
     return total;
   };
 
   // Handle modifier selection
-  const handleModifierChange = (groupId: string, optionId: string, selectionType: 'single' | 'multiple') => {
-    setSelectedModifiers(prev => {
+  const handleModifierChange = (
+    groupId: string,
+    optionId: string,
+    selectionType: 'single' | 'multiple'
+  ) => {
+    setSelectedModifiers((prev) => {
       const current = prev[groupId] || [];
-      
+
       if (selectionType === 'single') {
         return { ...prev, [groupId]: [optionId] };
       } else {
         // Multiple selection
         if (current.includes(optionId)) {
-          return { ...prev, [groupId]: current.filter(id => id !== optionId) };
+          return { ...prev, [groupId]: current.filter((id) => id !== optionId) };
         } else {
           return { ...prev, [groupId]: [...current, optionId] };
         }
@@ -166,21 +167,21 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
   // Handle add to cart
   const handleAddToCart = () => {
     if (!item) return;
-    
+
     // Create cart item modifiers from selectedModifiers
     const cartModifiers: any[] = [];
     Object.entries(selectedModifiers).forEach(([groupId, optionIds]) => {
-      const group = item.modifierGroups?.find(g => g.id === groupId);
+      const group = item.modifierGroups?.find((g) => g.id === groupId);
       if (group) {
-        optionIds.forEach(optionId => {
-          const option = group.options.find(o => o.id === optionId);
+        optionIds.forEach((optionId) => {
+          const option = group.options.find((o) => o.id === optionId);
           if (option) {
             cartModifiers.push({
               groupId: group.id,
               groupName: group.name,
               optionId: option.id,
               optionName: option.name,
-              priceAdjustment: option.priceAdjustment
+              priceAdjustment: option.priceAdjustment,
             });
           }
         });
@@ -195,15 +196,15 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
       quantity,
       imageUrl: item.primaryPhoto || item.imageUrl,
       modifiers: cartModifiers,
-      specialInstructions
+      specialInstructions,
     });
-    
+
     toast.success(`Đã thêm ${quantity}x ${item.name} vào giỏ hàng`);
     // Close modal after adding
     onClose();
   };
 
-  const getItemImage = (menuItem: MenuItem) => 
+  const getItemImage = (menuItem: MenuItem) =>
     menuItem.primaryPhoto || menuItem.imageUrl || 'https://placehold.co/600x400';
 
   return createPortal(
@@ -288,35 +289,43 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
                 {/* Modifier Groups */}
                 {item.modifierGroups && item.modifierGroups.length > 0 && (
                   <div className="flex flex-col gap-6">
-                    {item.modifierGroups.map(group => (
+                    {item.modifierGroups.map((group) => (
                       <div key={group.id} className="flex flex-col gap-3">
                         <div className="flex items-end justify-between">
                           <h3 className="text-lg font-bold text-[#181411] dark:text-white">
                             {group.name}
                           </h3>
-                          <span className={`rounded px-2 py-0.5 text-xs font-medium ${
-                            group.isRequired 
-                              ? 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
-                              : 'text-gray-500 dark:text-gray-400'
-                          }`}>
+                          <span
+                            className={`rounded px-2 py-0.5 text-xs font-medium ${
+                              group.isRequired
+                                ? 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                                : 'text-gray-500 dark:text-gray-400'
+                            }`}
+                          >
                             {group.isRequired ? 'Bắt buộc' : 'Tùy chọn'}
                           </span>
                         </div>
                         <div className="flex flex-col gap-3">
-                          {group.options.map(option => (
+                          {group.options.map((option) => (
                             <label key={option.id} className="group relative cursor-pointer">
-                              <input 
-                                className="peer sr-only" 
+                              <input
+                                className="peer sr-only"
                                 type={group.selectionType === 'single' ? 'radio' : 'checkbox'}
                                 name={`modifier-${group.id}`}
                                 checked={selectedModifiers[group.id]?.includes(option.id) || false}
-                                onChange={() => handleModifierChange(group.id, option.id, group.selectionType)}
+                                onChange={() =>
+                                  handleModifierChange(group.id, option.id, group.selectionType)
+                                }
                               />
                               <div className="flex items-center justify-between rounded-[12px] border border-gray-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-primary-orange/50 peer-checked:border-primary-orange peer-checked:bg-orange-50/50 peer-checked:shadow-md peer-checked:ring-1 peer-checked:ring-primary-orange dark:border-gray-700 dark:bg-surface-dark dark:peer-checked:bg-primary-orange/10">
                                 <div className="flex items-center gap-3">
-                                  <div className={`flex h-5 w-5 items-center justify-center ${group.selectionType === 'single' ? 'rounded-full' : 'rounded-[6px]'} border-2 border-gray-300 transition-all peer-checked:border-primary-orange peer-checked:bg-primary-orange dark:border-gray-500`}>
+                                  <div
+                                    className={`flex h-5 w-5 items-center justify-center ${group.selectionType === 'single' ? 'rounded-full' : 'rounded-[6px]'} border-2 border-gray-300 transition-all peer-checked:border-primary-orange peer-checked:bg-primary-orange dark:border-gray-500`}
+                                  >
                                     {selectedModifiers[group.id]?.includes(option.id) && (
-                                      <span className="material-symbols-outlined text-white text-sm">check</span>
+                                      <span className="material-symbols-outlined text-white text-sm">
+                                        check
+                                      </span>
                                     )}
                                   </div>
                                   <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">
@@ -325,7 +334,8 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
                                 </div>
                                 {option.priceAdjustment !== 0 && (
                                   <span className="text-sm font-bold text-primary-orange">
-                                    {option.priceAdjustment > 0 ? '+' : ''}{Number(option.priceAdjustment).toLocaleString()}đ
+                                    {option.priceAdjustment > 0 ? '+' : ''}
+                                    {Number(option.priceAdjustment).toLocaleString()}đ
                                   </span>
                                 )}
                               </div>
@@ -359,20 +369,22 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
                       Món liên quan
                     </h3>
                     <div className="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-4">
-                      {relatedItems.map(relatedItem => (
+                      {relatedItems.map((relatedItem) => (
                         <div
                           key={relatedItem.id}
                           onClick={() => {
                             setItem(null);
                             setTimeout(() => {
                               // Re-fetch with new item
-                              window.dispatchEvent(new CustomEvent('openItemDetail', { detail: relatedItem.id }));
+                              window.dispatchEvent(
+                                new CustomEvent('openItemDetail', { detail: relatedItem.id })
+                              );
                             }, 100);
                           }}
                           className="group flex w-[150px] min-w-[150px] cursor-pointer flex-col gap-2 rounded-[16px] bg-white p-2.5 shadow-sm ring-1 ring-black/5 transition-all hover:shadow-lg dark:bg-surface-dark dark:ring-white/5"
                         >
                           <div className="relative aspect-[4/3] overflow-hidden rounded-[12px]">
-                            <div 
+                            <div
                               className="h-full w-full bg-cover bg-center transition-transform duration-300 group-hover:scale-110"
                               style={{ backgroundImage: `url('${getItemImage(relatedItem)}')` }}
                             />
@@ -399,8 +411,8 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
             <div className="absolute bottom-0 left-0 z-20 w-full border-t border-gray-100 bg-white p-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] dark:border-gray-800 dark:bg-[#1f1610]">
               <div className="flex items-center gap-4">
                 <div className="flex h-14 items-center rounded-[12px] bg-gray-100 px-2 ring-1 ring-black/5 dark:bg-surface-dark dark:ring-white/5">
-                  <button 
-                    onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                  <button
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     className="flex h-full w-10 items-center justify-center text-gray-600 transition-transform active:scale-90 hover:text-primary-orange dark:text-gray-300"
                   >
                     <span className="material-symbols-outlined font-bold">remove</span>
@@ -408,20 +420,22 @@ export function ItemDetailModal({ isOpen, onClose, itemId }: ItemDetailModalProp
                   <span className="w-8 text-center text-lg font-bold text-[#181411] dark:text-white">
                     {quantity}
                   </span>
-                  <button 
-                    onClick={() => setQuantity(q => q + 1)}
+                  <button
+                    onClick={() => setQuantity((q) => q + 1)}
                     className="flex h-full w-10 items-center justify-center text-gray-600 transition-transform active:scale-90 hover:text-primary-orange dark:text-gray-300"
                   >
                     <span className="material-symbols-outlined font-bold">add</span>
                   </button>
                 </div>
-                <button 
+                <button
                   onClick={handleAddToCart}
                   disabled={item.status !== 'available'}
                   className="flex h-14 flex-1 items-center justify-between rounded-[12px] bg-primary-orange px-6 font-bold text-white shadow-xl shadow-orange-500/20 transition-colors active:scale-[0.98] hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span className="text-base tracking-wide">Thêm vào giỏ</span>
-                  <span className="text-base tracking-wide">{calculateTotalPrice().toLocaleString()}đ</span>
+                  <span className="text-base tracking-wide">
+                    {calculateTotalPrice().toLocaleString()}đ
+                  </span>
                 </button>
               </div>
             </div>

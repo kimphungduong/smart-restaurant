@@ -1,16 +1,9 @@
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { paths } from '@/features/customer';
-import { useCart, CartItem } from '@/providers/cart-context';
-import { reviewApi, CreateBulkReviewInput } from '@/api/review.api';
 import { toast } from 'sonner';
-
-interface ItemRating {
-  menuItemId: string;
-  rating: number;
-  comment?: string;
-  images: string[];
-}
+import { CreateBulkReviewInput, reviewApi } from '@/api/review.api';
+import { paths } from '@/features/customer';
+import { CartItem, useCart } from '@/providers/cart-context';
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Rất không hài lòng',
@@ -40,7 +33,7 @@ export default function OrderRatingPage() {
 
   // Group cart items by menuItemId to avoid duplicates
   const uniqueItems = cartItems.reduce((acc, item) => {
-    if (!acc.find(i => i.itemId === item.itemId)) {
+    if (!acc.find((i) => i.itemId === item.itemId)) {
       acc.push(item);
     }
     return acc;
@@ -51,13 +44,13 @@ export default function OrderRatingPage() {
   };
 
   const handleTagToggle = (tag: string) => {
-    setSelectedTags(prev =>
-      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
   };
 
   const handleItemRatingClick = (itemId: string, rating: number) => {
-    setItemRatings(prev => ({ ...prev, [itemId]: rating }));
+    setItemRatings((prev) => ({ ...prev, [itemId]: rating }));
   };
 
   const handleImageButtonClick = (itemId: string) => {
@@ -70,12 +63,12 @@ export default function OrderRatingPage() {
     if (!files || !activeItemForImage) return;
 
     // Convert files to base64 data URLs for preview
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach((file) => {
       if (file.type.startsWith('image/')) {
         const reader = new FileReader();
         reader.onload = (event) => {
           const dataUrl = event.target?.result as string;
-          setItemImages(prev => ({
+          setItemImages((prev) => ({
             ...prev,
             [activeItemForImage]: [...(prev[activeItemForImage] || []), dataUrl],
           }));
@@ -89,7 +82,7 @@ export default function OrderRatingPage() {
   };
 
   const handleRemoveImage = (itemId: string, index: number) => {
-    setItemImages(prev => ({
+    setItemImages((prev) => ({
       ...prev,
       [itemId]: prev[itemId].filter((_, i) => i !== index),
     }));
@@ -117,7 +110,7 @@ export default function OrderRatingPage() {
         orderId,
         overallComment,
         tags: selectedTags,
-        items: uniqueItems.map(item => ({
+        items: uniqueItems.map((item) => ({
           menuItemId: item.itemId,
           rating: itemRatings[item.itemId] || overallRating,
           comment: undefined,
@@ -129,7 +122,7 @@ export default function OrderRatingPage() {
       setIsSubmitted(true);
       toast.success('Cảm ơn bạn đã đánh giá!');
       clearCart();
-      
+
       // Navigate after a short delay
       setTimeout(() => {
         navigate(paths.menu);
@@ -218,12 +211,14 @@ export default function OrderRatingPage() {
 
             {/* Overall Rating Stars */}
             <div className="mb-2 mt-8 flex items-center gap-3 md:gap-4">
-              {[1, 2, 3, 4, 5].map(star => (
+              {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   onClick={() => handleOverallRatingClick(star)}
                   className={`transition-transform hover:scale-110 ${
-                    star <= overallRating ? 'text-primary-orange' : 'text-gray-300 dark:text-gray-600'
+                    star <= overallRating
+                      ? 'text-primary-orange'
+                      : 'text-gray-300 dark:text-gray-600'
                   }`}
                 >
                   <span
@@ -248,7 +243,7 @@ export default function OrderRatingPage() {
               Điều gì làm bạn ấn tượng?
             </p>
             <div className="flex flex-wrap justify-center gap-2 md:gap-3">
-              {IMPRESSION_TAGS.map(tag => (
+              {IMPRESSION_TAGS.map((tag) => (
                 <button
                   key={tag}
                   onClick={() => handleTagToggle(tag)}
@@ -284,7 +279,7 @@ export default function OrderRatingPage() {
                 Đánh giá món ăn
               </h3>
               <div className="grid gap-4 md:grid-cols-2">
-                {uniqueItems.map(item => (
+                {uniqueItems.map((item) => (
                   <div
                     key={item.itemId}
                     className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-white/5 dark:bg-white/5"
@@ -303,7 +298,7 @@ export default function OrderRatingPage() {
                           {item.name}
                         </p>
                         <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map(star => (
+                          {[1, 2, 3, 4, 5].map((star) => (
                             <button
                               key={star}
                               onClick={() => handleItemRatingClick(item.itemId, star)}
@@ -333,7 +328,9 @@ export default function OrderRatingPage() {
                         className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-orange/10 text-primary-orange transition hover:bg-primary-orange/20 md:size-12"
                         title="Thêm ảnh"
                       >
-                        <span className="material-symbols-outlined text-xl md:text-2xl">add_photo_alternate</span>
+                        <span className="material-symbols-outlined text-xl md:text-2xl">
+                          add_photo_alternate
+                        </span>
                       </button>
                     </div>
 
@@ -393,7 +390,9 @@ export default function OrderRatingPage() {
             >
               {isSubmitting ? (
                 <>
-                  <span className="material-symbols-outlined animate-spin text-lg">progress_activity</span>
+                  <span className="material-symbols-outlined animate-spin text-lg">
+                    progress_activity
+                  </span>
                   Đang gửi...
                 </>
               ) : (

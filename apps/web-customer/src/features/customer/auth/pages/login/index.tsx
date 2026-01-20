@@ -38,8 +38,6 @@ export default function CustomerLoginPage() {
       {
         onSuccess: () => {
           setIsAuthenticated(true);
-          // After login, redirect to menu
-          window.location.href = paths.menu;
         },
       }
     );

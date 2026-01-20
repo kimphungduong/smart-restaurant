@@ -29,15 +29,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     loadAccessToken();
-
+    console.log('hahaha');
     getAccountInfo()
       .then((user) => {
+        console.log('check 1');
         setUser(user);
+        console.log('check2');
         setIsAuthenticated(true);
       })
       .catch(() => setIsAuthenticated(false))
       .finally(() => setIsInitialized(true));
   }, []);
+
+  console.log('huhuuh');
 
   const refreshUser = async () => {
     try {
@@ -49,25 +53,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  const handleSetIsAuthenticated = (value: boolean) => {
-    setIsAuthenticated(value);
-    if (value) {
-      // Automatically refresh user when authenticated
-      refreshUser().catch(() => {
-        // If refresh fails, set authenticated to false
-        setIsAuthenticated(false);
-      });
-    } else {
-      setUser(null);
-    }
-  };
+  // const handleSetIsAuthenticated = (value: boolean) => {
+  //   setIsAuthenticated(value);
+  //   if (value) {
+  //     // Automatically refresh user when authenticated
+  //     refreshUser().catch(() => {
+  //       // If refresh fails, set authenticated to false
+  //       setIsAuthenticated(false);
+  //     });
+  //   } else {
+  //     setUser(null);
+  //   }
+  // };
 
   const value = useMemo(
     () => ({
       isAuthenticated,
       isInitialized,
       user,
-      setIsAuthenticated: handleSetIsAuthenticated,
+      setIsAuthenticated,
       refreshUser,
       logout: (options?: { onSuccess?: () => void; onError?: (err: unknown) => void }) => {
         // Call server logout; the hook will remove tokens on success too.
@@ -103,6 +107,10 @@ export async function getAccountInfo(): Promise<User> {
   checkClientAccessToken();
 
   const response = await client.get('me');
+  console.log(response.data);
+  console.log('hey check');
+
   const validatedResponse = BaseResponseSchema(User).parse(response.data);
+  console.log('hey check');
   return validatedResponse.data;
 }

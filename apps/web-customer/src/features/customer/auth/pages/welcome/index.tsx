@@ -3,7 +3,6 @@ import { paths } from '@/features/customer';
 import { WelcomeScreen } from './welcome-screen';
 
 export default function WelcomePage() {
-
   const navigate = useNavigate();
 
   const handleLogin = () => {
@@ -19,18 +18,12 @@ export default function WelcomePage() {
     navigate(paths.menu);
   };
 
-  const handleClose = () => {
-    // TODO: Handle close action
-    console.log('Close');
-  };
-
   return (
     <WelcomeScreen
       tableNumber="12"
       onLogin={handleLogin}
       onGoogleLogin={handleGoogleLogin}
       onContinueAsGuest={handleContinueAsGuest}
-      onClose={handleClose}
     />
   );
 }

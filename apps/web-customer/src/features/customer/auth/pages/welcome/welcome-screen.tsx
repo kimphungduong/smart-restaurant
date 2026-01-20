@@ -1,4 +1,4 @@
-import { ArrowRight, LogIn, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowRight, LogIn } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface WelcomeScreenProps {
@@ -6,16 +6,9 @@ interface WelcomeScreenProps {
   onLogin: () => void;
   onGoogleLogin: () => void;
   onContinueAsGuest: () => void;
-  onClose?: () => void;
 }
 
-export function WelcomeScreen({
-  tableNumber = '12',
-  onLogin,
-  onGoogleLogin,
-  onContinueAsGuest,
-  onClose,
-}: WelcomeScreenProps) {
+export function WelcomeScreen({ onLogin, onGoogleLogin, onContinueAsGuest }: WelcomeScreenProps) {
   return (
     <div
       className="min-h-screen flex items-center justify-center p-4 bg-gray-200 dark:bg-gray-800 overflow-hidden bg-cover bg-center bg-no-repeat"
@@ -27,37 +20,12 @@ export function WelcomeScreen({
       {/* Backdrop blur */}
       <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[-1]" />
 
-      {/* Mobile Frame */}
-      <div className="relative flex h-[800px] w-full max-w-[375px] flex-col bg-[#f8f7f5] dark:bg-[#23170f] rounded-[32px] overflow-hidden border-[8px] border-white/20 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]">
-        {/* Header */}
-        <header className="flex items-center justify-between border-b border-[#e6dfdb] dark:border-white/10 px-5 py-4 bg-white/80 dark:bg-[#23170f]/90 backdrop-blur-md sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <div className="size-8 rounded-full bg-[#f97316]/10 flex items-center justify-center text-[#f97316]">
-              <UtensilsCrossed className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-[#181411] dark:text-white text-sm font-bold leading-tight">
-                Smart Restaurant
-              </h2>
-              <p className="text-xs text-[#8c725f] dark:text-gray-400 font-medium">
-                Bàn số {tableNumber}
-              </p>
-            </div>
-          </div>
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#f5f2f0] dark:bg-white/10 text-[#181411] dark:text-white transition hover:bg-gray-200 dark:hover:bg-white/20"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-        </header>
-
+      {/* Responsive Container */}
+      <div className="relative w-full max-w-sm sm:max-w-md mx-auto bg-[#f8f7f5] dark:bg-[#23170f] rounded-lg overflow-hidden shadow-xl min-h-screen sm:min-h-0">
         {/* Content */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col bg-[#f8f7f5] dark:bg-[#23170f] scroll-smooth">
           {/* Hero Image */}
-          <div className="relative w-full aspect-[4/3] overflow-hidden">
+          <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] overflow-hidden">
             <img
               alt="Delicious Food"
               className="w-full h-full object-cover"
@@ -67,9 +35,9 @@ export function WelcomeScreen({
           </div>
 
           {/* Main Content */}
-          <div className="px-6 pb-8 -mt-10 relative z-10 flex flex-col flex-grow">
+          <div className="px-4 sm:px-6 pb-6 sm:pb-8 -mt-8 sm:-mt-10 relative z-10 flex flex-col flex-grow">
             {/* Welcome Section */}
-            <div className="text-center mb-8">
+            <div className="text-center mb-6 sm:mb-8">
               <motion.div
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -84,7 +52,7 @@ export function WelcomeScreen({
                   waving_hand
                 </span>
               </motion.div>
-              <h1 className="text-2xl font-bold text-[#181411] dark:text-white mb-3">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#181411] dark:text-white mb-3">
                 Xin chào quý khách!
               </h1>
               <p className="text-sm text-[#8c725f] dark:text-gray-400 leading-relaxed px-2">
@@ -94,16 +62,16 @@ export function WelcomeScreen({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col gap-4 mt-auto">
+            <div className="flex flex-col gap-3 sm:gap-4 mt-auto">
               <div className="space-y-3">
                 {/* Member Login Button */}
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={onLogin}
-                  className="w-full py-4 rounded-[12px] bg-[#f97316] text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all hover:bg-orange-600 flex items-center justify-center gap-2 group"
+                  className="w-full py-3 sm:py-4 rounded-[12px] bg-[#f97316] text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-500/25 transition-all hover:bg-orange-600 flex items-center justify-center gap-2 group"
                 >
-                  <LogIn className="w-5 h-5" />
+                  <LogIn className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>Đăng nhập thành viên</span>
                 </motion.button>
 
@@ -112,10 +80,10 @@ export function WelcomeScreen({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={onGoogleLogin}
-                  className="w-full py-3.5 rounded-[12px] bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center gap-3 transition-all hover:bg-gray-50 dark:hover:bg-white/10 shadow-sm group"
+                  className="w-full py-3 sm:py-3.5 rounded-[12px] bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center gap-3 transition-all hover:bg-gray-50 dark:hover:bg-white/10 shadow-sm group"
                 >
                   <svg
-                    className="w-5 h-5 group-hover:scale-110 transition-transform"
+                    className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform"
                     viewBox="0 0 24 24"
                     xmlns="http://www.w3.org/2000/svg"
                   >
@@ -157,10 +125,10 @@ export function WelcomeScreen({
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={onContinueAsGuest}
-                className="w-full py-3.5 rounded-[12px] border-2 border-dashed border-gray-300 dark:border-white/20 text-gray-600 dark:text-gray-300 font-bold text-sm hover:border-[#f97316] hover:text-[#f97316] dark:hover:border-[#f97316] dark:hover:text-[#f97316] transition-all flex items-center justify-center gap-2 bg-transparent"
+                className="w-full py-3 sm:py-3.5 rounded-[12px] border-2 border-dashed border-gray-300 dark:border-white/20 text-gray-600 dark:text-gray-300 font-bold text-sm hover:border-[#f97316] hover:text-[#f97316] dark:hover:border-[#f97316] dark:hover:text-[#f97316] transition-all flex items-center justify-center gap-2 bg-transparent"
               >
                 <span>Tiếp tục không đăng nhập</span>
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </motion.button>
             </div>
 

@@ -28,6 +28,7 @@ export const UserSchema = z.object({
   role: UserRoleSchema,
   status: UserStatusSchema,
   preferences: UserPreferencesSchema.nullable().optional(),
+  password: z.string().optional().nullable(), // Included only in certain responses
 });
 
 export const PublicUserSchema = UserSchema.pick({
