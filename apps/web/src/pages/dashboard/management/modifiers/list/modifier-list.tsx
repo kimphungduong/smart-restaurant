@@ -157,7 +157,7 @@ export function ModifierList() {
 
   return (
     <Container
-      title="Modifier Groups"
+      title="Nhóm bổ sung"
       description="Quản lý nhóm và tùy chọn modifier cho menu."
       actions={
         <AddButton

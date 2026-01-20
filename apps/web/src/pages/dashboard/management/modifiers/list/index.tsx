@@ -4,16 +4,16 @@ import { paths } from '@/routes';
 import { ModifierList } from './modifier-list';
 
 const breadcrumbs = [
-  { label: 'Dashboard', href: paths.dashboard.home },
-  { label: 'Management', href: paths.dashboard.management.modifiers.root },
-  { label: 'Modifiers', href: paths.dashboard.management.modifiers.root },
-  { label: 'List' },
+  { label: 'Trang chủ', href: paths.dashboard.home },
+  { label: 'Quản lý', href: paths.dashboard.management.modifiers.root },
+  { label: 'Bổ sung', href: paths.dashboard.management.modifiers.root },
+  { label: 'Danh sách' },
 ];
 
 export default function ModifierGroupsPage() {
   return (
-    <Page title="Modifier Groups">
-      <PageHeader title="Modifier Groups" breadcrumbs={breadcrumbs} />
+    <Page title="Nhóm bổ sung">
+      <PageHeader title="Nhóm bổ sung" breadcrumbs={breadcrumbs} />
       <ModifierList />
     </Page>
   );
