@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Socket } from 'socket.io-client';
 import { socketService } from '@/services/socket.service';
 
 export function useSocket() {

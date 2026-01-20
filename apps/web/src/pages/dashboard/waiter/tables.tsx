@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { LayoutGrid, Receipt, Users, Check, Clock, MapPin } from 'lucide-react';
+import { Check, Clock, LayoutGrid, MapPin, Receipt, Users } from 'lucide-react';
 // import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { billApi, CreateBillData } from '@/api/bill.api';
 import { TableWithOrders, waiterApi } from '@/api/waiter.api';
-import { Button } from '@/components/ui/button';
-
 import { Page } from '@/components/page';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -16,8 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { paths } from '@/routes/paths';
-import { cn } from '@/lib/utils';
 import {
   Select,
   SelectContent,
@@ -25,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 type TableFilter = 'all' | 'occupied' | 'empty';
 
@@ -51,19 +49,17 @@ export default function TablesPage() {
   });
 
   // Map to quickly check which tables have orders
-  const activeTableMap = new Map(
-    activeTables.map((t) => [t.tableId, t])
-  );
+  const activeTableMap = new Map(activeTables.map((t) => [t.tableId, t]));
 
-  const occupiedCount = allTables.filter((t) => t.status === 'occupied' || t.status === 'reserved').length;
+  const occupiedCount = allTables.filter(
+    (t) => t.status === 'occupied' || t.status === 'reserved'
+  ).length;
   const emptyCount = allTables.filter((t) => t.status === 'available').length;
 
   // Get unique zones from tables
-  const uniqueZones = Array.from(new Set(
-    allTables
-      .filter((t) => t.location)
-      .map((t) => t.location)
-  )).sort();
+  const uniqueZones = Array.from(
+    new Set(allTables.filter((t) => t.location).map((t) => t.location))
+  ).sort();
 
   // Filter tables based on status AND zone
   const filteredTables = allTables
@@ -128,13 +124,9 @@ export default function TablesPage() {
   };
 
   const isLoading = isLoadingTables;
-  
-
 
   return (
     <Page title="Quản lý bàn ăn">
-
-
       {/* Filter Section */}
       <div className="mb-6 space-y-3">
         {/* Status Tabs */}
@@ -199,7 +191,9 @@ export default function TablesPage() {
               <SelectContent>
                 <SelectItem value="all">Tất cả khu vực</SelectItem>
                 {uniqueZones.map((zone) => (
-                  <SelectItem key={zone} value={zone!}>{zone}</SelectItem>
+                  <SelectItem key={zone} value={zone!}>
+                    {zone}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -240,7 +234,9 @@ export default function TablesPage() {
                   key={table.id}
                   className={cn(
                     'group relative bg-white rounded-xl border-2 overflow-hidden transition-all hover:shadow-lg cursor-pointer',
-                    isOccupied ? 'border-orange-300 bg-orange-50' : 'border-gray-200 hover:border-green-300'
+                    isOccupied
+                      ? 'border-orange-300 bg-orange-50'
+                      : 'border-gray-200 hover:border-green-300'
                   )}
                 >
                   {/* Status Indicator */}
@@ -260,10 +256,7 @@ export default function TablesPage() {
                       )}
                     >
                       <LayoutGrid
-                        className={cn(
-                          'w-8 h-8',
-                          isOccupied ? 'text-orange-600' : 'text-gray-400'
-                        )}
+                        className={cn('w-8 h-8', isOccupied ? 'text-orange-600' : 'text-gray-400')}
                       />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900">Bàn {table.tableNumber}</h3>
@@ -275,9 +268,7 @@ export default function TablesPage() {
                     <div
                       className={cn(
                         'inline-flex items-center gap-1 mt-3 px-2.5 py-1 rounded-full text-xs font-semibold',
-                        isOccupied
-                          ? 'bg-orange-100 text-orange-700'
-                          : 'bg-green-100 text-green-700'
+                        isOccupied ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700'
                       )}
                     >
                       {isOccupied ? (

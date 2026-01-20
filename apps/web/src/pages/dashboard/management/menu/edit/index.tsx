@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FiHelpCircle, FiInfo, FiSave, FiX } from 'react-icons/fi';
 import { MdRecommend } from 'react-icons/md';
-import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
-import { ContentButton } from '@/components/buttons';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import CloudinaryUpload from '@/components/cloudinary-upload';
 import { Container } from '@/components/container';
 import { Page } from '@/components/page';
@@ -41,8 +40,7 @@ export default function MenuItemFormContent() {
 
   const [categories, setCategories] = useState<any[]>([]);
   const [allModifierGroups, setAllModifierGroups] = useState<any[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [initLoading, setInitLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -159,7 +157,9 @@ export default function MenuItemFormContent() {
           const currentPhotoUrls = formData.photos;
 
           // 1. Identify photos to DELETE
-          const photosToDelete = existingPhotos.filter((p: any) => !currentPhotoUrls.includes(p.url));
+          const photosToDelete = existingPhotos.filter(
+            (p: any) => !currentPhotoUrls.includes(p.url)
+          );
           for (const photo of photosToDelete) {
             await apiClient.removeItemPhoto(savedItemId, photo.id);
           }
@@ -169,8 +169,8 @@ export default function MenuItemFormContent() {
           const photosToAdd = currentPhotoUrls.filter((url) => !existingUrls.includes(url));
 
           for (const url of photosToAdd) {
-             const isPrimary = url === currentPhotoUrls[formData.primaryPhotoIndex];
-             await apiClient.addItemPhoto(savedItemId, { url, isPrimary });
+            const isPrimary = url === currentPhotoUrls[formData.primaryPhotoIndex];
+            await apiClient.addItemPhoto(savedItemId, { url, isPrimary });
           }
         } catch (e) {
           console.warn('Photo sync error:', e);
@@ -187,8 +187,8 @@ export default function MenuItemFormContent() {
       }
 
       console.log('DEBUG: Navigating with CategoryID:', payload.categoryId);
-      
-      const returnState = stateFromList 
+
+      const returnState = stateFromList
         ? { viewState: stateFromList, categoryId: payload.categoryId }
         : { categoryId: payload.categoryId };
 
@@ -238,10 +238,7 @@ export default function MenuItemFormContent() {
   return (
     <Page title="Edit Menu item">
       <PageHeader breadcrumbs={breadcrumbs} title={'Edit menu item'} />
-      <Container
-        className="border-0 shadow-none"
-        withBorder={false}
-      >
+      <Container className="border-0 shadow-none" withBorder={false}>
         <div>
           <div className="flex flex-col gap-6">
             {error && (
@@ -251,66 +248,78 @@ export default function MenuItemFormContent() {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-[#e6e2de] p-4 pb-6">
+            <form
+              onSubmit={handleSubmit}
+              className="bg-white rounded-xl shadow-sm border border-[#e6e2de] p-4 pb-6"
+            >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              {/* Left Column - Status & Image */}
-              <div className="lg:col-span-5 flex flex-col gap-4">
-                {/* Status */}
-                <div>
-                  <h3 className="text-sm font-bold text-[#181411] mb-3">
-                    Trạng thái <span className="text-red-500 text-xs">*</span>
+                {/* Left Column - Status & Image */}
+                <div className="lg:col-span-5 flex flex-col gap-4">
+                  {/* Status */}
+                  <div>
+                    <h3 className="text-sm font-bold text-[#181411] mb-3">
+                      Trạng thái <span className="text-red-500 text-xs">*</span>
+                    </h3>
+                    <div className="flex flex-col gap-2">
+                      {(['available', 'sold_out', 'unavailable'] as MenuItemStatus[]).map(
+                        (status) => (
+                          <label
+                            key={status}
+                            className={`flex items-center h-10 px-3 border rounded-lg cursor-pointer hover:bg-[#faf9f8] ${formData.status === status ? (status === 'available' ? 'border-emerald-500 bg-emerald-50/50' : status === 'sold_out' ? 'border-amber-500 bg-amber-50/50' : 'border-gray-400 bg-gray-100/50') : 'border-[#e6e2de]'}`}
+                          >
+                            <input
+                              type="radio"
+                              name="status"
+                              value={status}
+                              checked={formData.status === status}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  status: e.target.value as MenuItemStatus,
+                                })
+                              }
+                              className="w-4 h-4"
+                            />
+                            <span className="ml-2 font-medium text-[#181411] text-sm">
+                              {status === 'available'
+                                ? 'Có sẵn'
+                                : status === 'sold_out'
+                                  ? 'Hết hàng'
+                                  : 'Ngừng kinh doanh'}
+                            </span>
+                          </label>
+                        )
+                      )}
+                    </div>
+                    <div className="mt-3 p-2 bg-blue-50 border border-blue-200 rounded-lg flex gap-2 items-center">
+                      <FiInfo className="text-blue-600 shrink-0 text-sm" />
+                      <p className="text-[10px] text-blue-800">
+                        Nếu danh mục bị tắt, món này sẽ tự động ẩn.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Divider */}
+                  <div className="border-t border-[#f0eeeb] pt-4">
+                    <h3 className="text-sm font-bold text-[#181411] mb-3">🖼️ Hình ảnh</h3>
+                    <CloudinaryUpload
+                      value={formData.photos}
+                      onChange={(photos) => setFormData({ ...formData, photos })}
+                      primaryIndex={formData.primaryPhotoIndex}
+                      onPrimaryChange={(index) =>
+                        setFormData({ ...formData, primaryPhotoIndex: index })
+                      }
+                      maxFiles={5}
+                      maxSizeMB={5}
+                    />
+                  </div>
+                </div>
+
+                {/* Right Column - Form Details */}
+                <div className="lg:col-span-7 lg:border-l lg:border-[#f0eeeb] lg:pl-4">
+                  <h3 className="text-sm font-bold text-[#181411] mb-3 pb-3 border-b border-[#f0eeeb]">
+                    Thông tin chi tiết
                   </h3>
-                  <div className="flex flex-col gap-2">
-                    {(['available', 'sold_out', 'unavailable'] as MenuItemStatus[]).map(
-                      (status) => (
-                        <label
-                          key={status}
-                          className={`flex items-center h-10 px-3 border rounded-lg cursor-pointer hover:bg-[#faf9f8] ${formData.status === status ? (status === 'available' ? 'border-emerald-500 bg-emerald-50/50' : status === 'sold_out' ? 'border-amber-500 bg-amber-50/50' : 'border-gray-400 bg-gray-100/50') : 'border-[#e6e2de]'}`}
-                        >
-                          <input
-                            type="radio"
-                            name="status"
-                            value={status}
-                            checked={formData.status === status}
-                            onChange={(e) =>
-                              setFormData({ ...formData, status: e.target.value as MenuItemStatus })
-                            }
-                            className="w-4 h-4"
-                          />
-                          <span className="ml-2 font-medium text-[#181411] text-sm">
-                            {status === 'available' ? 'Có sẵn' : status === 'sold_out' ? 'Hết hàng' : 'Ngừng kinh doanh'}
-                          </span>
-                        </label>
-                      )
-                    )}
-                  </div>
-                  <div className="mt-3 p-2 bg-blue-50 border border-blue-200 rounded-lg flex gap-2 items-center">
-                    <FiInfo className="text-blue-600 shrink-0 text-sm" />
-                    <p className="text-[10px] text-blue-800">Nếu danh mục bị tắt, món này sẽ tự động ẩn.</p>
-                  </div>
-                </div>
-
-                {/* Divider */}
-                <div className="border-t border-[#f0eeeb] pt-4">
-                  <h3 className="text-sm font-bold text-[#181411] mb-3">🖼️ Hình ảnh</h3>
-                  <CloudinaryUpload
-                    value={formData.photos}
-                    onChange={(photos) => setFormData({ ...formData, photos })}
-                    primaryIndex={formData.primaryPhotoIndex}
-                    onPrimaryChange={(index) =>
-                      setFormData({ ...formData, primaryPhotoIndex: index })
-                    }
-                    maxFiles={5}
-                    maxSizeMB={5}
-                  />
-                </div>
-              </div>
-
-              {/* Right Column - Form Details */}
-              <div className="lg:col-span-7 lg:border-l lg:border-[#f0eeeb] lg:pl-4">
-                <h3 className="text-sm font-bold text-[#181411] mb-3 pb-3 border-b border-[#f0eeeb]">
-                  Thông tin chi tiết
-                </h3>
                   <div className="flex flex-col gap-3">
                     <div>
                       <label className="text-[#181411] text-xs font-semibold mb-1 block">
@@ -501,7 +510,7 @@ export default function MenuItemFormContent() {
                       Lưu món ăn
                     </button>
                   </div>
-              </div>
+                </div>
               </div>
             </form>
           </div>
