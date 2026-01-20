@@ -104,6 +104,7 @@ export function TablesList() {
 
   return (
     <Container
+      title="Danh sách bàn ăn"
       actions={
         <div className="flex gap-3">
           <ContentButton
@@ -315,9 +316,12 @@ function TableCard({
 }) {
   const navigate = useNavigate();
   const hasQr = !!table.qrToken;
-  
+
   // Status display config
-  const statusConfig: Record<string, { label: string; bgClass: string; textClass: string; dotClass: string }> = {
+  const statusConfig: Record<
+    string,
+    { label: string; bgClass: string; textClass: string; dotClass: string }
+  > = {
     available: {
       label: 'Trống',
       bgClass: 'bg-[#f0fdf4] dark:bg-[#14532d]/20',
@@ -343,7 +347,7 @@ function TableCard({
       dotClass: 'bg-gray-500',
     },
   };
-  
+
   const currentStatus = statusConfig[table.status] || statusConfig.available;
   const isInactive = table.status === 'inactive';
 

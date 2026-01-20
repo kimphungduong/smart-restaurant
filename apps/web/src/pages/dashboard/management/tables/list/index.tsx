@@ -4,16 +4,16 @@ import { paths } from '@/routes';
 import { TablesList } from './table-list';
 
 const breadcrumbs = [
-  { label: 'Dashboard', href: paths.dashboard.home },
-  { label: 'Management', href: paths.dashboard.management.tables.root },
-  { label: 'Tables', href: paths.dashboard.management.tables.root },
-  { label: 'List' },
+  { label: 'Trang chủ', href: paths.dashboard.home },
+  { label: 'Quản lý', href: paths.dashboard.management.tables.root },
+  { label: 'Bàn ăn', href: paths.dashboard.management.tables.root },
+  { label: 'Danh sách' },
 ];
 
 export default function TablesPage() {
   return (
-    <Page title="Tables List">
-      <PageHeader title="Tables List" breadcrumbs={breadcrumbs} />
+    <Page title="Danh sách bàn ăn">
+      <PageHeader title="Danh sách bàn ăn" breadcrumbs={breadcrumbs} />
       <TablesList />
     </Page>
   );
