@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { paths } from '@/routes/paths';
-import { AnalyticsDashboard } from '../components/analytics-dashboard';
+import { AnalyticsDashboard } from './analytics-dashboard';
 
 export default function AnalyticsDashboardPage() {
   const [date, setDate] = useState<DateRange | undefined>({

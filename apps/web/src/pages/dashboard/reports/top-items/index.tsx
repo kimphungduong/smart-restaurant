@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { paths } from '@/routes/paths';
-import { TopItemsReport } from '../components/top-items-report';
+import { TopItemsReport } from './top-items-report';
 
 export default function TopItemsReportPage() {
   const [date, setDate] = useState<DateRange | undefined>({

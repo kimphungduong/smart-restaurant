@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { paths } from '@/routes/paths';
-import { RevenueReport } from '../components/revenue-report';
+import { RevenueReport } from './revenue-report';
 
 export default function RevenueReportPage() {
   const [date, setDate] = useState<DateRange | undefined>({

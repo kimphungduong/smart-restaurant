@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { BarChart3, DollarSign, ShoppingCart, TrendingUp } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
 import {
   Area,
@@ -17,20 +16,14 @@ import {
   YAxis,
 } from 'recharts';
 import { getRevenueReport, RevenueData, SummaryStats, TimeRange } from '@/api/reports.api';
-import { MetricCard } from '@/components/metric-card';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { formatCurrency } from '@/utilities';
+import { RevenueSummaryCards } from './revenue-summary-cards';
 
 interface RevenueReportProps {
   dateRange?: DateRange;
 }
-
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-  }).format(value);
-};
 
 const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
@@ -90,78 +83,15 @@ export function RevenueReport({ dateRange }: RevenueReportProps) {
     fetchData();
   }, [dateRange, timeRange]);
 
-  const avgRevenue = data.length > 0 ? summary.totalRevenue / data.length : 0;
-
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard.Root>
-          <div className="flex items-start justify-between">
-            <div className="space-y-2">
-              <MetricCard.TextMuted>Tổng doanh thu</MetricCard.TextMuted>
-              <MetricCard.TextEmphasis>
-                {formatCurrency(summary.totalRevenue)}
-              </MetricCard.TextEmphasis>
-              <MetricCard.TextMuted className="text-xs">
-                {dateRange?.from && format(dateRange.from, 'dd/MM/yyyy')} -{' '}
-                {dateRange?.to && format(dateRange.to, 'dd/MM/yyyy')}
-              </MetricCard.TextMuted>
-            </div>
-            <MetricCard.Icon className="bg-orange-100 text-orange-600 dark:bg-orange-900/20">
-              <DollarSign className="h-5 w-5" />
-            </MetricCard.Icon>
-          </div>
-        </MetricCard.Root>
-
-        <MetricCard.Root>
-          <div className="flex items-start justify-between">
-            <div className="space-y-2">
-              <MetricCard.TextMuted>Tổng đơn hàng</MetricCard.TextMuted>
-              <MetricCard.TextEmphasis>
-                {summary.totalOrders.toLocaleString()}
-              </MetricCard.TextEmphasis>
-              <MetricCard.TextMuted className="text-xs">
-                Trung bình {data.length > 0 ? Math.round(summary.totalOrders / data.length) : 0}{' '}
-                đơn/{timeRange === 'daily' ? 'ngày' : timeRange === 'weekly' ? 'tuần' : 'tháng'}
-              </MetricCard.TextMuted>
-            </div>
-            <MetricCard.Icon className="bg-blue-100 text-blue-600 dark:bg-blue-900/20">
-              <ShoppingCart className="h-5 w-5" />
-            </MetricCard.Icon>
-          </div>
-        </MetricCard.Root>
-
-        <MetricCard.Root>
-          <div className="flex items-start justify-between">
-            <div className="space-y-2">
-              <MetricCard.TextMuted>Giá trị đơn TB</MetricCard.TextMuted>
-              <MetricCard.TextEmphasis>
-                {formatCurrency(summary.averageOrderValue)}
-              </MetricCard.TextEmphasis>
-              <MetricCard.TextMuted className="text-xs">Mỗi đơn hàng</MetricCard.TextMuted>
-            </div>
-            <MetricCard.Icon className="bg-green-100 text-green-600 dark:bg-green-900/20">
-              <TrendingUp className="h-5 w-5" />
-            </MetricCard.Icon>
-          </div>
-        </MetricCard.Root>
-
-        <MetricCard.Root>
-          <div className="flex items-start justify-between">
-            <div className="space-y-2">
-              <MetricCard.TextMuted>Doanh thu TB</MetricCard.TextMuted>
-              <MetricCard.TextEmphasis>{formatCurrency(avgRevenue)}</MetricCard.TextEmphasis>
-              <MetricCard.TextMuted className="text-xs">
-                Theo {timeRange === 'daily' ? 'ngày' : timeRange === 'weekly' ? 'tuần' : 'tháng'}
-              </MetricCard.TextMuted>
-            </div>
-            <MetricCard.Icon className="bg-purple-100 text-purple-600 dark:bg-purple-900/20">
-              <BarChart3 className="h-5 w-5" />
-            </MetricCard.Icon>
-          </div>
-        </MetricCard.Root>
-      </div>
+      <RevenueSummaryCards
+        summary={summary}
+        dateRange={dateRange}
+        timeRange={timeRange}
+        data={data}
+      />
 
       {/* Chart */}
       <Card>
@@ -265,11 +195,11 @@ export function RevenueReport({ dateRange }: RevenueReportProps) {
                   <XAxis
                     dataKey="date"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                   />
                   <YAxis
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     tickFormatter={(value) => `${(value / 1000000).toFixed(0)}M`}
                   />
                   <Tooltip content={<CustomTooltip />} />
@@ -289,11 +219,11 @@ export function RevenueReport({ dateRange }: RevenueReportProps) {
                   <XAxis
                     dataKey="date"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                   />
                   <YAxis
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     tickFormatter={(value) => `${(value / 1000000).toFixed(0)}M`}
                   />
                   <Tooltip content={<CustomTooltip />} />
@@ -311,11 +241,11 @@ export function RevenueReport({ dateRange }: RevenueReportProps) {
                   <XAxis
                     dataKey="date"
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                   />
                   <YAxis
                     className="text-xs"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     tickFormatter={(value) => `${(value / 1000000).toFixed(0)}M`}
                   />
                   <Tooltip content={<CustomTooltip />} />
