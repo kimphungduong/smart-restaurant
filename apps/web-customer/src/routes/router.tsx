@@ -131,6 +131,10 @@ const router = createBrowserRouter([
         element: LazyPage(() => import('../pages/order/payment-result')),
       },
       {
+        path: paths.order.momoPaymentResult,
+        element: LazyPage(() => import('../pages/order/momo-payment-result')),
+      },
+      {
         path: paths.order.rating,
         element: LazyPage(() => import('../pages/order/rating')),
       },

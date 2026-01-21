@@ -30,6 +30,7 @@ export const paths = {
     paymentSelection: '/customer/order/payment-selection',
     paymentProcessing: '/customer/order/payment-processing',
     paymentResult: '/customer/order/payment-result',
+    momoPaymentResult: '/customer/order/momo-payment-result',
     rating: '/customer/order/rating',
   },
 };

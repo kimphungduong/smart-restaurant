@@ -133,9 +133,9 @@ export class PaymentService {
    */
   async confirmTransactionsByOrder(orderId: string): Promise<void> {
     const transactions = await this.transactionRepo.find({
-      where: { 
-        orderId, 
-        status: PaymentStatus.PENDING 
+      where: {
+        orderId,
+        status: PaymentStatus.PENDING,
       },
     });
 
@@ -143,20 +143,20 @@ export class PaymentService {
       // We can reuse cancel or just update status manually if strategy doesn't support generic confirm
       // Ideally usage of strategy.confirmPayment is best but it requires transactionId
       // For now, simpler: Update status directly or use existing confirm logic
-      
+
       // If method is CASH, use strategy logic
       if (transaction.method === PaymentMethod.CASH) {
-         try {
-           const strategy = this.getStrategy(PaymentMethod.CASH) as CashPaymentStrategy;
-           await strategy.confirmPayment(transaction.transactionId);
-         } catch (e) {
-           console.error(`Failed to confirm transaction ${transaction.transactionId}`, e);
-         }
+        try {
+          const strategy = this.getStrategy(PaymentMethod.CASH) as CashPaymentStrategy;
+          await strategy.confirmPayment(transaction.transactionId);
+        } catch (e) {
+          console.error(`Failed to confirm transaction ${transaction.transactionId}`, e);
+        }
       } else {
-         // Other methods usually auto-confirm. If pending, maybe force success?
-         transaction.status = PaymentStatus.SUCCESS;
-         transaction.verifiedAt = new Date();
-         await this.transactionRepo.save(transaction);
+        // Other methods usually auto-confirm. If pending, maybe force success?
+        transaction.status = PaymentStatus.SUCCESS;
+        transaction.verifiedAt = new Date();
+        await this.transactionRepo.save(transaction);
       }
     }
   }

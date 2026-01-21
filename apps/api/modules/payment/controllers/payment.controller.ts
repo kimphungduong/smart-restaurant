@@ -10,15 +10,13 @@ import {
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '../../auth/guards';
+import { BillService } from '../../order/services/bill.service';
 import { GetTransactionsDto, InitiatePaymentDto } from '../dtos';
 import { PaymentMethod } from '../interfaces';
-import { BillService } from '../../order/services/bill.service';
-
 import { PaymentService } from '../services';
 
 @ApiTags('Payment')
 @Controller('/api/payments')
-
 export class PaymentController {
   constructor(
     private readonly paymentService: PaymentService,
@@ -72,7 +70,6 @@ export class PaymentController {
       redirectUrl: dto.redirectUrl,
       customerInfo: dto.customerInfo,
       metadata: { ...dto.metadata, method: dto.method, userId: user?.sub },
-
     });
 
     // Auto-create bill if it doesn't exist, so waiter can see it

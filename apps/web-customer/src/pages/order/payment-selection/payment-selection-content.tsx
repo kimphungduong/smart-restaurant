@@ -86,7 +86,7 @@ export function PaymentSelectionContent() {
       amount: grandTotal,
       currency: 'VND',
       description: `Thanh toán đơn hàng ${order.id}`,
-      redirectUrl: `${window.location.origin}${paths.order.paymentResult}`,
+      redirectUrl: `${window.location.origin}${paths.order.momoPaymentResult}`,
     };
 
     initiatePayment(

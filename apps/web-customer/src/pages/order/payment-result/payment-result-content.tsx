@@ -3,15 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PaymentStatus, verifyTransaction } from '@/api/transaction.api';
-import { useCallBackVerify } from '@/hooks';
 import { paths } from '@/routes';
 
 export function PaymentResultContent() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | null>(null);
-
-  const { mutate: callbackVerify, isPending } = useCallBackVerify();
 
   const transactionId = searchParams.get('transactionId') || searchParams.get('orderId');
   const statusParam = searchParams.get('status');
@@ -61,54 +58,7 @@ export function PaymentResultContent() {
     // Momo Callback logic acts as fallback if not polling
   }, [statusParam, paymentStatus]);
 
-  // Momo Callback Effect (Keep existing logic for now, but polling covers it too if transactionId is consistent)
-  // If transactionId is present, polling is better.
-  // Momo callback verify uses specific payload.
-  // We can keep call back verify for safety but simplified.
-
-  // NOTE: I am replacing the OLD useEffect for manual verification with the new Polling approach.
-  // The old 'verifyPaymentStatus' function inside useEffect is now redundant for the transactionId case.
-  // But for Momo callback params (partnerCode etc), we still need it.
-
-  useEffect(() => {
-    if (!transactionId && searchParams.get('partnerCode')) {
-      // This is Momo callback without transactionId in URL? usually transactionId is in state or somewhere?
-      // Verify logic for Momo callback.
-      const callbackData = {
-        partnerCode: searchParams.get('partnerCode') || '',
-        orderId: searchParams.get('orderId') || '',
-        requestId: searchParams.get('requestId') || '',
-        amount: Number(searchParams.get('amount')) || 0,
-        orderInfo: searchParams.get('orderInfo') || '',
-        orderType: searchParams.get('orderType') || '',
-        transId: searchParams.get('transId') || '',
-        resultCode: Number(searchParams.get('resultCode')) || 0,
-        message: searchParams.get('message') || '',
-        payType: searchParams.get('payType') || '',
-        responseTime: Number(searchParams.get('responseTime')) || 0,
-        extraData: searchParams.get('extraData') || '',
-        signature: searchParams.get('signature') || '',
-      };
-
-      callbackVerify(
-        {
-          route: { method: 'MOMO' },
-          variables: callbackData,
-        },
-        {
-          onSuccess: (result) => {
-            setPaymentStatus(result.data.status);
-            if (result.data.status === 'SUCCESS') {
-              localStorage.removeItem('activeOrderId');
-              toast.success('Thanh toán thành công!');
-            }
-          },
-        }
-      );
-    }
-  }, [searchParams, transactionId, callbackVerify]);
-
-  if (isPending || !paymentStatus) {
+  if (!paymentStatus) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4 dark:bg-gray-900">
         <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-gray-200 bg-white p-8 shadow-lg dark:border-gray-700 dark:bg-gray-800">
