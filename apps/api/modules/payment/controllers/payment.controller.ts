@@ -9,7 +9,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { JwtAuthGuard } from '../../auth/guards';
+import { JwtAuthGuard, OptionalJwtAuthGuard } from '../../auth/guards';
 import { BillService } from '../../order/services/bill.service';
 import { GetTransactionsDto, InitiatePaymentDto } from '../dtos';
 import { PaymentMethod } from '../interfaces';
@@ -60,7 +60,7 @@ export class PaymentController {
   })
   @ApiBody({ type: InitiatePaymentDto })
   @ApiOkResponse({ description: 'Payment initiated successfully' })
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(OptionalJwtAuthGuard)
   @Post('initiate')
   async initiatePayment(@Body() dto: InitiatePaymentDto, @UserSession() user?: TokenPayload) {
     const result = await this.paymentService.initiatePayment({

@@ -22,7 +22,7 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticatedState] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const { mutate: logout } = useLogoutWithRefreshToken();
@@ -35,9 +35,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         console.log('check 1');
         setUser(user);
         console.log('check2');
-        setIsAuthenticated(true);
+        setIsAuthenticatedState(true);
       })
-      .catch(() => setIsAuthenticated(false))
+      .catch(() => setIsAuthenticatedState(false))
       .finally(() => setIsInitialized(true));
   }, []);
 
@@ -53,45 +53,45 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  // const handleSetIsAuthenticated = (value: boolean) => {
-  //   setIsAuthenticated(value);
-  //   if (value) {
-  //     // Automatically refresh user when authenticated
-  //     refreshUser().catch(() => {
-  //       // If refresh fails, set authenticated to false
-  //       setIsAuthenticated(false);
-  //     });
-  //   } else {
-  //     setUser(null);
-  //   }
-  // };
+  const handleSetIsAuthenticated = (value: boolean) => {
+    setIsAuthenticatedState(value);
+    if (value) {
+      // Automatically refresh user when authenticated
+      refreshUser().catch(() => {
+        // If refresh fails, set authenticated to false
+        setIsAuthenticatedState(false);
+      });
+    } else {
+      setUser(null);
+    }
+  };
 
   const value = useMemo(
     () => ({
       isAuthenticated,
       isInitialized,
       user,
-      setIsAuthenticated,
+      setIsAuthenticated: handleSetIsAuthenticated,
       refreshUser,
       logout: (options?: { onSuccess?: () => void; onError?: (err: unknown) => void }) => {
         // Call server logout; the hook will remove tokens on success too.
         try {
           logout({
             onSuccess: () => {
-              setIsAuthenticated(false);
+              setIsAuthenticatedState(false);
               // Use full navigation to ensure this runs outside Router context
               window.location.assign(paths.auth.login);
               options?.onSuccess?.();
             },
             onError: (err: unknown) => {
               // Ensure local state is cleared even if server logout fails
-              setIsAuthenticated(false);
+              setIsAuthenticatedState(false);
               window.location.assign(paths.auth.login);
               options?.onError?.(err);
             },
           });
         } catch (err: unknown) {
-          setIsAuthenticated(false);
+          setIsAuthenticatedState(false);
           window.location.assign(paths.auth.login);
           options?.onError?.(err);
         }

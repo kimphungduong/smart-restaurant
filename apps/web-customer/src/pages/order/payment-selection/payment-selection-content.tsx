@@ -170,140 +170,146 @@ export function PaymentSelectionContent() {
   return (
     <>
       <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
-        <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
-          <MenuHeader />
+        <MenuHeader />
 
-          <div className="flex-1 overflow-x-hidden overflow-y-auto">
-            {/* Header with Table */}
-            <div className="border-b border-gray-200 bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-800">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                  Hóa đơn thanh toán
-                </h2>
-                {session?.tableNumber && (
-                  <span className="rounded-full bg-primary-orange/10 px-3 py-1 text-xs font-bold text-primary-orange">
-                    Bàn {session.tableNumber}
-                  </span>
-                )}
+        <main className="mx-auto max-w-7xl p-4 lg:p-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+            {/* Left Column: Order Details */}
+            <div className="flex-1 overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-gray-800">
+              {/* Header with Table */}
+              <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                    Chi tiết đơn hàng
+                  </h2>
+                  {session?.tableNumber && (
+                    <span className="rounded-full bg-primary-orange/10 px-3 py-1 text-xs font-bold text-primary-orange">
+                      Bàn {session.tableNumber}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Order Items List */}
+              <div className="px-5 py-6">
+                <div className="space-y-4">
+                  {order.items.map((item) => (
+                    <div key={item.id} className="group flex w-full items-start gap-4">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-gray-200 shadow-sm dark:border-gray-700">
+                        <img
+                          alt={item.menuItem?.name}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          src={item.menuItem?.imageUrl || 'https://placehold.co/100x100'}
+                        />
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col justify-center py-1">
+                        <h4 className="truncate text-base font-bold leading-tight text-gray-900 dark:text-white">
+                          {item.menuItem?.name || 'Món ăn'}
+                        </h4>
+                        <div className="mt-1 flex flex-col gap-0.5">
+                          {item.modifiers?.map((mod, idx) => (
+                            <p
+                              key={idx}
+                              className="truncate text-sm text-gray-500 dark:text-gray-400"
+                            >
+                              + {mod.optionName}
+                            </p>
+                          ))}
+                          {item.notes && (
+                            <p className="truncate text-sm italic text-gray-500 dark:text-gray-400">
+                              "{item.notes}"
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5 py-1">
+                        <span className="tabular-nums text-base font-bold text-gray-900 dark:text-white">
+                          {Number(item.price).toLocaleString()} ₫
+                        </span>
+                        <span className="tabular-nums rounded-md bg-primary-orange/10 px-2.5 py-0.5 text-xs font-bold text-primary-orange dark:bg-primary-orange/20">
+                          x{item.quantity}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Order Items */}
-            <div className="px-5 py-6">
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400">
-                Chi tiết đơn hàng
-              </h3>
-              <div className="space-y-4">
-                {order.items.map((item) => (
-                  <div key={item.id} className="group flex w-full items-start gap-4">
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700">
-                      <img
-                        alt={item.menuItem?.name}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        src={item.menuItem?.imageUrl || 'https://placehold.co/100x100'}
-                      />
-                    </div>
-                    <div className="flex min-w-0 flex-1 flex-col justify-center">
-                      <h4 className="truncate text-sm font-bold leading-tight text-gray-900 dark:text-white">
-                        {item.menuItem?.name || 'Món ăn'}
-                      </h4>
-                      <div className="mt-1 flex flex-col gap-0.5">
-                        {item.modifiers?.map((mod, idx) => (
-                          <p
-                            key={idx}
-                            className="truncate text-xs text-gray-500 dark:text-gray-400"
-                          >
-                            + {mod.optionName}
-                          </p>
-                        ))}
-                        {item.notes && (
-                          <p className="truncate text-xs italic text-gray-500 dark:text-gray-400">
-                            "{item.notes}"
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1.5">
-                      <span className="tabular-nums text-sm font-bold text-gray-900 dark:text-white">
-                        {Number(item.price).toLocaleString()} ₫
+            {/* Right Column: Payment & Summary (Sticky on Desktop) */}
+            <div className="w-full lg:sticky lg:top-24 lg:w-[400px]">
+              <div className="space-y-6">
+                {/* Price Summary Card */}
+                <div className="rounded-2xl bg-white p-5 shadow-sm dark:bg-gray-800">
+                  <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                    Tổng cộng
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-base">
+                      <span className="text-gray-500 dark:text-gray-400">Tạm tính</span>
+                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                        {subtotal.toLocaleString()} ₫
                       </span>
-                      <span className="tabular-nums rounded-md bg-primary-orange/10 px-2 py-0.5 text-[10px] font-bold text-primary-orange dark:bg-primary-orange/20">
-                        x{item.quantity}
+                    </div>
+                    <div className="flex justify-between text-base">
+                      <span className="text-gray-500 dark:text-gray-400">Phí dịch vụ (5%)</span>
+                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                        {serviceCharge.toLocaleString()} ₫
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-base">
+                      <span className="text-gray-500 dark:text-gray-400">VAT (10%)</span>
+                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                        {vat.toLocaleString()} ₫
+                      </span>
+                    </div>
+                    <div className="mt-2 flex justify-between border-t border-gray-100 pt-4 dark:border-gray-700">
+                      <span className="text-lg font-bold text-gray-900 dark:text-white">
+                        Thành tiền
+                      </span>
+                      <span className="text-xl font-bold text-primary-orange">
+                        {grandTotal.toLocaleString()} ₫
                       </span>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
 
-            {/* Divider */}
-            <div className="mx-5 h-px bg-gray-200 dark:bg-gray-700"></div>
-
-            {/* Price Summary */}
-            <div className="space-y-3 px-5 py-5">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">Tạm tính</span>
-                <span className="font-medium text-gray-900 dark:text-gray-100">
-                  {subtotal.toLocaleString()} ₫
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">Phí dịch vụ (5%)</span>
-                <span className="font-medium text-gray-900 dark:text-gray-100">
-                  {serviceCharge.toLocaleString()} ₫
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">VAT (10%)</span>
-                <span className="font-medium text-gray-900 dark:text-gray-100">
-                  {vat.toLocaleString()} ₫
-                </span>
-              </div>
-              <div className="flex justify-between border-t border-gray-200 pt-3 dark:border-gray-700">
-                <span className="text-base font-bold text-gray-900 dark:text-white">Tổng cộng</span>
-                <span className="text-lg font-bold text-primary-orange">
-                  {grandTotal.toLocaleString()} ₫
-                </span>
-              </div>
-            </div>
-
-            {/* Divider */}
-            <div className="h-2 bg-gray-50 dark:bg-gray-900"></div>
-
-            {/* Payment Methods */}
-            <div className="px-5 py-6">
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400">
-                Chọn phương thức thanh toán
-              </h3>
-              <div className="space-y-3">
-                {paymentMethods.map((method) => (
-                  <button
-                    key={method.id}
-                    onClick={() => handlePaymentMethodSelect(method.id)}
-                    className="group w-full rounded-xl border border-gray-200 bg-white p-4 text-left transition-all hover:border-primary-orange hover:shadow-md dark:border-gray-700 dark:bg-gray-700 dark:hover:border-primary-orange"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="flex size-12 items-center justify-center rounded-full bg-gray-50 text-gray-600 transition-colors group-hover:bg-primary-orange/10 group-hover:text-primary-orange dark:bg-gray-800 dark:text-gray-400">
-                        <span className="material-symbols-outlined text-2xl">{method.icon}</span>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-base font-bold text-gray-900 dark:text-white">
-                          {method.name}
-                        </h4>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          {method.description}
-                        </p>
-                      </div>
-                      <span className="material-symbols-outlined text-gray-400 transition-transform group-hover:translate-x-1 group-hover:text-primary-orange">
-                        chevron_right
-                      </span>
-                    </div>
-                  </button>
-                ))}
+                {/* Payment Methods Card */}
+                <div className="rounded-2xl bg-white p-5 shadow-sm dark:bg-gray-800">
+                  <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                    Phương thức thanh toán
+                  </h3>
+                  <div className="space-y-3">
+                    {paymentMethods.map((method) => (
+                      <button
+                        key={method.id}
+                        onClick={() => handlePaymentMethodSelect(method.id)}
+                        className="group w-full rounded-xl border border-gray-200 bg-white p-4 text-left transition-all hover:border-primary-orange hover:shadow-md dark:border-gray-700 dark:bg-gray-700 dark:hover:border-primary-orange"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-600 transition-colors group-hover:bg-primary-orange/10 group-hover:text-primary-orange dark:bg-gray-800 dark:text-gray-400">
+                            <span className="material-symbols-outlined text-2xl">{method.icon}</span>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="truncate text-base font-bold text-gray-900 dark:text-white">
+                              {method.name}
+                            </h4>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                              {method.description}
+                            </p>
+                          </div>
+                          <span className="material-symbols-outlined shrink-0 text-gray-400 transition-transform group-hover:translate-x-1 group-hover:text-primary-orange">
+                            chevron_right
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </main>
       </div>
 
       {/* Confirmation Dialog */}

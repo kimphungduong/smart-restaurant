@@ -89,10 +89,10 @@ export function CustomerHeader({
           {/* Desktop Search Bar */}
           {showSearch && onSearchChange && (
             <div className="hidden max-w-md flex-1 md:block">
-              <label className="flex h-10 w-full items-center gap-2 rounded-full bg-gray-100 px-4 transition-all focus-within:ring-2 focus-within:ring-primary-orange dark:bg-[#382a22]">
+              <label className="flex h-10 w-full items-center gap-2 rounded-full bg-gray-100 px-4 transition-all focus-within:bg-white focus-within:shadow-md dark:bg-[#382a22]">
                 <span className="material-symbols-outlined text-neutral-400">search</span>
                 <input
-                  className="w-full border-none bg-transparent p-0 text-sm font-medium text-gray-900 placeholder-neutral-400 focus:ring-0 dark:text-white"
+                  className="w-full border-none bg-transparent p-0 text-sm font-medium text-gray-900 placeholder-neutral-400 focus:ring-0 focus:outline-none dark:text-white"
                   placeholder="Tìm món ăn..."
                   type="text"
                   value={searchInput}
@@ -217,10 +217,10 @@ export function CustomerHeader({
       {/* Mobile Search Bar */}
       {showSearch && onSearchChange && (
         <div className="bg-white px-4 py-3 md:hidden dark:bg-[#2c2019]">
-          <label className="flex h-10 w-full items-center gap-2 rounded-lg bg-gray-100 px-4 transition-all focus-within:ring-2 focus-within:ring-primary-orange dark:bg-[#382a22]">
+          <label className="flex h-10 w-full items-center gap-2 rounded-lg bg-gray-100 px-4 transition-all focus-within:bg-white focus-within:shadow-md dark:bg-[#382a22]">
             <span className="material-symbols-outlined text-neutral-400">search</span>
             <input
-              className="w-full border-none bg-transparent p-0 text-base font-medium text-gray-900 placeholder-neutral-400 focus:ring-0 dark:text-white"
+              className="w-full border-none bg-transparent p-0 text-base font-medium text-gray-900 placeholder-neutral-400 focus:ring-0 focus:outline-none dark:text-white"
               placeholder="Tìm kiếm..."
               type="text"
               value={searchInput}

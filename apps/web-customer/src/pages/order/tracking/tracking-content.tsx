@@ -243,19 +243,111 @@ export function TrackingContent() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 font-display dark:bg-gray-900">
-        <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white dark:bg-gray-800">
-          <MenuHeader />
+      <div className="min-h-screen bg-[#f8f5f2] font-display dark:bg-gray-900">
+        <MenuHeader />
 
-          <div className="flex-1 overflow-y-auto pb-36">
-            <div className="px-5 pb-2 pt-6">
-              <div className="flex flex-col gap-2">
-                <p className="text-[28px] font-bold leading-tight tracking-tight text-[#181411] dark:text-white">
+        <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 lg:flex-row lg:items-start lg:gap-8 lg:p-8">
+          {/* Left Column: Order Details (Items) */}
+          <div className="flex-1 overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-gray-800">
+            <div className="border-b border-gray-100 px-5 py-4 dark:border-gray-700">
+              <h3 className="text-xl font-bold leading-tight text-[#181411] dark:text-white">
+                Món đã gọi
+              </h3>
+            </div>
+
+            <div className="flex max-h-[600px] flex-col overflow-y-auto px-2 py-4 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
+              {order.items.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-4 rounded-xl p-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                >
+                  <div
+                    className="size-20 shrink-0 rounded-xl bg-gray-100 bg-cover bg-center bg-no-repeat shadow-sm"
+                    style={{
+                      backgroundImage: `url('${item.menuItem?.imageUrl || 'https://placehold.co/100x100'}')`,
+                    }}
+                  />
+                  <div className="flex min-w-0 grow flex-col justify-center">
+                    <div className="mb-1 flex items-start justify-between">
+                      <p className="truncate pr-2 text-base font-bold leading-tight text-[#181411] dark:text-white">
+                        {item.menuItem?.name || 'Món ăn'}
+                      </p>
+                      <p className="font-bold text-[#181411] dark:text-white">
+                        {Number(item.price).toLocaleString()}đ
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                          x{item.quantity}
+                        </span>
+                        {item.notes && (
+                          <span className="truncate text-xs italic text-gray-500">"{item.notes}"</span>
+                        )}
+                      </div>
+                      <div
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                          item.status === 'served' ||
+                          item.status === 'completed' ||
+                          order.status === 'completed'
+                            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                            : item.status === 'cancelled'
+                              ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                              : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+                        }`}
+                      >
+                        {item.status === 'served' ||
+                        item.status === 'completed' ||
+                        order.status === 'completed'
+                          ? 'Đã xong'
+                          : item.status === 'cancelled'
+                            ? 'Đã hủy'
+                            : item.status === 'ready'
+                              ? 'Sẵn sàng'
+                              : item.status === 'preparing'
+                                ? 'Đang nấu'
+                                : item.status === 'accepted'
+                                  ? 'Chờ bếp'
+                                  : 'Chờ xác nhận'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="px-5 pb-6">
+              <div className="flex items-center justify-between border-t border-dashed border-gray-200 py-4 dark:border-gray-700">
+                <span className="text-base font-medium text-gray-500 dark:text-gray-400">
+                  Tổng số món: {order.items.reduce((sum, i) => sum + i.quantity, 0)}
+                </span>
+                <div className="text-right">
+                  <span className="mb-0.5 block text-xs text-gray-500 dark:text-gray-400">
+                    Tạm tính
+                  </span>
+                  <span className="text-xl font-bold text-[#181411] dark:text-white">
+                    {Number(order.totalAmount).toLocaleString()}đ
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Status & Timeline (Sticky) */}
+          <div className="w-full space-y-6 lg:sticky lg:top-24 lg:w-[400px]">
+             {/* Status Card */}
+            <div className="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-800">
+              <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                Trạng thái đơn hàng
+              </h3>
+              
+               <div className="mb-6 rounded-xl bg-gray-50 p-4 dark:bg-gray-700/50">
+                  <p className="text-xl font-bold leading-tight text-[#181411] dark:text-white">
                   {computedStatus === 'served' || computedStatus === 'completed'
                     ? 'Chúc ngon miệng!'
                     : 'Đang xử lý...'}
-                </p>
-                <p className="text-sm font-normal leading-normal text-[#8c725f] dark:text-gray-400">
+                  </p>
+                  <p className="mt-1 text-sm text-[#8c725f] dark:text-gray-400">
                   {computedStatus === 'pending' && '⏳ Đang chờ nhân viên xác nhận đơn hàng...'}
                   {computedStatus === 'accepted' &&
                     '✅ Đơn hàng đã được chấp nhận! Bếp đang chuẩn bị...'}
@@ -265,12 +357,10 @@ export function TrackingContent() {
                   {(computedStatus === 'served' || computedStatus === 'completed') &&
                     '✨ Tất cả các món đã được phục vụ.'}
                   {computedStatus === 'cancelled' && '❌ Đơn hàng đã bị hủy.'}
-                </p>
-              </div>
-            </div>
+                  </p>
+               </div>
 
-            <div className="px-5 py-6">
-              <div className="grid grid-cols-[32px_1fr] gap-x-4">
+              <div className="grid grid-cols-[32px_1fr] gap-x-4 pl-2">
                 {renderStep(
                   'Chờ xác nhận',
                   'pending',
@@ -327,123 +417,46 @@ export function TrackingContent() {
               </div>
             </div>
 
-            <div className="h-2 w-full bg-[#f5f2f0] dark:bg-white/5" />
-
-            <div className="px-5 pb-2 pt-6">
-              <h3 className="text-xl font-bold leading-tight text-[#181411] dark:text-white">
-                Món đã gọi
-              </h3>
+            {/* Actions Card (Sticky Bottom on Mobile, Inline on Desktop) */}
+            <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-gray-100 bg-white/95 p-4 backdrop-blur-md lg:static lg:z-auto lg:rounded-2xl lg:border-none lg:bg-white lg:shadow-sm dark:border-gray-800 dark:bg-[#23170f]/95 lg:dark:bg-gray-800">
+               {(computedStatus === 'served' || computedStatus === 'completed') ? (
+                  <>
+                    <button
+                      onClick={() => navigate(paths.order.paymentSelection)}
+                      className="group flex h-12 w-full items-center justify-center rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white transition-all active:scale-95 hover:bg-primary-orange/90 hover:shadow-lg hover:shadow-orange-500/20"
+                    >
+                      <span className="material-symbols-outlined mr-2 text-xl transition-transform group-hover:-translate-y-0.5">receipt_long</span>
+                      Yêu cầu thanh toán
+                    </button>
+                    <button
+                      className="mt-3 block w-full text-center text-sm font-medium text-gray-500 transition-colors hover:text-primary-orange dark:text-gray-400"
+                      onClick={() => navigate(paths.menu)}
+                    >
+                      Gọi thêm món
+                    </button>
+                  </>
+               ) : (
+                  <>
+                     <div className="mb-4 flex items-center justify-center gap-2 lg:hidden">
+                        <div className="size-2 animate-pulse rounded-full bg-primary-orange"></div>
+                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                          Đang cập nhật trạng thái...
+                        </p>
+                     </div>
+                     <button
+                        className="block w-full text-center text-sm font-bold text-gray-500 transition-colors hover:text-primary-orange dark:text-gray-400"
+                        onClick={() => navigate(paths.menu)}
+                      >
+                        Tiếp tục xem thực đơn
+                      </button>
+                  </>
+               )}
             </div>
-
-            <div className="flex flex-col px-2">
-              {order.items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-                >
-                  <div
-                    className="size-16 shrink-0 rounded-lg bg-gray-100 bg-cover bg-center bg-no-repeat"
-                    style={{
-                      backgroundImage: `url('${item.menuItem?.imageUrl || 'https://placehold.co/100x100'}')`,
-                    }}
-                  />
-                  <div className="flex min-w-0 grow flex-col justify-center">
-                    <div className="mb-1 flex items-start justify-between">
-                      <p className="truncate pr-2 text-base font-semibold leading-normal text-[#181411] dark:text-white">
-                        {item.menuItem?.name || 'Món ăn'}
-                      </p>
-                      <p className="text-sm font-bold text-[#181411] dark:text-white">
-                        {Number(item.price).toLocaleString()}đ
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-normal text-[#8c725f] dark:text-gray-400">
-                        SL: {item.quantity}
-                      </p>
-                      <div className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-white/10 dark:text-gray-400">
-                        {item.status === 'served' ||
-                        item.status === 'completed' ||
-                        order.status === 'completed'
-                          ? 'Đã xong'
-                          : item.status === 'cancelled'
-                            ? 'Đã hủy'
-                            : item.status === 'ready'
-                              ? 'Sẵn sàng'
-                              : item.status === 'preparing'
-                                ? 'Đang nấu'
-                                : item.status === 'accepted'
-                                  ? 'Chờ bếp'
-                                  : 'Chờ xác nhận'}
-                      </div>
-                    </div>
-                    {item.notes && (
-                      <p className="mt-1 text-[10px] italic text-gray-500">"{item.notes}"</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-4 px-5">
-              <div className="flex items-center justify-between border-t border-dashed border-[#e6dfdb] py-4 dark:border-white/10">
-                <span className="text-base font-medium text-[#8c725f] dark:text-gray-400">
-                  Tổng số món: {order.items.reduce((sum, i) => sum + i.quantity, 0)}
-                </span>
-                <div className="text-right">
-                  <span className="mb-0.5 block text-xs text-[#8c725f] dark:text-gray-400">
-                    Tạm tính
-                  </span>
-                  <span className="text-xl font-bold text-[#181411] dark:text-white">
-                    {Number(order.totalAmount).toLocaleString()}đ
-                  </span>
-                </div>
-              </div>
-            </div>
+            {/* Spacer for Mobile Fixed Bottom */}
+            <div className="h-24 lg:hidden"></div>
           </div>
-
-          {/* Bottom Action Buttons - Only show when order is served/completed */}
-          {(computedStatus === 'served' || computedStatus === 'completed') && (
-            <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
-              <div className="flex gap-3">
-                <button
-                  onClick={() => navigate(paths.order.paymentSelection)}
-                  className="flex h-12 flex-1 items-center justify-center rounded-xl bg-primary-orange text-sm font-bold tracking-wide text-white transition active:scale-95 hover:bg-primary-orange/90"
-                >
-                  <span className="material-symbols-outlined mr-2 text-lg">receipt_long</span>
-                  Yêu cầu thanh toán
-                </button>
-              </div>
-              <button
-                className="mt-3 block w-full text-center text-sm font-medium text-[#8c725f] transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
-                onClick={() => navigate(paths.menu)}
-              >
-                Gọi thêm món
-              </button>
-            </div>
-          )}
-
-          {/* Loading/Waiting State - Show when order is not yet served */}
-          {computedStatus !== 'served' && computedStatus !== 'completed' && (
-            <div className="absolute bottom-0 left-0 right-0 z-20 border-t border-[#f5f2f0] bg-white/90 p-4 backdrop-blur-lg dark:border-white/5 dark:bg-[#23170f]/95">
-              <div className="flex items-center justify-center gap-2 py-2">
-                <div className="size-2 animate-pulse rounded-full bg-primary-orange"></div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  {computedStatus === 'pending' && 'Đang chờ nhân viên xác nhận...'}
-                  {computedStatus === 'accepted' && 'Đơn hàng đã được chấp nhận, đang chuẩn bị...'}
-                  {computedStatus === 'preparing' && 'Đang chế biến món ăn...'}
-                  {computedStatus === 'ready' && 'Món đã sẵn sàng, chờ phục vụ...'}
-                </p>
-              </div>
-              <button
-                className="mt-2 block w-full text-center text-sm font-medium text-[#8c725f] transition-colors hover:text-primary-orange dark:text-gray-400 dark:hover:text-primary-orange"
-                onClick={() => navigate(paths.menu)}
-              >
-                Tiếp tục xem thực đơn
-              </button>
-            </div>
-          )}
-        </div>
+        </main>
       </div>
-    </>
-  );
-}
+     </>
+   );
+ }

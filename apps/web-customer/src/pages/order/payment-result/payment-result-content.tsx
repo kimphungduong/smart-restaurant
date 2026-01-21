@@ -3,12 +3,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PaymentStatus, verifyTransaction } from '@/api/transaction.api';
+import { useAuth } from '@/hooks';
+import { useTableSession } from '@/providers/table-session-context';
 import { paths } from '@/routes';
 
 export function PaymentResultContent() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { isAuthenticated } = useAuth();
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | null>(null);
+  const { clearSession } = useTableSession();
 
   const transactionId = searchParams.get('transactionId') || searchParams.get('orderId');
   const statusParam = searchParams.get('status');
@@ -35,6 +39,7 @@ export function PaymentResultContent() {
 
         if (verificationData.status === 'SUCCESS') {
           localStorage.removeItem('activeOrderId');
+          clearSession(); // Clear table session
           toast.success('Thanh toán thành công!');
           // Optional: You might want to remove table session token if strictly required "End Session"
           // But keeping it allows customer to order again easily.
@@ -53,6 +58,7 @@ export function PaymentResultContent() {
       setPaymentStatus(statusParam.toUpperCase() as PaymentStatus);
       if (statusParam.toUpperCase() === 'SUCCESS') {
         localStorage.removeItem('activeOrderId');
+        clearSession(); // Clear table session
       }
     }
     // Momo Callback logic acts as fallback if not polling
@@ -110,7 +116,7 @@ export function PaymentResultContent() {
         </header>
 
         {/* Main Content */}
-        <div className="flex flex-col items-center justify-center px-6 py-12">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
           {/* Icon */}
           <div
             className={`mb-6 flex size-24 items-center justify-center rounded-full ${isSuccess ? 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400' : isPendingStatus ? 'bg-orange-50 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' : 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400'}`}
@@ -159,18 +165,24 @@ export function PaymentResultContent() {
           )}
 
           {/* Action Buttons */}
-          <div className="flex w-full flex-col gap-3">
+          <div className="mt-8 flex w-full flex-col gap-4">
             {isSuccess && (
               <>
-                <button
-                  onClick={() => navigate(paths.account.orders)}
-                  className="w-full rounded-xl bg-primary-orange px-6 py-3 font-bold text-white transition-all hover:bg-primary-orange/90"
-                >
-                  Xem đơn hàng của tôi
-                </button>
+                {isAuthenticated && (
+                  <button
+                    onClick={() => navigate(paths.account.orders)}
+                    className="w-full rounded-xl bg-primary-orange px-6 py-3 font-bold text-white transition-transform active:scale-95"
+                  >
+                    Xem đơn hàng của tôi
+                  </button>
+                )}
                 <button
                   onClick={() => navigate(paths.menu)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-6 py-3 font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                  className={
+                    !isAuthenticated
+                      ? "w-full rounded-xl bg-primary-orange px-6 py-3 font-bold text-white transition-all hover:bg-primary-orange/90 shadow-lg active:scale-95"
+                      : "w-full rounded-xl border border-gray-200 bg-white px-6 py-3 font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                  }
                 >
                   Trở về thực đơn
                 </button>

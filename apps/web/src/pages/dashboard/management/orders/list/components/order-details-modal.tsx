@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Clock, Receipt, Tag, X } from 'lucide-react';
+import { Clock, Printer, Receipt, Tag, X } from 'lucide-react';
 import type { Order } from './order-card';
 
 // Extended Order type to include items (locally for this component if needed,
@@ -22,6 +22,7 @@ export interface OrderWithDetails extends Order {
   subtotal: number;
   tax: number;
   discount: number;
+  orderNumber?: string;
 }
 
 interface OrderDetailsModalProps {
@@ -34,6 +35,145 @@ export function OrderDetailsModal({ order, isOpen, onClose }: OrderDetailsModalP
   const modalRef = useRef<HTMLDivElement>(null);
 
   if (!isOpen || !order) return null;
+
+  const handlePrint = () => {
+    const formatCurrency = (amount: number) =>
+      new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+
+    const printContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Hóa đơn ${order.orderNumber || order.id.slice(-6).toUpperCase()}</title>
+          <style>
+            @page { margin: 0; }
+            body { 
+              font-family: 'Courier New', Courier, monospace; 
+              width: 80mm; 
+              margin: 0 auto; 
+              padding: 10px;
+              color: #000; 
+              font-size: 12px;
+              line-height: 1.4;
+            }
+            .text-center { text-align: center; }
+            .text-right { text-align: right; }
+            .bold { font-weight: bold; }
+            .uppercase { text-transform: uppercase; }
+            .mb-10 { margin-bottom: 10px; }
+            .mb-5 { margin-bottom: 5px; }
+            .divider { 
+              border-top: 1px dashed #000; 
+              margin: 10px 0; 
+            }
+            .item-row { 
+              display: flex; 
+              justify-content: space-between; 
+            }
+            .total-row { 
+              display: flex; 
+              justify-content: space-between; 
+              font-weight: bold; 
+              font-size: 14px; 
+              margin-top: 5px;
+            }
+            .shop-name { font-size: 16px; margin-bottom: 5px; }
+          </style>
+        </head>
+        <body>
+           <div class="text-center mb-10">
+              <div class="shop-name bold">SMART RESTAURANT</div>
+              <div>123 Đường Ẩm Thực, Quận 1, TP.HCM</div>
+              <div>Hotline: 1900 1234</div>
+           </div>
+
+           <div class="text-center mb-10">
+              <h2 class="bold uppercase" style="margin: 0; font-size: 18px;">HÓA ĐƠN THANH TOÁN</h2>
+           </div>
+
+           <div class="mb-5">
+             <div>Mã đơn: <span class="bold">#${order.orderNumber || order.id.slice(-6).toUpperCase()}</span></div>
+             <div>Ngày: ${new Date(order.createdAt).toLocaleString('vi-VN')}</div>
+             <div>Bàn: <span class="bold">${order.tableName}</span></div>
+             <div>Thu ngân: Admin</div>
+           </div>
+
+           <div class="divider"></div>
+
+           <!-- List Items -->
+           <div class="mb-5">
+             <div class="item-row bold mb-5">
+                <span style="flex: 2">Món</span>
+                <span style="flex: 1; text-align: center">SL</span>
+                <span style="flex: 1; text-align: right">TT</span>
+             </div>
+             ${order.items
+               .map(
+                 (item) => `
+              <div style="margin-bottom: 5px;">
+                <div class="item-row">
+                   <span style="flex: 2">${item.name}</span>
+                   <span style="flex: 1; text-align: center">${item.quantity}</span>
+                   <span style="flex: 1; text-align: right">${formatCurrency(item.price * item.quantity)}</span>
+                </div>
+              </div>
+             `
+               )
+               .join('')}
+           </div>
+
+           <div class="divider"></div>
+
+           <div class="mb-5">
+              <div class="item-row">
+                 <span>Tạm tính:</span>
+                 <span>${formatCurrency(order.subtotal)}</span>
+              </div>
+              <div class="item-row">
+                 <span>Thuế (VAT 8%):</span>
+                 <span>${formatCurrency(order.tax)}</span>
+              </div>
+              ${
+                order.discount > 0
+                  ? `
+              <div class="item-row">
+                 <span>Giảm giá:</span>
+                 <span>- ${formatCurrency(order.discount)}</span>
+              </div>`
+                  : ''
+              }
+           </div>
+
+           <div class="divider"></div>
+
+           <div class="total-row">
+              <span>TỔNG CỘNG:</span>
+              <span>${formatCurrency(order.totalAmount)}</span>
+           </div>
+
+           <div class="divider"></div>
+
+           <div class="text-center" style="margin-top: 20px;">
+              <div class="bold">Cảm ơn quý khách!</div>
+              <div>Hẹn gặp lại</div>
+              <div style="margin-top: 10px; font-size: 10px;">Powered by Smart Restaurant</div>
+           </div>
+        </body>
+      </html>
+    `;
+
+    const printWindow = window.open('', '', 'width=400,height=600');
+    if (printWindow) {
+      printWindow.document.write(printContent);
+      printWindow.document.close();
+      printWindow.focus();
+      // Wait for resources to load? No external resources usually.
+      setTimeout(() => {
+        printWindow.print();
+        // printWindow.close(); 
+      }, 250);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
@@ -172,6 +312,13 @@ export function OrderDetailsModal({ order, isOpen, onClose }: OrderDetailsModalP
               className="flex-1 py-2.5 px-4 rounded-xl bg-primary text-white font-bold shadow-lg hover:bg-[#d85e0b] transition-colors"
             >
               Đóng
+            </button>
+            <button
+              onClick={handlePrint}
+              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            >
+              <Printer size={20} />
+              In hóa đơn
             </button>
           </div>
         </div>
