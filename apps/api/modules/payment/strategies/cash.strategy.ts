@@ -44,19 +44,6 @@ export class CashPaymentStrategy extends BasePaymentStrategy {
       try {
         bill = await this.billService.getBillByOrderId(request.orderId);
       } catch (_error) {
-        // Bill not found, try to create it
-        // We need to calculate tax/discount?
-        // Basic creation based on request amount.
-        // Actually createBillDto requires details.
-        // For now, if bill doesn't exist, we might fail or try simple creation.
-        // But assuming Order is SERVED, createBill works.
-        // Simplified: We assume Invoice is created by Waiter OR auto-created here.
-        // Note: createBill needs items details.
-        // If we can't create efficiently, we rely on 'processPayment' logic which usually expects bill.
-        // But wait, the user flow: Customer clicks Pay. Bill might not exist.
-        // We should try to create it using Order details.
-        // BUT BillService.createBill() fetches order details itself. Perfect.
-
         try {
           bill = await this.billService.createBill({
             orderId: request.orderId,

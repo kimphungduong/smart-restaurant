@@ -60,6 +60,7 @@ export class PaymentController {
   })
   @ApiBody({ type: InitiatePaymentDto })
   @ApiOkResponse({ description: 'Payment initiated successfully' })
+  @UseGuards(JwtAuthGuard)
   @Post('initiate')
   async initiatePayment(@Body() dto: InitiatePaymentDto, @UserSession() user?: TokenPayload) {
     const result = await this.paymentService.initiatePayment({

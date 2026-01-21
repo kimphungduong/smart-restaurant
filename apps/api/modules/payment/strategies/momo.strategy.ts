@@ -1,12 +1,10 @@
 import { Repository } from 'typeorm';
 
 import { getConfig } from '@app/common';
-import { BillService } from '@app/module/order/services/bill.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { AxiosService } from '../../../axios/axios.service';
-import { PaymentMethod as BillPaymentMethod } from '../../order/entities/bill.entity';
 import { PaymentLogEntity, PaymentTransactionEntity } from '../entities';
 import { PaymentActionType } from '../entities/payment-log.entity';
 import {
@@ -38,7 +36,6 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
     @InjectRepository(PaymentLogEntity)
     private readonly logRepo: Repository<PaymentLogEntity>,
     private readonly axiosService: AxiosService,
-    private readonly billService: BillService,
   ) {
     super('MomoPaymentStrategy');
 
@@ -56,28 +53,6 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
   async initiatePayment(request: PaymentRequest): Promise<PaymentResult> {
     try {
       this.validatePaymentRequest(request);
-
-      // --- Integration with Bill Service ---
-      // Try to find existing bill or create one
-      let bill;
-      try {
-        bill = await this.billService.getBillByOrderId(request.orderId);
-      } catch (_error) {
-        try {
-          bill = await this.billService.createBill({
-            orderId: request.orderId,
-            subtotal: request.amount, // Approximate
-            // let service calc tax/total based on Order items
-          });
-        } catch (_createError) {
-          throw new BadRequestException(
-            'Cannot initiate payment: Order not ready for billing or Bill creation failed.',
-          );
-        }
-      }
-
-      // Update Bill status/method
-      await this.billService.processPayment(bill.id, BillPaymentMethod.E_WALLET);
 
       // Validate redirectUrl for Momo
       if (!request.redirectUrl) {
