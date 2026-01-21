@@ -1,6 +1,6 @@
 import { ReactNode, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { paths } from '@/features/customer';
+import { paths } from '@/routes';
 
 interface PasswordResetGuardProps {
   children: ReactNode;

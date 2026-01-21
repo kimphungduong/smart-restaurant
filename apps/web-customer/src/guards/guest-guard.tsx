@@ -2,8 +2,8 @@ import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { LoadingScreen } from '@/components/loading-screen';
 import { app } from '@/config';
-import { paths } from '@/features/customer';
 import { useAuth } from '@/hooks/use-auth';
+import { paths } from '@/routes';
 
 interface GuestGuardProps {
   children: ReactNode;
