@@ -14,7 +14,7 @@ import { paths } from './paths';
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate to={paths.dashboard.root} replace />,
+    element: LazyPage(() => import('@/pages/common/root-redirect')),
   },
   {
     path: paths.auth.root,
@@ -41,7 +41,7 @@ const router = createBrowserRouter([
   },
   {
     path: '/unauthorized',
-    element: LazyPage(() => import('@/pages/unauthorized')),
+    element: LazyPage(() => import('@/pages/common/unauthorized')),
   },
   // Waiter App
   {
@@ -251,6 +251,10 @@ const router = createBrowserRouter([
         ],
       },
     ],
+  },
+  {
+    path: paths.notFound,
+    element: LazyPage(() => import('@/pages/common/not-found')),
   },
 ]);
 
