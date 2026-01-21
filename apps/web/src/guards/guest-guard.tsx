@@ -42,8 +42,6 @@ export function GuestGuard({ children }: GuestGuardProps) {
 
   if (isAuthenticated) {
     const redirectPath = getRedirectPath(search, user?.role);
-    console.log('check role', user);
-    console.log(redirectPath);
     return <Navigate to={redirectPath} replace />;
   }
 
