@@ -3,6 +3,8 @@ import { Repository } from 'typeorm';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { PaymentMethod as BillPaymentMethod } from '../../order/entities/bill.entity';
+import { BillService } from '../../order/services/bill.service';
 import { PaymentLogEntity, PaymentTransactionEntity } from '../entities';
 import { PaymentActionType } from '../entities/payment-log.entity';
 import {
@@ -13,8 +15,6 @@ import {
   PaymentVerification,
 } from '../interfaces';
 import { BasePaymentStrategy } from './base.strategy';
-import { BillService } from '../../order/services/bill.service';
-import { PaymentMethod as BillPaymentMethod } from '../../order/entities/bill.entity';
 
 /**
  * Cash payment strategy
@@ -43,7 +43,7 @@ export class CashPaymentStrategy extends BasePaymentStrategy {
       let bill;
       try {
         bill = await this.billService.getBillByOrderId(request.orderId);
-      } catch (error) {
+      } catch (_error) {
         // Bill not found, try to create it
         // We need to calculate tax/discount?
         // Basic creation based on request amount.
@@ -56,18 +56,20 @@ export class CashPaymentStrategy extends BasePaymentStrategy {
         // But wait, the user flow: Customer clicks Pay. Bill might not exist.
         // We should try to create it using Order details.
         // BUT BillService.createBill() fetches order details itself. Perfect.
-        
-         try {
-             bill = await this.billService.createBill({
-                 orderId: request.orderId,
-                 subtotal: request.amount, // Approximate
-                 // let service calc tax/total based on Order items
-             });
-         } catch(createError) {
-             throw new BadRequestException('Cannot initiate payment: Order not ready for billing or Bill creation failed.');
-         }
+
+        try {
+          bill = await this.billService.createBill({
+            orderId: request.orderId,
+            subtotal: request.amount, // Approximate
+            // let service calc tax/total based on Order items
+          });
+        } catch (_createError) {
+          throw new BadRequestException(
+            'Cannot initiate payment: Order not ready for billing or Bill creation failed.',
+          );
+        }
       }
-      
+
       // Update Bill status/method
       await this.billService.processPayment(bill.id, BillPaymentMethod.CASH);
       // -------------------------------------
