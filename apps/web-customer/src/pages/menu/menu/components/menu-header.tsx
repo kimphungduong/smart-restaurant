@@ -29,11 +29,10 @@ export function CustomerHeader({
         setShowAccountMenu(false);
       }
     }
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  console.log(isAuthenticated);
 
   const handleLogout = () => {
     logout({
