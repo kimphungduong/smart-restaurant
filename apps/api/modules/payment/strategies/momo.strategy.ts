@@ -1,10 +1,11 @@
 import { Repository } from 'typeorm';
 
 import { getConfig } from '@app/common';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { AxiosService } from '../../../axios/axios.service';
+import { BillService } from '../../order/services/bill.service';
 import { PaymentLogEntity, PaymentTransactionEntity } from '../entities';
 import { PaymentActionType } from '../entities/payment-log.entity';
 import {
@@ -36,6 +37,8 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
     @InjectRepository(PaymentLogEntity)
     private readonly logRepo: Repository<PaymentLogEntity>,
     private readonly axiosService: AxiosService,
+    @Inject(forwardRef(() => BillService))
+    private readonly billService: BillService,
   ) {
     super('MomoPaymentStrategy');
 
@@ -273,6 +276,18 @@ export class MomoPaymentStrategy extends BasePaymentStrategy {
       };
 
       await this.transactionRepo.save(transaction);
+
+      // Auto-confirm Bill if payment succeeded
+      if (newStatus === PaymentStatus.SUCCESS) {
+        try {
+          const bill = await this.billService.getBillByOrderId(transaction.orderId);
+          await this.billService.confirmPayment(bill.id);
+          this.logger.log(`✅ Auto-confirmed bill for order ${transaction.orderId} via MoMo`);
+        } catch (billError) {
+          this.logger.error(`Failed to auto-confirm bill for order ${transaction.orderId}:`, billError);
+          // Don't fail the callback if bill confirmation fails
+        }
+      }
 
       // Log the callback
       await this.logRepo.save(

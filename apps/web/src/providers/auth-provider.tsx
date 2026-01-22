@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { checkClientAccessToken, client, loadAccessToken } from '@/api/axios';
 import { BaseResponseSchema } from '@/api/common';
 import { User } from '@/api/entities';
@@ -38,12 +38,40 @@ export function AuthProvider({ children }: AuthProviderProps) {
       .finally(() => setIsInitialized(true));
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    try {
+      setUser(await getAccountInfo());
+    } catch (err) {
+      setUser(null);
+      throw err;
+    }
+  }, []);
+
+  const handleSetIsAuthenticated = useCallback(
+    async (value: boolean) => {
+      setIsAuthenticated(value);
+
+      if (!value) {
+        setUser(null);
+        return;
+      }
+
+      try {
+        await refreshUser();
+      } catch {
+        setIsAuthenticated(false);
+        setUser(null);
+      }
+    },
+    [refreshUser]
+  );
+
   const value = useMemo(
     () => ({
       isAuthenticated,
       isInitialized,
       user,
-      setIsAuthenticated,
+      setIsAuthenticated: handleSetIsAuthenticated,
       setUser,
       logout: (options?: { onSuccess?: () => void; onError?: (err: unknown) => void }) => {
         // Call server logout; the hook will remove tokens on success too.
@@ -69,7 +97,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
       },
     }),
-    [isAuthenticated, isInitialized, user, logout]
+    [isAuthenticated, isInitialized, user, handleSetIsAuthenticated, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

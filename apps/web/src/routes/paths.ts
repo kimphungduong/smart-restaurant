@@ -66,4 +66,6 @@ export const paths = {
     root: '/account',
     settings: '/account/setting',
   },
+  unauthorized: '/unauthorized',
+  notFound: '/not-found',
 };

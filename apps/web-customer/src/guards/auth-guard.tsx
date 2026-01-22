@@ -11,9 +11,13 @@ interface AuthGuardProps {
 
 export function AuthGuard({ children }: AuthGuardProps) {
   const { pathname } = useLocation();
-  const { isAuthenticated, isInitialized } = useAuth();
+  const { isAuthenticated, isInitialized, user } = useAuth();
 
   if (!isInitialized) {
+    return <LoadingScreen />;
+  }
+
+  if (isInitialized && !user) {
     return <LoadingScreen />;
   }
 
